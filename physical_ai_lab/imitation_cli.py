@@ -29,7 +29,7 @@ def rollout(mode, model, steps=2000):
 
 def main():
     p = argparse.ArgumentParser(description='Behaviour cloning from DLS demonstrations')
-    p.add_argument('--samples', type=int, default=1800)
+    p.add_argument('--samples', type=int, default=5000)
     p.add_argument('--steps', type=int, default=2000)
     p.add_argument('--out', type=Path, default=Path('results/lab04.json'))
     args = p.parse_args()

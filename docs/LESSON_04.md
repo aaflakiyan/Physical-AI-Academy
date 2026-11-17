@@ -33,7 +33,7 @@ Choose a training-set size, train, and use the sliders/fields to query one unsee
 ## Evaluate on MuJoCo, not just offline data
 
 ```bash
-physical-ai-imitation --samples 1800 --steps 2000 --out results/lab04.json
+physical-ai-imitation --samples 5000 --steps 2000 --out results/lab04.json
 ```
 
 This benchmark tests the **teacher and student with separate MuJoCo rollouts** in the same simulator model and reports their final errors. It does not silently fall back to teacher control for the student. In some states the student may fail even when its offline action error looks small; that failure is useful evidence.

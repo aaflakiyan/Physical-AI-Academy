@@ -37,7 +37,7 @@ To run a repeatable headless benchmark:
 physical-ai-lab --steps 1200 --out results/benchmark.json
 physical-ai-vision --steps 1000 --out results/lab02.json
 physical-ai-planning --steps 1800 --out results/lab03.json
-physical-ai-imitation --samples 1800 --steps 2000 --out results/lab04.json
+physical-ai-imitation --samples 5000 --steps 2000 --out results/lab04.json
 ```
 
 Prefer a cloud setup? Use **Code → Codespaces → New with options** and choose the included **Physical AI Academy** devcontainer. The service forwards port 8000 privately; usage may count towards your GitHub quotas.
