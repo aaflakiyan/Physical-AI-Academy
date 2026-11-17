@@ -1,7 +1,7 @@
 <mujoco model="physical_ai_academy_two_link_reaching">
   <compiler angle="radian"/>
   <option timestep="0.005" integrator="implicitfast" gravity="0 0 0"/>
-  <visual><global offwidth="640" offheight="640"/></visual>
+  <visual><global offwidth="1024" offheight="768"/></visual>
   <worldbody>
     <geom name="ground" type="plane" pos="0 0 -0.04" size="1.2 1.2 0.02" rgba="0.96 0.97 0.98 1" contype="0" conaffinity="0"/>
     <camera name="top" pos="0 0 1.5" xyaxes="1 0 0 0 1 0"/>

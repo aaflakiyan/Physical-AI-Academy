@@ -1,8 +1,8 @@
-# Lab 03 — Planning around an obstacle (design specification)
+# Lab 03 — Original acceptance specification (historical)
 
-**Status: proposed, not yet implemented.** Lab 02 teaches how to estimate a target. Lab 03 will distinguish choosing a path from following it.
+**Status: implemented as a teaching baseline.** The executable lesson is [LESSON_03.md](LESSON_03.md). This original specification is retained to track acceptance criteria. Lab 02 teaches how to estimate a target; Lab 03 distinguishes choosing a path from following it.
 
-## Proposed learning objectives
+## Original learning objectives
 
 1. Compare straight-line reaching, waypoint planning and collision-aware planning.
 2. Define geometry, obstacle clearance, joint limits and task-space versus joint-space trajectories.
@@ -18,4 +18,4 @@
 - A fixed benchmark with at least one solvable and one unsolvable configuration.
 - Explicit statement that there is no grasping or real-robot collision-safety guarantee.
 
-Later labs can progress to grasping/contact, demonstration collection, imitation learning, RL, and model-conditioned policies. Each needs a separately runnable and verified implementation.
+Lab 04 now implements an introductory imitation-learning baseline. Grasping/contact, RL and model-conditioned policies remain future work. Each needs a separately runnable and verified implementation.

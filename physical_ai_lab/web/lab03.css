@@ -1,0 +1,23 @@
+body{background:#f7f9fb;color:#19283b;margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+.planner{max-width:1160px;margin:0 auto;padding:30px 24px 70px}
+.planner nav{display:flex;flex-wrap:wrap;gap:24px;margin-bottom:36px}
+.planner nav a,.planner a{color:#245ca1}
+.eyebrow{font-weight:800;letter-spacing:.12em;font-size:12px;color:#32679e}
+.planner h1{font-size:clamp(30px,4.6vw,52px);margin:12px 0;line-height:1.17}
+.planner .lede{color:#4b5d72;max-width:780px;font-size:18px;margin-bottom:30px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,.8fr);gap:22px}
+.panel{background:white;border:1px solid #dce3ea;border-radius:18px;padding:20px;box-shadow:0 5px 24px #1737560b}
+#scene{width:100%;background:#f7fbfd;border-radius:14px;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:#63778b;font-size:13px;padding-top:12px}
+.planner h2{font-size:20px;margin:2px 0 18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{display:grid;gap:5px;font-size:13px;color:#536679}
+.fields input{font:inherit;padding:9px;border:1px solid #cbd8e3;border-radius:8px;width:100%;box-sizing:border-box}
+.buttons{display:flex;flex-direction:column;gap:9px;margin:20px 0}
+.buttons button{cursor:pointer;border:0;border-radius:9px;padding:12px;color:white;background:#2460a4;font-weight:700;font:inherit}
+.buttons button.secondary{background:#eaf2f9;color:#265c85}
+.status{background:#edf4fc;padding:12px;border-radius:8px;min-height:42px;color:#2c577e}
+.metrics{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:20px;font-size:13px}
+.metrics dt{color:#566c7f}.metrics dd{margin:0;font-variant-numeric:tabular-nums;font-weight:750}
+.note{font-size:12px;color:#687b8e}.lesson{margin-top:22px}
+@media(max-width:800px){.lab-grid{grid-template-columns:1fr}.planner{padding:16px}}

@@ -1,4 +1,4 @@
-name: Physical AI Academy Labs 01 and 02
+name: Physical AI Academy · Labs 01–04
 on:
   push:
     branches: [main]
@@ -17,18 +17,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install and test real MuJoCo physics
+      - name: Install and run numerical, API and real MuJoCo physics tests
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e '.[dev]'
           python -m pytest -q
-      - name: Run benchmark
-        run: physical-ai-lab --out results/benchmark.json --steps 1200
+      - name: Run Lab 01 benchmark
+        run: physical-ai-lab --out results/lab01.json --steps 1200
       - name: Run Lab 02 vision benchmark
         run: physical-ai-vision --out results/lab02.json --steps 1000
+      - name: Run Lab 03 collision-aware planning benchmark
+        run: physical-ai-planning --out results/lab03.json --steps 1800
+      - name: Run Lab 04 imitation benchmark
+        run: physical-ai-imitation --out results/lab04.json --steps 1500 --samples 1800
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: benchmark-${{ matrix.os }}-python-${{ matrix.python-version }}
-          path: |
-            results/benchmark.json
-            results/lab02.json
+          name: benchmarks-${{ matrix.os }}-python-${{ matrix.python-version }}
+          path: results/*.json
+          if-no-files-found: warn

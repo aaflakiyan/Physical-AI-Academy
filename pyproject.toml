@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "physical-ai-academy-lab"
-version = "0.2.0"
-description = "Reproducible Physical AI lessons: MuJoCo reaching, camera simulation and a browser lab"
+version = "0.4.0"
+description = "Reproducible robotics labs: MuJoCo physics, robot vision, collision planning and imitation learning"
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.26,<3", "mujoco-core==4.0.1", "pillow>=11,<13", "fastapi>=0.115,<1", "uvicorn>=0.30,<1"
@@ -13,10 +13,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
+render = ["mujoco==4.0.1"]
 
 [project.scripts]
 physical-ai-lab = "physical_ai_lab.cli:main"
 physical-ai-vision = "physical_ai_lab.vision_cli:main"
+physical-ai-planning = "physical_ai_lab.planning_cli:main"
+physical-ai-imitation = "physical_ai_lab.imitation_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]

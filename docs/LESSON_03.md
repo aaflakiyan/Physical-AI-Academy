@@ -1,0 +1,58 @@
+# Lab 03 — Plan around obstacles
+
+**Status:** implemented planner, API, browser visualisation and MuJoCo position-controlled execution. Read [validation](VALIDATION.md) for the latest evidence; a successful geometric path is not proof of hardware safety.
+
+**Prerequisites:** Labs 01–02; basic two-link forward kinematics. **Time:** 45–75 minutes.
+
+![Reproducible planning illustration derived from the real A* result (not a MuJoCo camera screenshot)](../assets/lab03-planning-preview.png)
+
+## What the robot must solve
+
+Lab 01 steers an end-effector towards a target. That is insufficient when an obstacle intersects the robot's links. Lab 03 adds a circular physical obstacle to an MJCF model, computes two possible elbow branches by inverse kinematics, searches for a collision-checked trajectory in 2D *joint configuration space* and then tracks those waypoints with MuJoCo position actuators.
+
+**Coordinate convention:** fixed world XY plane, robot shoulder at (0,0), x/y/obstacle radii in metres, joints in radians. The links are 0.40 m and 0.30 m. A* grid spacing is 0.10 rad. We use a planning buffer of arm radius 0.03 m plus an additional safety margin (see `planning.py`), on top of the obstacle radius. Edges are checked at increments no greater than 0.035 rad in Euclidean joint space. This is discrete sampling, not continuous-time collision certification.
+
+## Run it
+
+```bash
+python -m pip install -e '.[dev]'
+python -m uvicorn physical_ai_lab.app:app --port 8000
+# open http://127.0.0.1:8000/lab03
+```
+
+Select **Plan safely (A*)**, then play until it reaches the cup. Reset and select **Unsafe direct baseline**, observe the difference. The direct method deliberately skips swept collision checking; do not use it on hardware.
+
+Compare fixed trial metrics:
+
+```bash
+physical-ai-planning --steps 1800 --out results/lab03.json
+```
+
+The CLI records final target error, a geometric clearance-buffer violation counter and MuJoCo contact observations. **Contact count** and **geometric clearance** are distinct: the former comes from physics and the latter includes an extra planning buffer. The direct baseline is for failure analysis, and can stall at the obstacle.
+
+## What the code does
+
+```python
+solutions = inverse_kinematics(target)    # both elbow configurations
+path = plan_joint_path(q, target)         # reject colliding nodes and edges
+if path.success:
+    # the position actuators track successive waypoints in MuJoCo
+    lab.create_plan('astar')
+    lab.step(100)
+```
+
+Trace [`planning.py`](../physical_ai_lab/planning.py), [`planning_engine.py`](../physical_ai_lab/planning_engine.py) and [`planar_obstacle_arm.xml`](../physical_ai_lab/models/planar_obstacle_arm.xml). The distance from the centre of the obstacle to **each link segment** is checked; tool-point-only avoidance would miss elbow collisions.
+
+## Student exercises
+
+1. Predict which elbow branch passes closer to the obstacle. Verify with `inverse_kinematics()` and `link_clearance()`.
+2. Compare the direct path and A*. Record path length in joint-space radians and the minimum link clearance in metres. Explain why the planned route might be longer.
+3. Increase `SAFETY_MARGIN`, run `pytest tests/test_planning.py` and measure whether a route still exists.
+4. Set an unreachable goal and explain why no route is returned; compare it with a reachable goal that has no collision-free IK solution.
+5. Change the resolution from 0.10 to 0.20 rad, measure search time and ask whether discretisation can miss narrow passages.
+
+**Check your understanding:** A path is safe in the model only when its start, goal and *every sampled interpolated configuration* are clear; even this does not ensure dynamic safety under tracking error, uncertain geometry, actuator latency or model mismatch.
+
+## Known limitations
+
+The model is a planar two-DoF robot and one fixed circular sphere, not an industrial arm, dynamic obstacle field or gripper. There is no velocity/acceleration constrained trajectory optimisation, continuous swept-volume certificate, collision-aware feedback replanning, or hardware emergency-stop integration. Collision monitoring is for teaching and simulation only.

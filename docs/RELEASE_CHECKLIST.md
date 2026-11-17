@@ -10,7 +10,7 @@
 - [ ] Simulation engine smoke test passed (not mocked)
 - [ ] Repeatable benchmark with seeds and machine-readable results
 - [ ] Expected failure mode / negative test documented
-- [ ] Media captured from an actual run, version recorded
+- [ ] Authentic MuJoCo camera screenshot captured using `scripts/render_mujoco.py` and renderer version recorded (only after working headless GL is verified)
 - [ ] GitHub Actions CI green on documented platforms
 - [ ] Student grading task and optional solutions available
 - [ ] No misleading real-world safety or capability claims

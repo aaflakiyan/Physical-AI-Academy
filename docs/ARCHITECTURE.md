@@ -52,3 +52,12 @@ ROS 2, Isaac Sim, VLA models and physical robot deployment are **not implemented
 - `vision_engine.py` overrides only `_target_observation` so both labs share the same DLS and physics loop. If vision loses the marker, the last position setpoint is held; it is **not** a hardware safety stop.
 - Ground-truth tip/target error and camera-estimate error are separate values. The oracle toggle explicitly bypasses image sensing for a baseline.
 - `/api/lab02/frame` returns the most recent synthetic RGB image as a PNG and is marked `no-store`. No persistent data is collected; the same single-user warning as Lab 01 applies.
+
+
+## Labs 03–04 (new)
+
+Lab 03 uses `models/planar_obstacle_arm.xml`, `planning.py` (planar IK, link clearance, sampled A*) and `planning_engine.py` (MuJoCo waypoint tracking and contact measurements). Browser `/lab03` uses a **schematic canvas**, not an offscreen renderer. `physical-ai-planning` compares planned and deliberately unsafe direct commands.
+
+Lab 04 uses `imitation.py` to generate deterministic DLS state-action demonstrations and fit a weighted k-nearest-neighbour student with a strictly disjoint held-out split. The browser `/lab04` trains and compares **offline predicted joint velocities**. The `physical-ai-imitation` CLI runs teacher and student independently through real MuJoCo physics; offline accuracy alone is not called closed-loop validation.
+
+Optional `scripts/render_mujoco.py` uses the actual native `mujoco.Renderer` to capture a camera image when the full MuJoCo rendering distribution and a GL backend are available. This is distinct from the repository's conceptual illustration and the Python-rendered planning diagram.

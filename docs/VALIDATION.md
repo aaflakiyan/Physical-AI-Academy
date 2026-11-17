@@ -36,3 +36,12 @@ The generated JSON records the chosen targets, final errors and success fraction
 - Executed `python -m pytest -q` in the offline authoring environment: **21 passed, 2 skipped**. Pure NumPy camera projection, inverse transform, image segmentation, occlusion, jitter reproducibility, calibration bias, HTML assets and FastAPI request-boundary validation passed.
 - The two skipped tests require MuJoCo. The authoring environment cannot download `mujoco-core==4.0.1` because outbound package-index access was unavailable; **the physics integration and CLI benchmark have not been run locally for Lab 02**. GitHub Actions is configured to install the actual simulator and run both lab benchmarks; check the workflow results before treating them as validated.
 - No claim is made that Lab 02's synthetic RGB frames are physically realistic or that a grasping/VLA model is implemented.
+
+
+## Labs 03–04 authoring validation (17 November 2026)
+
+- The local offline authoring environment ran `python -m pytest -q`: **37 passed, 3 skipped**, along with code compilation. The three skips require MuJoCo installation; locally no MuJoCo wheel is available. In particular, the new Lab 03 obstacle/contact simulation and Lab 04 closed-loop policy rollouts are **not locally physics-verified**.
+- A* geometry checks include both links, sampled path edges, reachable and unreachable targets, deterministic search and collision counterexamples. Lab 04 checks deterministic demonstrations, finite-input contracts, exact training-example lookup, held-out separation and improvement over a zero-action prediction baseline.
+- The updated GitHub Actions workflow installs MuJoCo on Ubuntu, Windows and macOS, runs real physics tests and benchmarks for Labs 01–04. Results must be inspected after this update is pushed; do not infer green physics status from locally skipped tests.
+- The repository links to official MuJoCo imagery. `assets/lab03-planning-preview.png` is generated from the actual planner's **kinematic output**, not by a MuJoCo OpenGL camera. An authentic screenshot can be generated with the optional full rendering installation; this feature is not locally validated.
+- The Lab 04 student is a nearest-neighbour imitating classical teacher actions, not a neural VLA or an RL system. The project does **not** yet physically grasp a cup or communicate with any real robot.

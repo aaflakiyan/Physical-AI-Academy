@@ -1,0 +1,51 @@
+# Lab 04 — Learn from robot demonstrations
+
+**Status:** implemented offline behaviour-cloning baseline, reproducible dataset creation, held-out evaluation, MuJoCo policy-rollout command, and a browser experiment.
+
+**Prerequisites:** Lab 01 feedback controller, NumPy arrays. **Time:** 40–65 minutes.
+
+## The question
+
+Can a student imitate a teacher's actions without copying the teacher code into its own policy? We first create (observation, action) pairs from the **damped least-squares (DLS) teacher** introduced in Lab 01. Then a lightweight *weighted k-nearest-neighbour regression* policy learns to predict the two joint velocities, using only demonstrations at inference time. This is imitation learning, specifically behaviour cloning. It is not RL, a neural network, a VLA, or autonomous task discovery.
+
+### Explicit data contract
+
+| Signal | Shape | Units / meaning |
+| --- | --- | --- |
+| Teacher input `q` | `(2,)` | measured shoulder and elbow angles, rad |
+| Teacher input `target` | `(2,)` | goal in fixed XY world frame, m |
+| Student observation | `(8,)` | joint sine/cosine, normalised Cartesian error and goal |
+| Teacher action `dq` | `(2,)` | commanded joint velocities, rad/s |
+| Training examples | `(N, 8), (N, 2)` | teacher-generated labelled state-action pairs |
+
+The action is never included in the observation. The train/test split uses disjoint indices and a fixed random seed, with 80% training and 20% held out. The held-out action MAE is the mean Euclidean joint-velocity error; it is compared with a zero-action baseline. **Offline accuracy is not evidence of closed-loop success.**
+
+## Run the interactive lesson
+
+```bash
+python -m pip install -e '.[dev]'
+python -m uvicorn physical_ai_lab.app:app --port 8000
+# open http://127.0.0.1:8000/lab04
+```
+
+Choose a training-set size, train, and use the sliders/fields to query one unseen state. Read [`imitation.py`](../physical_ai_lab/imitation.py) while inspecting the teacher and student joint-velocity commands.
+
+## Evaluate on MuJoCo, not just offline data
+
+```bash
+physical-ai-imitation --samples 1800 --steps 1500 --out results/lab04.json
+```
+
+This benchmark tests the **teacher and student with separate MuJoCo rollouts** in the same simulator model and reports their final errors. It does not silently fall back to teacher control for the student. In some states the student may fail even when its offline action error looks small; that failure is useful evidence.
+
+## Exercises
+
+1. Run identical `seed=42` experiments twice. Confirm the reported metrics match exactly.
+2. Train with 100, 500, 1,800 and 5,000 examples. Compare held-out action errors, without changing the held-out sample split rules.
+3. Introduce a new target or joint configuration outside the training distribution. Explain why the nearest-neighbour policy could perform badly.
+4. Compare the final position error of teacher and student in MuJoCo. Did the policy with the lower action error necessarily reach more accurately?
+5. Replace nearest neighbours with a small MLP, but retain the same observations, actions, seeds, splits and benchmarks for a fair comparison.
+
+## Why this matters for later VLA lessons
+
+This lab creates a minimal version of the data-to-policy interface used in more complex robot learning. It forces you to specify **what the robot observes, what action units mean, how demonstrations are obtained, and how a policy is evaluated**. Later lessons can add cameras, grippers and language-conditioned policies without hiding those contracts.

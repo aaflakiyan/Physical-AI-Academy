@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lab 04 · Learn from Demonstrations | Physical AI Academy</title>
+<link rel="stylesheet" href="/static/lab03.css"/></head><body><main class="planner">
+<nav><a href="/">← Lab 01</a><a href="/lab02">Lab 02</a><a href="/lab03">Lab 03 · Planning</a></nav>
+<div class="eyebrow">PHYSICAL AI ACADEMY / LAB 04</div><h1>Can a robot learn from a teacher?</h1>
+<p class="lede">Train a small behaviour-cloning policy on labelled demonstrations from a damped least-squares teacher. Then compare a held-out action prediction. This is offline imitation learning, not reinforcement learning or a VLA.</p>
+<section class="lab-grid"><article class="panel"><h2>Training set and results</h2><label for="samples">Recorded examples</label><input id="samples" type="number" value="1200" min="100" max="10000" step="100"/>
+<div class="buttons"><button id="train">Generate demonstrations and train</button></div><div id="status" class="status" aria-live="polite">Choose a training size, then train a student.</div>
+<dl class="metrics"><dt>Training examples</dt><dd id="train-count">—</dd><dt>Held-out examples</dt><dd id="test-count">—</dd><dt>Student action error</dt><dd id="mae">—</dd><dt>Do-nothing baseline error</dt><dd id="baseline">—</dd></dl><div id="chart" aria-label="Comparison of student and zero-action errors" style="margin-top:30px"></div>
+</article><aside class="panel"><h2>Test a new observation</h2><div class="fields">
+<label>Shoulder angle (rad)<input type="number" id="q1" value="-.65" step=".1"></label>
+<label>Elbow angle (rad)<input type="number" id="q2" value="1.35" step=".1"></label>
+<label>Target X (m)<input type="number" id="x" value=".45" step=".05"></label>
+<label>Target Y (m)<input type="number" id="y" value=".35" step=".05"></label></div>
+<div class="buttons"><button id="predict" class="secondary">Compare teacher and student</button></div>
+<dl class="metrics"><dt>Teacher joint velocities</dt><dd id="teacher">—</dd><dt>Student joint velocities</dt><dd id="student">—</dd><dt>Action difference</dt><dd id="difference">—</dd></dl>
+<p class="note">All teacher labels are produced by deterministic controller code. Training and held-out examples use disjoint indices. A separate command-line benchmark tests both policies with real MuJoCo physics.</p></aside></section>
+<section class="panel lesson"><h2>What you are really learning</h2><p>A student can imitate observed actions without having the teacher's controller code at inference time. Held-out action accuracy is not the same as safe, reliable closed-loop behaviour. <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_04.md">Full lesson, experiments and failure modes</a>.</p></section>
+</main><script defer src="/static/lab04.js"></script></body></html>

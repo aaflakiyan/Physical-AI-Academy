@@ -134,3 +134,114 @@ def lab02_frame():
     output = BytesIO()
     Image.fromarray(lab.frame, mode='RGB').save(output, format='PNG')
     return Response(output.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})
+
+# Lab 03: sampled joint-space planning checked against MuJoCo contact physics.
+from .planning_engine import PlanningLab
+
+_planning_lab: Optional[PlanningLab] = None
+
+
+class PlanningConfig(BaseModel):
+    x: float = Field(0.45, ge=-0.7, le=0.7)
+    y: float = Field(0.35, ge=-0.7, le=0.7)
+
+
+class PlanRequest(BaseModel):
+    mode: str = Field('astar', pattern='^(astar|direct)$')
+
+
+def planning_lab():
+    global _planning_lab
+    if _planning_lab is None:
+        try:
+            _planning_lab = PlanningLab()
+        except (ImportError, OSError, RuntimeError) as exc:
+            raise HTTPException(status_code=503, detail=f'MuJoCo engine unavailable: {exc}') from exc
+    return _planning_lab
+
+
+@app.get('/lab03')
+def lab03_index():
+    return FileResponse(WEB / 'lab03.html')
+
+
+@app.get('/api/lab03/state')
+def lab03_state():
+    return planning_lab().snapshot()
+
+
+@app.post('/api/lab03/reset')
+def lab03_reset():
+    return planning_lab().reset()
+
+
+@app.post('/api/lab03/config')
+def lab03_config(cfg: PlanningConfig):
+    try:
+        return planning_lab().configure(target=(cfg.x, cfg.y))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post('/api/lab03/plan')
+def lab03_plan(cfg: PlanRequest):
+    try:
+        return planning_lab().create_plan(cfg.mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post('/api/lab03/step')
+def lab03_step(args: Step):
+    return planning_lab().step(args.steps)
+
+
+# Lab 04 is a deterministic offline imitation-learning experiment. Training
+# never runs automatically on page view and is intentionally small in the UI.
+from .imitation import train_and_evaluate
+from .kinematics import dls_velocity
+
+_student = None
+_student_metrics = None
+
+
+class TrainingRequest(BaseModel):
+    samples: int = Field(1200, ge=100, le=10000)
+    seed: int = Field(42, ge=0, le=1000000)
+
+
+class PredictionRequest(BaseModel):
+    q1: float = Field(-0.65, ge=-2.9, le=2.9)
+    q2: float = Field(1.35, ge=-2.9, le=2.9)
+    x: float = Field(0.45, ge=-0.7, le=0.7)
+    y: float = Field(0.35, ge=-0.7, le=0.7)
+
+
+@app.get('/lab04')
+def lab04_index():
+    return FileResponse(WEB / 'lab04.html')
+
+
+@app.post('/api/lab04/train')
+def lab04_train(cfg: TrainingRequest):
+    global _student, _student_metrics
+    _student, _student_metrics = train_and_evaluate(cfg.samples, seed=cfg.seed)
+    return _student_metrics
+
+
+@app.post('/api/lab04/predict')
+def lab04_predict(cfg: PredictionRequest):
+    import numpy as np
+    from .kinematics import forward
+    if _student is None:
+        raise HTTPException(status_code=409, detail='Train the student before predicting.')
+    q = np.array([cfg.q1, cfg.q2])
+    target = np.array([cfg.x, cfg.y])
+    teacher = dls_velocity(q, target, gain=2.5)
+    student = _student.predict(q, target)
+    return {'q_rad': q.tolist(), 'target_xy_m': target.tolist(),
+            'tip_xy_m': forward(q).tolist(),
+            'teacher_dq_rad_s': teacher.tolist(),
+            'student_dq_rad_s': student.tolist(),
+            'action_error_rad_s': float(np.linalg.norm(teacher - student)),
+            'metrics': _student_metrics}

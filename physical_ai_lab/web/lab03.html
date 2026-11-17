@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lab 03 · Motion planning | Physical AI Academy</title>
+<link rel="stylesheet" href="/static/style.css"/><link rel="stylesheet" href="/static/lab03.css"/></head>
+<body><main class="planner"><nav><a href="/">← Lab 01</a><a href="/lab02">Lab 02 · Vision</a><a href="/lab04">Lab 04 · Imitation →</a></nav>
+<div class="eyebrow">PHYSICAL AI ACADEMY / LAB 03</div>
+<h1>Can the arm reach without hitting anything?</h1>
+<p class="lede">Choose a controller, then compare the shortest apparent route against collision-checked A* planning. Every position is simulated by MuJoCo; the canvas is a top-down schematic.</p>
+<section class="lab-grid"><article class="panel"><canvas id="scene" width="700" height="620" aria-label="Planar robot and circular obstacle"></canvas><div class="legend"><span>● Target</span><span>● Obstacle</span><span>— Planned tool path</span><span>— Actual arm</span></div>
+</article><aside class="panel"><h2>Experiment controls</h2><div class="fields"><label>X target (m)<input id="x" type="number" min="-0.7" max="0.7" step=".05" value=".45"></label><label>Y target (m)<input id="y" type="number" min="-0.7" max="0.7" step=".05" value=".35"></label></div>
+<div class="buttons"><button id="plan">Plan safely (A*)</button><button id="direct" class="secondary">Unsafe direct baseline</button><button id="run" class="secondary">Run 100 steps</button><button id="play" class="secondary">Play / Pause</button><button id="reset" class="secondary">Reset</button></div>
+<div id="status" class="status" aria-live="polite">Loading MuJoCo…</div>
+<dl class="metrics"><dt>End-effector error</dt><dd id="error">—</dd><dt>Link clearance</dt><dd id="clearance">—</dd><dt>Collision-buffer violations</dt><dd id="collisions">—</dd><dt>MuJoCo obstacle contacts</dt><dd id="contacts">—</dd><dt>Explored grid nodes</dt><dd id="nodes">—</dd><dt>Joint path length</dt><dd id="length">—</dd><dt>Time</dt><dd id="time">—</dd></dl>
+<p class="note">Planning clearance includes 1 cm margin beyond the modelled link radii. A direct baseline can be unsafe. This demonstration is not a safety-certified motion planner.</p></aside></section>
+<section class="panel lesson"><h2>What to learn</h2><p>Joint-space trajectories differ from straight tool paths. A* searches joint configurations and rejects swept movements if <em>either</em> link intersects the obstacle. Compare path length, geometric clearance and MuJoCo contact counts.</p><p><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_03.md">Read the full lesson and exercises</a></p></section></main>
+<script defer src="/static/lab03.js"></script></body></html>
