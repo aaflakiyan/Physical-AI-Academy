@@ -65,3 +65,72 @@ def configure(cfg: Config):
 @app.post("/api/step")
 def step(args: Step):
     return lab().step(args.steps)
+
+# Lab 02 is a separate single-user session; Lab 01 remains unchanged.
+from io import BytesIO
+from fastapi.responses import Response
+from .vision_engine import VisionReachingLab
+
+_vision_lab: Optional[VisionReachingLab] = None
+
+
+class VisionConfig(BaseModel):
+    x: float = Field(0.45, ge=-0.7, le=0.7)
+    y: float = Field(0.35, ge=-0.7, le=0.7)
+    gain: float = Field(2.5, ge=0.1, le=6.0)
+    occlusion: float = Field(0, ge=0, le=1)
+    jitter_px: float = Field(0, ge=0, le=12)
+    calibration_bias_px: float = Field(0, ge=-20, le=20)
+    vision_enabled: bool = True
+
+
+def vision_lab():
+    global _vision_lab
+    if _vision_lab is None:
+        try:
+            _vision_lab = VisionReachingLab()
+        except (ImportError, OSError, RuntimeError) as exc:
+            raise HTTPException(status_code=503, detail=f'MuJoCo engine unavailable: {exc}') from exc
+    return _vision_lab
+
+
+@app.get('/lab02')
+def lab02_index():
+    return FileResponse(WEB / 'lab02.html')
+
+
+@app.get('/api/lab02/state')
+def lab02_state():
+    return vision_lab().snapshot()
+
+
+@app.post('/api/lab02/reset')
+def lab02_reset():
+    return vision_lab().reset()
+
+
+@app.post('/api/lab02/step')
+def lab02_step(args: Step):
+    return vision_lab().step(args.steps)
+
+
+@app.post('/api/lab02/config')
+def lab02_config(cfg: VisionConfig):
+    try:
+        return vision_lab().configure_vision(
+            target=(cfg.x, cfg.y), gain=cfg.gain, occlusion=cfg.occlusion,
+            jitter_px=cfg.jitter_px, calibration_bias_px=cfg.calibration_bias_px,
+            vision_enabled=cfg.vision_enabled)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get('/api/lab02/frame')
+def lab02_frame():
+    from PIL import Image
+    lab = vision_lab()
+    if lab.frame is None:
+        lab._sense_target()
+    output = BytesIO()
+    Image.fromarray(lab.frame, mode='RGB').save(output, format='PNG')
+    return Response(output.getvalue(), media_type='image/png', headers={'Cache-Control': 'no-store'})

@@ -43,3 +43,12 @@ Example: `curl -X POST http://127.0.0.1:8000/api/step -H 'Content-Type: applicat
 - **Later:** a real Franka/UR model from the MuJoCo Menagerie, ROS 2 bridge, imitation/RL policies and independent Isaac Lab tasks.
 
 ROS 2, Isaac Sim, VLA models and physical robot deployment are **not implemented** in Lab 01. They are deliberately separated to keep the entry point lightweight.
+
+
+## Lab 02 additions
+
+- `/lab02` is a second teaching page; `/api/lab02/{state,config,reset,step,frame}` uses a separate single-user `VisionReachingLab` instance.
+- `vision.py` projects MuJoCo site world XY through a **synthetic** top-down pinhole camera to a 256×256 RGB image, then detects orange pixels and inverts the projection on a known-height plane. No MuJoCo camera renderer is used.
+- `vision_engine.py` overrides only `_target_observation` so both labs share the same DLS and physics loop. If vision loses the marker, the last position setpoint is held; it is **not** a hardware safety stop.
+- Ground-truth tip/target error and camera-estimate error are separate values. The oracle toggle explicitly bypasses image sensing for a baseline.
+- `/api/lab02/frame` returns the most recent synthetic RGB image as a PNG and is marked `no-store`. No persistent data is collected; the same single-user warning as Lab 01 applies.

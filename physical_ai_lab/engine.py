@@ -49,6 +49,14 @@ class ReachingLab:
         self.mujoco.mj_forward(self.model, self.data)
         return self.snapshot()
 
+    def _target_observation(self, q):
+        """Return perceived target in metres, or None to hold the joint command.
+
+        Lab 02 overrides this hook to use a segmented camera observation.
+        """
+        observed = forward(q) + self.rng.normal(0, self.noise, size=2)
+        return self.target + (forward(q) - observed)
+
     def step(self, steps=10):
         if not isinstance(steps, int) or not 1 <= steps <= 100:
             raise ValueError("steps must be an integer between 1 and 100")
@@ -56,15 +64,18 @@ class ReachingLab:
         for _ in range(steps):
             if self._tick % 5 == 0:
                 q = self.data.qpos[:2].copy()
-                # Noise perturbs the *observed tip position*, not the physics.
-                observed = forward(q) + self.rng.normal(0, self.noise, size=2)
-                perceived_target = self.target + (forward(q) - observed)
-                # For noisy estimates a target may become unreachable; clip its radius.
-                radius = np.linalg.norm(perceived_target)
-                if radius > 0:
-                    perceived_target *= np.clip(radius, 0.101, sum(LINKS) - 0.001) / radius
-                dq = dls_velocity(q, perceived_target, gain=self.gain)
-                self.data.ctrl[:2] = np.clip(q + 5*dt*dq, -3.12, 3.12)
+                perceived_target = self._target_observation(q)
+                if perceived_target is not None:
+                    # Estimated points may be outside the reachable annulus.
+                    perceived_target = np.array(perceived_target, dtype=float, copy=True)
+                    radius = np.linalg.norm(perceived_target)
+                    if radius < 1e-10:
+                        perceived_target = np.array([0.101, 0.0])
+                    else:
+                        perceived_target *= np.clip(radius, 0.101, sum(LINKS) - 0.001) / radius
+                    dq = dls_velocity(q, perceived_target, gain=self.gain)
+                    self.data.ctrl[:2] = np.clip(q + 5*dt*dq, -3.12, 3.12)
+                # If the marker is lost, hold the last command (not ground truth).
             self.mujoco.mj_step(self.model, self.data)
             self._tick += 1
         state = self.snapshot()

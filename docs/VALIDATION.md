@@ -29,3 +29,10 @@ The generated JSON records the chosen targets, final errors and success fraction
 3. Publish evaluation settings, seeds, units and known failure cases.
 4. Verify UI controls on a representative browser before public deployment.
 5. Make any hardware command interface explicitly opt-in and safety reviewed.
+
+
+## Lab 02 local validation (17 November 2026)
+
+- Executed `python -m pytest -q` in the offline authoring environment: **21 passed, 2 skipped**. Pure NumPy camera projection, inverse transform, image segmentation, occlusion, jitter reproducibility, calibration bias, HTML assets and FastAPI request-boundary validation passed.
+- The two skipped tests require MuJoCo. The authoring environment cannot download `mujoco-core==4.0.1` because outbound package-index access was unavailable; **the physics integration and CLI benchmark have not been run locally for Lab 02**. GitHub Actions is configured to install the actual simulator and run both lab benchmarks; check the workflow results before treating them as validated.
+- No claim is made that Lab 02's synthetic RGB frames are physically realistic or that a grasping/VLA model is implemented.

@@ -1,4 +1,4 @@
-name: Physical AI Academy Lab 01
+name: Physical AI Academy Labs 01 and 02
 on:
   push:
     branches: [main]
@@ -24,7 +24,11 @@ jobs:
           python -m pytest -q
       - name: Run benchmark
         run: physical-ai-lab --out results/benchmark.json --steps 1200
+      - name: Run Lab 02 vision benchmark
+        run: physical-ai-vision --out results/lab02.json --steps 1000
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-${{ matrix.os }}-python-${{ matrix.python-version }}
-          path: results/benchmark.json
+          path: |
+            results/benchmark.json
+            results/lab02.json
