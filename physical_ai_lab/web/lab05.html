@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lab 05 · Contact Grasping | Physical AI Academy</title><link rel="stylesheet" href="/static/lab03.css"/>
+<style>
+.screen{width:100%;aspect-ratio:1.7;background:linear-gradient(170deg,#f1f7fc,#e2eef6);border-radius:15px}
+.key{display:inline-block;padding:2px 9px;border-radius:5px;background:#e9f4f4;color:#13727a}
+.stages{display:flex;flex-wrap:wrap;gap:8px}.stages button{background:#245d91;padding:10px 13px;border:0;border-radius:8px;color:white;cursor:pointer;font:inherit}
+</style></head><body><main class="planner">
+<nav><a href="/">Lab 01</a><a href="/lab02">Vision</a><a href="/lab03">Planning</a><a href="/lab04">Imitation</a><a href="/lab06">Next: Datasets</a></nav>
+<div class="eyebrow">PHYSICAL AI ACADEMY / LAB 05</div><h1>Will the robot really lift the block?</h1>
+<p class="lede">Two actuated jaws close around a free object in <strong>MuJoCo physics</strong>. A grasp counts only if both jaws touch the object and its measured elevation increases. The 2D side view below is a data-driven schematic of the simulator, not a native camera image.</p>
+<section class="lab-grid"><article class="panel"><h2>Side-view physics experiment</h2><canvas class="screen" id="scene" width="850" height="500" aria-label="Side view of free object, lifting gripper and two jaws"></canvas>
+<div class="legend"><span>■ Object (orange)</span><span>■ Contact jaws (teal)</span><span>■ Table (grey)</span></div>
+<h2>Run a sequence</h2><div class="fields"><label>Initial block X position (m)<input id="object-x" type="number" min="-.25" max=".25" step=".01" value="0"/></label>
+<label>Simulation steps per click<input id="nsteps" type="number" min="1" max="100" step="10" value="100"/></label></div>
+<div class="stages" style="margin-top:20px"><button id="reset">Reset</button><button id="close">1. Close jaws</button><button id="lift">2. Lift</button><button id="hold">3. Hold</button><button id="run">Run all stages</button><button id="miss">Try missed grasp</button></div>
+<div class="status" id="status" style="margin-top:14px" aria-live="polite">Reset the experiment, then close the jaws and lift.</div></article>
+<aside class="panel"><h2>What does the simulator measure?</h2><dl class="metrics"><dt>Free object elevation</dt><dd id="height">—</dd><dt>Gripper lift</dt><dd id="liftvalue">—</dd><dt>Left jaw contact</dt><dd id="left">—</dd><dt>Right jaw contact</dt><dd id="right">—</dd><dt>Left contact normal force</dt><dd id="force-left">—</dd><dt>Right contact normal force</dt><dd id="force-right">—</dd><dt>Success</dt><dd id="success">—</dd><dt>Simulated time</dt><dd id="clock">—</dd></dl>
+<h2 style="margin-top:35px">Try to falsify success</h2><p>Move the block to X = 0.18 m, then close and lift. The gripper should miss. Opening the jaws or disabling the lift should likewise fail the benchmark.</p><p class="note">This is a fixed vertical pick-up fixture, not a 6-DOF arm, suction gripper or vision-driven grasp planner. No contact is fabricated by animation.</p></aside></section>
+<section class="panel lesson"><h2>Understand the source and evidence</h2><p>Read <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_05.md">Lesson 05</a> and compare the four headless benchmark cases using <code>physical-ai-grasp</code>. In Lab 06, record each action and observation with timestamps, then replay them from a fresh MuJoCo initial state.</p></section>
+</main><script defer src="/static/lab05.js"></script></body></html>

@@ -1,0 +1,37 @@
+<mujoco model="physical_ai_academy_contact_grasp">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic"/>
+  <visual><global offwidth="960" offheight="720"/></visual>
+  <default>
+    <joint limited="true" damping="1" armature="0.002"/>
+    <geom solref="0.008 1" solimp="0.95 0.99 0.001" condim="4" friction="3 0.06 0.005"/>
+  </default>
+  <worldbody>
+    <light pos="0 -0.8 1.4" diffuse="1 1 1"/>
+    <camera name="overview" pos="0.4 -0.78 0.55" xyaxes="0.89 0.45 0 -0.2 0.40 0.89"/>
+    <geom name="table" type="plane" size="0.8 0.8 0.03" rgba="0.91 0.94 0.97 1"/>
+    <!-- An independently moving free joint: object is never welded or teleported during a rollout. -->
+    <body name="object" pos="0 0 0.029">
+      <freejoint name="object_free"/>
+      <geom name="block" type="box" size="0.027 0.027 0.029" mass="0.085" rgba="0.91 0.51 0.28 1"/>
+    </body>
+    <!-- A deliberately simple Cartesian vertical lift, not an industrial arm. -->
+    <body name="gripper" pos="0 0 0.14">
+      <joint name="lift" type="slide" axis="0 0 1" range="0 0.18" damping="8" armature="0.15"/>
+      <geom name="palm" type="box" pos="0 0 0.09" size="0.11 0.025 0.015" mass="0.18" rgba="0.22 0.36 0.52 1" contype="0" conaffinity="0"/>
+      <body name="left_jaw" pos="-0.085 0 0">
+        <joint name="left_close" type="slide" axis="1 0 0" range="0 0.057" damping="2"/>
+        <geom name="left_pad" type="box" pos="0 0 -0.065" size="0.010 0.032 0.042" mass="0.035" rgba="0.20 0.65 0.70 1"/>
+      </body>
+      <body name="right_jaw" pos="0.085 0 0">
+        <joint name="right_close" type="slide" axis="-1 0 0" range="0 0.057" damping="2"/>
+        <geom name="right_pad" type="box" pos="0 0 -0.065" size="0.010 0.032 0.042" mass="0.035" rgba="0.20 0.65 0.70 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="lift_servo" joint="lift" kp="450" kv="70" ctrlrange="0 0.18" forcerange="-120 120"/>
+    <position name="left_servo" joint="left_close" kp="850" kv="24" ctrlrange="0 0.057" forcerange="-60 60"/>
+    <position name="right_servo" joint="right_close" kp="850" kv="24" ctrlrange="0 0.057" forcerange="-60 60"/>
+  </actuator>
+</mujoco>

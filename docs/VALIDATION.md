@@ -68,3 +68,10 @@ The generated JSON records the chosen targets, final errors and success fraction
 - **Lab 03:** A* reached within 0.000607 m of the target and recorded zero MuJoCo contacts; the unsafe straight-line benchmark contacted the obstacle and missed the target (0.310109 m final error).
 - **Lab 04:** With **5,000** seeded demonstrations and an independently run student policy, MuJoCo produced **0.002074 m** teacher final error and **0.007250 m** student final error after 2,000 physics steps, both below the fixed **0.025 m** threshold. Held-out mean Euclidean action error was **0.287060 rad/s** against the zero-action baseline of **1.510631 rad/s**. This supports a successful default scene only; test other targets and distribution shifts before discussing generalisation.
 - The interactive web UI has route/API tests, but no automated click-through browser test with screenshots yet. An optional authentic MuJoCo image-render command is provided but not part of this passed matrix because it requires an OpenGL context.
+
+## Labs 05–06 authoring evidence (17 November 2026)
+
+- Added a free-body MuJoCo contact-grasp experiment, four comparative scenarios (nominal, miss, open jaws, no lift), measured normal-force and elevation outputs, JSON episode recorder, strict units/timestamp checks and independent action replay.
+- Offline authoring tests: **53 passed, 5 skipped**. The 5 skips require the MuJoCo binary, which is unavailable in this offline container. This **does not validate** the physics grasp; a GitHub-hosted test must succeed before the positive grasp is described as verified.
+- Before release, inspect the GitHub Actions run for the new tests and `physical-ai-grasp`/`physical-ai-dataset` benchmarks. A positive scenario must lift the free object and maintain both contacts, while the three negative controls must fail. The JSON replay must remain within the stated 2 mm tolerance.
+- The Lab 05 browser uses MuJoCo snapshots in a side-view schematic; it does not draw native camera pixels. The repository's optional OpenGL renderer is separate from this core test matrix.

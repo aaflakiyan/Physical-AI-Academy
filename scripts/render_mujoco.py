@@ -13,19 +13,24 @@ from PIL import Image
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lab', choices=['lab01','lab03'], default='lab03')
+    parser.add_argument('--lab', choices=['lab01','lab03','lab05'], default='lab03')
     parser.add_argument('--out', type=Path, default=Path('assets/mujoco-lab03.png'))
     args = parser.parse_args()
     import mujoco
     from physical_ai_lab.engine import ReachingLab
     from physical_ai_lab.planning_engine import PlanningLab
-    lab = PlanningLab() if args.lab == 'lab03' else ReachingLab()
+    from physical_ai_lab.grasping import GraspLab, PROTOCOL
+    lab = GraspLab() if args.lab == 'lab05' else (PlanningLab() if args.lab == 'lab03' else ReachingLab())
     if args.lab == 'lab03':
         lab.create_plan('astar')
         lab.step(100)
+    if args.lab == 'lab05':
+        for _, lift, close, steps in PROTOCOL[:-1]:
+            lab.set_command(lift_m=lift, jaw_closure_m=close)
+            lab.step(steps)
     renderer = mujoco.Renderer(lab.model, width=800, height=600)
     try:
-        renderer.update_scene(lab.data, camera='top')
+        renderer.update_scene(lab.data, camera='overview' if args.lab == 'lab05' else 'top')
         pixels = renderer.render()
         args.out.parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(pixels).save(args.out)

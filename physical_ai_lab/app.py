@@ -245,3 +245,85 @@ def lab04_predict(cfg: PredictionRequest):
             'student_dq_rad_s': student.tolist(),
             'action_error_rad_s': float(np.linalg.norm(teacher - student)),
             'metrics': _student_metrics}
+
+# Lab 05 is an independent MuJoCo fixture with a free dynamic object.
+# Lab 06 records time-aligned actions and observations from the same fixture.
+from .grasping import GraspLab, run_protocol
+from .dataset import collect_episode, replay_episode
+
+_grasp_lab: Optional[GraspLab] = None
+
+
+class GraspReset(BaseModel):
+    object_x: float = Field(0.0, ge=-0.25, le=0.25)
+
+
+class GraspCommand(BaseModel):
+    lift_m: float = Field(0.0, ge=0.0, le=0.18)
+    jaw_closure_m: float = Field(0.0, ge=0.0, le=0.057)
+
+
+class DatasetRequest(BaseModel):
+    object_x: float = Field(0.0, ge=-0.25, le=0.25)
+    stride: int = Field(10, ge=1, le=100)
+    close: bool = True
+    lift: bool = True
+
+
+def grasp_lab():
+    global _grasp_lab
+    if _grasp_lab is None:
+        try:
+            _grasp_lab = GraspLab()
+        except (ImportError, OSError, RuntimeError) as exc:
+            raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+    return _grasp_lab
+
+
+@app.get('/lab05')
+def lab05_index():
+    return FileResponse(WEB / 'lab05.html')
+
+
+@app.get('/api/lab05/state')
+def lab05_state():
+    return grasp_lab().snapshot()
+
+
+@app.post('/api/lab05/reset')
+def lab05_reset(cfg: GraspReset):
+    return grasp_lab().reset(cfg.object_x)
+
+
+@app.post('/api/lab05/command')
+def lab05_command(cfg: GraspCommand):
+    return grasp_lab().set_command(lift_m=cfg.lift_m, jaw_closure_m=cfg.jaw_closure_m)
+
+
+@app.post('/api/lab05/step')
+def lab05_step(args: Step):
+    return grasp_lab().step(args.steps)
+
+
+@app.post('/api/lab05/protocol')
+def lab05_protocol(cfg: GraspReset):
+    return run_protocol(object_x=cfg.object_x)
+
+
+@app.get('/lab06')
+def lab06_index():
+    return FileResponse(WEB / 'lab06.html')
+
+
+@app.post('/api/lab06/collect')
+def lab06_collect(cfg: DatasetRequest):
+    return collect_episode(object_x=cfg.object_x, stride=cfg.stride,
+                           close=cfg.close, lift=cfg.lift)
+
+
+@app.post('/api/lab06/replay')
+def lab06_replay(episode: dict):
+    try:
+        return replay_episode(episode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
