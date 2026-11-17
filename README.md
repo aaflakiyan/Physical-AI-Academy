@@ -157,3 +157,11 @@ Physical-AI-Academy/
 - **Deployment:** the FastAPI server shares one session and is for local/Codespaces single-user education, **not** a multiuser public hosted service.
 
 MIT-licensed course code. External models, pictures, and linked resources retain their own licensing; check them before reuse.
+
+## Lab 09 — connect a trained policy to MuJoCo
+
+The [Lab 09 tutorial](docs/LESSON_09.md) serves a genuinely trained Lab 07 Q-learning checkpoint through localhost HTTP, then validates its model-generated commands using Lab 08's action contract before MuJoCo steps. This is **not a pretrained VLA**; the existing 1-DOF rail is incompatible with typical robot-arm VLA checkpoints.
+
+```bash
+physical-ai-learned --train-episodes 800 --episodes 8 --out results/lab09.json
+```

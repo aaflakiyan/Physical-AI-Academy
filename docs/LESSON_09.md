@@ -1,0 +1,26 @@
+# Lab 09 — Use a real learned policy through the robot-action gateway
+
+**What you will build:** MuJoCo training (Lab 07) → JSON checkpoint → local HTTP inference → Lab 08 action validation → MuJoCo evaluation.
+
+The policy is genuinely **learnt**, but it is a small state-to-action Q-table, **not** a pretrained vision-language-action model. It learns from state errors and rewards, not cameras or text instructions. The current MuJoCo rail has only one translational joint.
+
+## Run the experiment
+
+\`\`\`bash
+python -m pip install -e '.[dev]'
+physical-ai-learned --train-episodes 800 --episodes 8 --out results/lab09.json
+physical-ai-rl --episodes 800 --checkpoint results/lab07-policy.json
+physical-ai-learned --checkpoint results/lab07-policy.json --episodes 8 --out results/replayed.json
+\`\`\`
+
+The gateway checks the robot name, units (metres), base frame, observation timestamp, action type, control period, and allowed setpoint changes **before** calling MuJoCo. The action ±0.045 m is a request for a *relative position setpoint change*, not an instantaneous displacement.
+
+Inspect JSON for held-out seed IDs, final errors, successes and the policy description. Try a run with only 20 training episodes and report the measured result. Alter the manifest action dimension to 7 or frame to camera coordinates: it must be rejected rather than silently reshaped.
+
+## What counts as a genuinely pretrained VLA integration?
+
+You must use a checkpoint with a supported robot embodiment, matching camera views and state, checkpoint-specific action normalisation and joint/gripper semantics, and an evaluation environment that provides the required observations. The present 1-DOF rail cannot satisfy the observation or action contracts of standard arm-oriented checkpoints. Do not reshape model outputs without validating every coordinate, unit and control-rate conversion.
+
+Read the official references: [SmolVLA](https://huggingface.co/docs/lerobot/smolvla), [OpenVLA](https://github.com/openvla/openvla) and [openpi](https://github.com/Physical-Intelligence/openpi).
+
+**Checkpoint exercise:** explain why a valid HTTP JSON response is not evidence that a pretrained VLA controls a physical manipulator. Show one rejected wrong-unit command and an actual MuJoCo held-out evaluation report.

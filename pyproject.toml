@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "physical-ai-academy-lab"
-version = "0.8.0"
+version = "0.9.0"
 description = "Reproducible robotics labs: MuJoCo physics, robot vision, collision planning, imitation, contact grasping, datasets and online Q-learning and validated robot-policy adapters"
 requires-python = ">=3.11"
 dependencies = [
@@ -24,6 +24,7 @@ physical-ai-grasp = "physical_ai_lab.grasping_cli:main"
 physical-ai-dataset = "physical_ai_lab.dataset_cli:main"
 physical-ai-rl = "physical_ai_lab.reinforcement_cli:main"
 physical-ai-vla = "physical_ai_lab.vla_cli:main"
+physical-ai-learned = "physical_ai_lab.learned_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]
