@@ -23,8 +23,8 @@ Extend the negative controls with repeated initial conditions, contact stability
 
 1. **Lab 07:** reinforcement learning and held-out-seed comparisons (not implemented).
 2. **Lab 07 extension:** richer contact and trajectory generalisation experiments.
-3. **Lab 08:** robot foundation-model and VLA adapters, with explicit model APIs, licences, action bounds, compatible robot embodiments and reproducible inference.
+3. **Lab 08 (implemented as contract/gateway):** strict action schema, failure rejection and opt-in local policy server. **No actual pretrained VLA checkpoint is integrated**: see [the adapter pathway](MODEL_INTEGRATIONS.md).
 2. **Lab 09:** world models and model-predictive planning, evaluated against single-step feedback and teacher controllers.
 3. **Lab 10:** ROS 2 bridge, simulator-independent task interface and robot-specific adapters; validated per platform before exposing hardware commands.
 
-No claim of universal MuJoCo, Isaac Sim, ROS 2 or VLA integration should be made until the actual adapter and a real working test are merged.
+No claim of universal MuJoCo, Isaac Sim, ROS 2 or pretrained-VLA integration should be made until a concrete model + target simulator + benchmark is verified. Next engineering focus: Lab 09 world-model comparison, then Lab 10 ROS 2 bridge; continue improving Lab 08 with a verified checkpoint/embodiment pair.

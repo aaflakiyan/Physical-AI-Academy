@@ -1,4 +1,4 @@
-name: Physical AI Academy · Labs 01–07
+name: Physical AI Academy · Labs 01–08
 on:
   push:
     branches: [main]
@@ -36,6 +36,8 @@ jobs:
         run: physical-ai-dataset --stride 10 --out results/lab06.json
       - name: Run Lab 07 online Q-learning + held-out MuJoCo evaluation
         run: physical-ai-rl --episodes 800 --eval-episodes 24 --min-success 0.75 --min-improvement 0.20 --out results/lab07.json --checkpoint results/lab07-policy.json
+      - name: Run Lab 08 policy action contract + real MuJoCo benchmark
+        run: physical-ai-vla --mode compare --episodes 8 --seed 42 --min-reference-success 0.75 --out results/lab08.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

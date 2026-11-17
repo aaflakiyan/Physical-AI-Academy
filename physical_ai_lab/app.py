@@ -375,3 +375,60 @@ def lab07_policy():
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy first')
     return _rl_policy.to_dict()
+
+# Lab 08: provider-neutral action contracts. The web page never contacts
+# arbitrary policy/model servers; real model gateways are opt-in CLI only.
+from .vla_bridge import (ContractError, observation as vla_observation,
+                         validate_chunk as vla_validate_chunk, rollout as vla_rollout,
+                         compare as vla_compare, reference_policy as vla_reference_policy)
+
+class VLADemoRequest(BaseModel):
+    mode: str = Field('reference', pattern='^(reference|hold)$')
+    seed: int = Field(42, ge=0, le=1_000_000)
+    start_m: Optional[float] = Field(None, ge=-0.25, le=0.25)
+    target_m: Optional[float] = Field(None, ge=-0.25, le=0.25)
+
+class VLAComparisonRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=1_000_000)
+    episodes: int = Field(8, ge=1, le=20)
+
+class VLAContractRequest(BaseModel):
+    candidate: dict
+    obs_time_s: float = Field(0, ge=0, le=10000)
+    period_s: float = Field(0.07, gt=0, le=0.99)
+
+@app.get('/lab08')
+def lab08_index():
+    return FileResponse(WEB / 'lab08.html')
+
+@app.post('/api/lab08/validate')
+def lab08_validate(req: VLAContractRequest):
+    # Offline contract tutorial: not a physics-executed prediction.
+    obs = vla_observation(dict(time_s=req.obs_time_s, position_m=-0.2,
+                               velocity_m_s=0., target_m=0.2),
+                          control_period_s=req.period_s)
+    try:
+        discrete = vla_validate_chunk(req.candidate, obs)
+        return {'accepted': True, 'actions': list(discrete), 'simulation_executed': False}
+    except (ValueError, TypeError) as exc:
+        return {'accepted': False, 'reason': str(exc), 'simulation_executed': False}
+
+@app.post('/api/lab08/demo')
+def lab08_demo(req: VLADemoRequest):
+    try:
+        return vla_rollout(mode=req.mode, seed=req.seed, start_m=req.start_m, target_m=req.target_m)
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+@app.post('/api/lab08/compare')
+def lab08_compare(req: VLAComparisonRequest):
+    try:
+        return vla_compare(seed=req.seed, episodes=req.episodes)
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+@app.get('/learn')
+def learn_index():
+    return FileResponse(WEB / 'learn.html')

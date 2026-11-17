@@ -86,3 +86,13 @@ The generated JSON records the chosen targets, final errors and success fraction
 
 - **Verified preliminary physics evidence:** commit `b3a09983c7b70b20d436f5ddf47ad8db171fc6c2`, GitHub Actions run `44168415410`, Ubuntu Python 3.11: trained Q-learning **24/24 successes (100%)**, random **7/24 (29.17%)**, classical proportional-direction controller **24/24 (100%)** over a fixed held-out seed set. No superiority to classical control is claimed. The remaining OS matrix may still be pending.
 - **New explicit CI regression gate:** Lab 07 benchmark fails if held-out trained-policy success is below 75%, or its advantage over the paired random baseline is less than 20 percentage points. These are acceptance thresholds, not inferential statistics.
+
+
+## Lab 08 action-contract release gates (17 November 2026)
+
+- Locally validated: explicit metre units; `rail_base` frame; `mujoco_rail_v1` robot ID; simulation timestamp and control period; up to four actions selected from −0.045/0/+0.045 m. Invalid values are **rejected** and cannot silently clip or change an actuator.
+- The browser action validator is **offline syntax/semantic validation only**; its result explicitly states `simulation_executed: false`. Only `/api/lab08/demo`, the CLI or the CI benchmark actually invoke MuJoCo.
+- The bundled server is a **hand-written baseline**, not SmolVLA/OpenVLA/OpenPI/GR00T or a genuine image-conditioned foundation model. No external checkpoint or model licence is bundled.
+- Local authoring environment ran the full pytest suite: **86 passed, 7 skipped**. All skips are physics-dependent tests because MuJoCo wheels were unavailable offline; they must be checked in GitHub Actions.
+- The CI suite now runs `physical-ai-vla --mode compare --episodes 8 --min-reference-success 0.75`. Before asserting physics success, inspect the current run and the `lab08.json` artifact.
+- No real hardware, native 3D browser renderer or production action-safety certification is claimed.
