@@ -1,39 +1,27 @@
-# Curriculum delivery status and next engineering milestones
+# Physical AI Academy — current scope and next engineering steps
 
-## Available runnable lessons
+**Current scope: Labs 01–10 implemented as educational examples.** Each module has code, a written lesson and tests, but success is task-specific. See [validation evidence](VALIDATION.md) and [GitHub Actions](https://github.com/aaflakiyan/Physical-AI-Academy/actions) for exact tested commits.
 
-- **Lab 01 — Reaching:** a planar MuJoCo robot and damped least-squares feedback controller, interactive UI and benchmark.
-- **Lab 02 — Perception:** synthetic RGB camera pixels (not MuJoCo optical rendering), segmentation, calibration/occlusion perturbations, interactive UI and benchmark.
-- **Lab 03 — Planning:** real MuJoCo obstacle geometry, analytical link-distance collision checks, two-branch IK, deterministic joint-space A*, unsafe direct-path comparator, browser UI and headless benchmark.
-- **Lab 05 — Contact grasping:** a vertical MuJoCo fixture closes two actuated jaws around a free 85 g block; checks both contact forces and measured elevation, with missed-grasp, open-jaw and no-lift controls.
-- **Lab 06 — Data collection and replay:** timestamped world-frame observations and actuator commands with schema validation; command-level replay uses an independently initialised MuJoCo instance.
-- **Lab 04 — Imitation:** seeded DLS-teacher demonstration generation, weighted nearest-neighbour policy, held-out action evaluation, browser inference comparison and physics rollout benchmark.
+| Lab | Implemented educational baseline | Limitation |
+| --- | --- | --- |
+| [01 — Reaching](LESSON_01.md) | MuJoCo two-joint reaching with feedback control | Not full manipulation |
+| [02 — Perception](LESSON_02.md) | Synthetic RGB detection and calibration | Not a MuJoCo camera feed |
+| [03 — Planning](LESSON_03.md) | Collision-checked A* and obstacle dynamics | Planar robot, restricted configurations |
+| [04 — Imitation](LESSON_04.md) | Teacher demonstrations and nearest-neighbour student | Not a neural foundation model |
+| [05 — Grasping](LESSON_05.md) | Free-block contact grasp and negative controls | Simplified gripper fixture |
+| [06 — Recording](LESSON_06.md) | Timestamped simulator-state/action replay | No RGB-D time alignment yet |
+| [07 — Reinforcement learning](LESSON_07.md) | MuJoCo tabular Q-learning on a rail | No contact manipulation learning |
+| [08 — Action gateway](LESSON_08.md) | Frame, unit, freshness and bounds checks | Scripted reference, not pretrained VLA |
+| [09 — Learned policy gateway](LESSON_09.md) | Trained Q-policy through local HTTP and MuJoCo | Privileged rail-state observations |
+| [10 — Embodiment and camera](LESSON_10.md) | Two-joint actuator contract and optional real MuJoCo RGB capture | Not a compatible pretrained VLA controller |
 
-Each entry is a teaching baseline, not evidence of robustness or real-robot safety. See [validation](VALIDATION.md) for the executed tests and any skipped physics checks.
+## Engineering order
 
-## Next complete implementation: Lab 07 — reinforcement learning
+1. **Repair and verify CI:** Lab 10's first release was blocked by a Lab 09 CLI mismatch: the workflow used `--transport http`, which the CLI did not accept. The corrected CLI now supports `http` and `direct`; verify all six OS/Python jobs and run Lab 10's actual physics benchmark. Optional OpenGL rendering requires a separate graphics-enabled check.
+2. **Select a compatible pretrained model and embodiment:** establish checkpoint ID/revision, supported robot, images, state and language preprocessing, normalisation, action meanings, frequency and licence. See [pretrained VLA gates](PRETRAINED_VLA_ROADMAP.md).
+3. **Deliver an evaluated pretrained-model experiment:** fine-tune or obtain compatible weights, execute actions in MuJoCo, compare held-out task success with a classical controller, and report failures and inference latency. This has not been demonstrated.
+4. **Broaden learning algorithms:** ACT/diffusion, richer grasping, domain randomisation, world models and predictive control on comparable tasks.
+5. **Extend interoperability:** validated ROS 2, Isaac Sim and robot-specific adapters, timestamp alignment and opt-in hardware pathways after safety review.
+6. **Improve teaching and release quality:** browser end-to-end testing, genuine camera rendering in CI, progress tracking, accessible visual materials and reproducible experiments.
 
-Train a small policy (for a clearly defined observation/action interface) and compare it with a classical scripted baseline on **held-out seeds**. Include experiment configuration, training curves, fixed-step evaluation and failure-rate summaries; no results should be announced before actually running these experiments. A physics-backed grasp policy must not be passed off as an adapter for every industrial gripper.
-
-## Follow-up for Labs 05–06
-
-Extend the negative controls with repeated initial conditions, contact stability over time, and actual RGB/depth image capture and timestamping. Lab 06 currently logs privileged simulator state rather than pixels or RGB-D data. An optional native MuJoCo render must be checked on a host with an OpenGL context.
-
-## Subsequent roadmap
-
-1. **Lab 07:** reinforcement learning and held-out-seed comparisons (not implemented).
-2. **Lab 07 extension:** richer contact and trajectory generalisation experiments.
-3. **Lab 08 (implemented as contract/gateway):** strict action schema, failure rejection and opt-in local policy server. **No actual pretrained VLA checkpoint is integrated**: see [the adapter pathway](MODEL_INTEGRATIONS.md).
-2. **Lab 09:** world models and model-predictive planning, evaluated against single-step feedback and teacher controllers.
-3. **Lab 10:** ROS 2 bridge, simulator-independent task interface and robot-specific adapters; validated per platform before exposing hardware commands.
-
-No claim of universal MuJoCo, Isaac Sim, ROS 2 or pretrained-VLA integration should be made until a concrete model + target simulator + benchmark is verified. Next engineering focus: Lab 09 world-model comparison, then Lab 10 ROS 2 bridge; continue improving Lab 08 with a verified checkpoint/embodiment pair.
-
-
-## Lab 09 — learned policy gateway (implemented)
-
-A Lab 07-trained policy is served via loopback HTTP and executed through the Lab 08 contract in MuJoCo. [Lesson](LESSON_09.md). Pretrained VLA models require a matching robot and observation/action conversion, and remain **unverified**. [Pretrained VLA integration gates](PRETRAINED_VLA_ROADMAP.md).
-
-## Lab 10 — Camera and two-joint embodiment (implemented, pending independent physics CI)
-
-A planar two-joint MuJoCo robot now provides explicit joint state, task text, a named camera, timestamped absolute joint-position commands, and a conservative motion-bound validator. Camera PNG capture uses the full MuJoCo renderer when graphics are available; it is not part of the headless CI gate. [Lesson 10](LESSON_10.md) explains why SmolVLA feature shapes alone do not establish an executable pretrained controller. **Next gate:** a checkpoint fine-tuned on the exact embodiment and observation/action semantics, followed by independently seeded MuJoCo evaluation.
+Do not advertise universal robot compatibility, hardware safety or pretrained VLA task performance without corresponding evidence.

@@ -9,6 +9,8 @@ def main():
     p=argparse.ArgumentParser(description='Real MuJoCo learned-policy HTTP benchmark; not pretrained VLA')
     p.add_argument('--checkpoint',type=Path)
     p.add_argument('--seed',type=int,default=42)
+    p.add_argument('--transport',choices=('direct','http'),default='http',
+                   help='HTTP policy service (default) or in-process reference comparison')
     p.add_argument('--episodes',type=int,default=8)
     p.add_argument('--train-episodes',type=int,default=800)
     p.add_argument('--min-success',type=float,default=0.0)
@@ -18,7 +20,7 @@ def main():
         p.error('min-success must be within [0,1]')
     policy=load_policy(a.checkpoint) if a.checkpoint else None
     policy,result=benchmark(seed=a.seed,episodes=a.episodes,
-                            training_episodes=a.train_episodes,policy=policy)
+                            training_episodes=a.train_episodes,policy=policy,transport=a.transport)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     a.out.write_text(json.dumps(result,indent=2,allow_nan=False),encoding='utf-8')
     if not a.checkpoint:

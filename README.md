@@ -18,7 +18,7 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 ## Learn faster — guided study routes
 
-- **Interactive course portal** (`http://127.0.0.1:8000/learn` after starting the local server): eight labs linked by a 5-step learning loop, with the fastest useful starting routes.
+- **Interactive course portal** (`http://127.0.0.1:8000/learn` after starting the local server): ten labs linked by a 5-step learning loop, with the fastest useful starting routes.
 - **[Fast Track](docs/FAST_TRACK.md):** accelerated learning routes, prerequisites, concrete experiments and evidence to collect.
 - **[One-page cheat sheet](docs/CHEAT_SHEET.md):** essential maths, units, frames, action semantics and common failure modes.
 - **[Practical checkpoints + answer key](docs/PRACTICE_AND_CHECKPOINTS.md):** exercises that test reasoning and experiments rather than memorisation.
@@ -39,7 +39,7 @@ python -m pytest -q
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000/learn** for the guided course, **/** for Lab 01, or **/lab02** through **/lab08** for the subsequent lessons. Try changing the target position, control gain, image occlusion and calibration bias. The browser draws a **schematic** from measurements produced by MuJoCo running on the Python server. This is not a pure static website and requires the backend.
+Open **http://127.0.0.1:8000/learn** for the guided course, **/** for Lab 01, or **/lab02** through **/lab10** for the subsequent lessons. Try changing the target position, control gain, image occlusion and calibration bias. The browser draws a **schematic** from measurements produced by MuJoCo running on the Python server. This is not a pure static website and requires the backend.
 
 To run a repeatable headless benchmark:
 
@@ -52,6 +52,8 @@ physical-ai-grasp --out results/lab05.json
 physical-ai-dataset --stride 10 --out results/lab06.json
 physical-ai-rl --episodes 800 --eval-episodes 24 --out results/lab07.json --checkpoint results/lab07-policy.json
 physical-ai-vla --mode compare --episodes 8 --out results/lab08.json
+physical-ai-learned --train-episodes 800 --episodes 8 --transport http --out results/lab09.json
+physical-ai-embodiment --steps 250 --out results/lab10.json
 ```
 
 Prefer a cloud setup? Use **Code → Codespaces → New with options** and choose the included **Physical AI Academy** devcontainer. The service forwards port 8000 privately; usage may count towards your GitHub quotas.
@@ -121,7 +123,7 @@ Physical-AI-Academy/
 │   ├── dataset_cli.py           data validation/replay benchmark
 │   ├── kinematics.py            forward kinematics + DLS Jacobian
 │   ├── models/*.xml             reaching and collidable-obstacle models
-│   └── web/                     interactive Lab 01–08 pages
+│   └── web/                     interactive Lab 01–10 pages
 ├── examples/                   localhost policy gateway demo
 ├── scripts/                    reproducible diagram + native render script
 ├── tests/                      numerical + API + real MuJoCo physics tests
@@ -144,7 +146,7 @@ Physical-AI-Academy/
 - [Cross-platform installation](docs/PLATFORMS.md) — Windows, Linux, macOS and Codespaces.
 - [Validation evidence](docs/VALIDATION.md) — what has actually passed and what has not.
 - [Curriculum blueprint](docs/CURRICULUM_BLUEPRINT.md) — long-term learning paths.
-- [Next milestones](docs/WHAT_NEXT.md) — physical grasping, data collection, RL, VLA adapters and ROS 2.
+- [Next milestones](docs/WHAT_NEXT.md) — pretrained model validation, world models, ROS 2 and additional platforms.
 - [Release checklist](docs/RELEASE_CHECKLIST.md) — reproducibility requirements for future labs.
 - [GitHub setup](docs/REPOSITORY_SETUP.md) — how to publish this as a new repository.
 
@@ -152,7 +154,7 @@ Physical-AI-Academy/
 
 - **Physics:** genuine MuJoCo dynamics; viewer: a simplified top-down 2D projection. Lab 03 also checks obstacle contact through the simulator; Lab 05 uses an unconstrained dynamic object and measures jaw contact forces.
 - **Perception:** Lab 01 simulates sensing noise; Lab 02 uses synthetic RGB pixels generated from MuJoCo target positions, **not** MuJoCo offscreen camera rendering or an RGB-D sensor.
-- **Learning:** Lab 04 trains a small nearest-neighbour behaviour-cloning policy from classical controller demonstrations. Lab 05 follows a scripted pick-up; Lab 06 records it as time-aligned demonstrations. Lab 07 learns a tabular Q-policy through real MuJoCo interaction. No VLA inference or neural RL policy yet.
+- **Learning:** Lab 04 trains a small nearest-neighbour behaviour-cloning policy from classical controller demonstrations. Lab 05 follows a scripted pick-up; Lab 06 records it as time-aligned demonstrations. Lab 07 learns a tabular Q-policy through real MuJoCo interaction. No pretrained VLA inference or neural RL policy yet.
 - **Compute:** CPU-based MuJoCo; Isaac Sim support is future work.
 - **Deployment:** the FastAPI server shares one session and is for local/Codespaces single-user education, **not** a multiuser public hosted service.
 

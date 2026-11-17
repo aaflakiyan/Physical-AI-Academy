@@ -9,12 +9,12 @@
 | Route | Appropriate background | What to complete | Suggested study time |
 |---|---|---|---|
 | **Fast orientation** | Curious reader or technical manager | Read the [mental model](CHEAT_SHEET.md), explore Labs 01, 03, 05, 07, 08; try the [concept checks](PRACTICE_AND_CHECKPOINTS.md) | 2–3 focused hours; conceptual overview only |
-| **Practical builder** | Python and basic linear algebra | Do Labs **01–08** in sequence, run each CLI, change one variable and pass the checkpoint | 2–4 study days plus installations/experiments |
+| **Practical builder** | Python and basic linear algebra | Do Labs **01–10** in sequence, run each CLI, change one variable and pass the checkpoint | 2–4 study days plus installations/experiments |
 | **Research / engineering path** | Robotics, ML, systems engineering | Complete builder route; implement extensions, collect held-out data, review real-world limitations and external VLA integrations | Several weeks depending on background |
 
 No route makes a learner proficient in hardware deployment without supervised hardware practice. The Academy uses mostly small teaching fixtures, not 6-DOF production tasks.
 
-## The 9-lab map
+## The 10-lab map
 
 | Lab | Key idea in one sentence | Must-do experiment | Evidence to save |
 |---|---|---|---|
@@ -56,6 +56,8 @@ physical-ai-lab --out results/lab01.json --steps 1200
 physical-ai-grasp --out results/lab05.json
 physical-ai-rl --episodes 800 --eval-episodes 24 --out results/lab07.json
 physical-ai-vla --mode compare --episodes 8 --out results/lab08.json
+physical-ai-learned --transport http --episodes 8 --out results/lab09.json
+physical-ai-embodiment --out results/lab10.json
 python -m uvicorn physical_ai_lab.app:app --port 8000
 ```
 
