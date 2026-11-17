@@ -25,7 +25,7 @@ def test_invalid_training_inputs():
 def test_student_reproduces_memorised_demo():
     x, y = demonstrations(40)
     student = NearestNeighbourPolicy(x,y,k=1)
-    np.testing.assert_allclose(student.predict_features(x[12]), y[12], atol=1e-12)
+    np.testing.assert_allclose(student.raw_predict_features(x[12]), y[12], atol=1e-12)
 
 
 def test_student_beats_zero_action_on_held_out_set():
@@ -38,3 +38,10 @@ def test_metrics_reproducible_without_hidden_leakage():
     _, first = train_and_evaluate(120, seed=2)
     _, second = train_and_evaluate(120, seed=2)
     assert first == second
+
+
+def test_zero_target_error_produces_exact_zero_student_action():
+    x, y = demonstrations(120)
+    student = NearestNeighbourPolicy(x, y, k=5)
+    q = np.array([-0.3, 1.2])
+    np.testing.assert_allclose(student.predict(q, forward(q)), [0.0, 0.0], atol=1e-12)

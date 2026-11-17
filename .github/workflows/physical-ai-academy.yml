@@ -29,7 +29,7 @@ jobs:
       - name: Run Lab 03 collision-aware planning benchmark
         run: physical-ai-planning --out results/lab03.json --steps 1800
       - name: Run Lab 04 imitation benchmark
-        run: physical-ai-imitation --out results/lab04.json --steps 1500 --samples 1800
+        run: physical-ai-imitation --out results/lab04.json --steps 2000 --samples 1800
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -40,8 +40,15 @@ The generated JSON records the chosen targets, final errors and success fraction
 
 ## Labs 03–04 authoring validation (17 November 2026)
 
-- The local offline authoring environment ran `python -m pytest -q`: **37 passed, 3 skipped**, along with code compilation. The three skips require MuJoCo installation; locally no MuJoCo wheel is available. In particular, the new Lab 03 obstacle/contact simulation and Lab 04 closed-loop policy rollouts are **not locally physics-verified**.
+- The local offline authoring environment ran `python -m pytest -q`: **38 passed, 4 skipped**, along with code compilation. The three skips require MuJoCo installation; locally no MuJoCo wheel is available. In particular, the new Lab 03 obstacle/contact simulation and Lab 04 closed-loop policy rollouts are **not locally physics-verified**.
 - A* geometry checks include both links, sampled path edges, reachable and unreachable targets, deterministic search and collision counterexamples. Lab 04 checks deterministic demonstrations, finite-input contracts, exact training-example lookup, held-out separation and improvement over a zero-action prediction baseline.
 - The updated GitHub Actions workflow installs MuJoCo on Ubuntu, Windows and macOS, runs real physics tests and benchmarks for Labs 01–04. Results must be inspected after this update is pushed; do not infer green physics status from locally skipped tests.
 - The repository links to official MuJoCo imagery. `assets/lab03-planning-preview.png` is generated from the actual planner's **kinematic output**, not by a MuJoCo OpenGL camera. An authentic screenshot can be generated with the optional full rendering installation; this feature is not locally validated.
 - The Lab 04 student is a nearest-neighbour imitating classical teacher actions, not a neural VLA or an RL system. The project does **not** yet physically grasp a cup or communicate with any real robot.
+
+
+### GitHub Actions evidence, original Labs 03–04 release
+
+- Commit `230dc12de146248f079001fc5fac449330303dd6`, workflow run `44122817484`: Ubuntu 3.11/3.13 and Windows 3.11/3.13 completed successfully with the real MuJoCo simulator. macOS runners were not yet confirmed at that point.
+- Ubuntu 3.11's A* rollout reached a final **0.000607 m** end-effector error, **zero physical contacts**, **zero clearance-buffer violations**, and 0.00254 m minimum modelled clearance; direct baseline ended at **0.310109 m** and physically contacted the obstacle.
+- The initial Lab 04 student imitated offline actions but missed its 0.025 m closed-loop success threshold (initial student final error **0.054608 m** versus teacher **0.007464 m**). This exposed a real issue: nearest-neighbour action averaging can create an offset near zero task error. A subsequent update adds student-only zero-error debiasing and a stricter MuJoCo rollout test; its new CI results must be inspected before declaring the issue resolved.

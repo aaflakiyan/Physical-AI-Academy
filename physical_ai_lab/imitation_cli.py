@@ -8,7 +8,7 @@ from .imitation import train_and_evaluate
 from .engine import ReachingLab
 
 
-def rollout(mode, model, steps=1500):
+def rollout(mode, model, steps=2000):
     lab = ReachingLab()
     # The same MuJoCo dynamics; only the controller changes.
     dt = float(lab.model.opt.timestep)
@@ -30,7 +30,7 @@ def rollout(mode, model, steps=1500):
 def main():
     p = argparse.ArgumentParser(description='Behaviour cloning from DLS demonstrations')
     p.add_argument('--samples', type=int, default=1800)
-    p.add_argument('--steps', type=int, default=1500)
+    p.add_argument('--steps', type=int, default=2000)
     p.add_argument('--out', type=Path, default=Path('results/lab04.json'))
     args = p.parse_args()
     model, evaluation = train_and_evaluate(n=args.samples)
@@ -42,6 +42,8 @@ def main():
     print(json.dumps(results, indent=2))
     if not evaluation['improves_on_zero_action']:
         raise SystemExit('FAIL: the student does not beat the zero-action baseline')
+    if not results['rollouts']['teacher']['success'] or not results['rollouts']['student']['success']:
+        raise SystemExit('FAIL: a teacher or student failed the default MuJoCo reaching benchmark')
 
 
 if __name__ == '__main__':

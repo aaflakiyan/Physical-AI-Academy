@@ -55,7 +55,7 @@ class NearestNeighbourPolicy:
             not np.all(np.isfinite(self.features)) or not np.all(np.isfinite(self.actions))):
             raise ValueError('invalid demonstration arrays or neighbour count')
 
-    def predict_features(self, obs):
+    def raw_predict_features(self, obs):
         obs = np.asarray(obs, float)
         if obs.shape != (8,) or not np.all(np.isfinite(obs)):
             raise ValueError('expected one finite eight-element observation')
@@ -67,6 +67,21 @@ class NearestNeighbourPolicy:
             return self.actions[exact[0]].copy()
         weight = 1 / (dist2[idx] + 1e-8)
         return np.sum(self.actions[idx] * weight[:, None], axis=0) / np.sum(weight)
+
+    def predict_features(self, obs):
+        """Bias-correct cloning: subtract student output at zero task error.
+
+        Both terms come from the same trained student (no teacher calls at
+        inference). This enforces the physically sensible condition dq=0 at
+        the goal, countering nearest-neighbour averaging bias near zero.
+        """
+        obs = np.asarray(obs, float)
+        if obs.shape != (8,) or not np.all(np.isfinite(obs)):
+            raise ValueError('expected one finite eight-element observation')
+        q = np.array([np.arctan2(obs[0], obs[1]),
+                      np.arctan2(obs[2], obs[3])])
+        zero_obs = observation(q, forward(q))
+        return self.raw_predict_features(obs) - self.raw_predict_features(zero_obs)
 
     def predict(self, q, target):
         return np.clip(self.predict_features(observation(q, target)), -2, 2)
