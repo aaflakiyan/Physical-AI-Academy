@@ -40,7 +40,7 @@ The generated JSON records the chosen targets, final errors and success fraction
 
 ## Labs 03–04 authoring validation (17 November 2026)
 
-- The local offline authoring environment ran `python -m pytest -q`: **38 passed, 4 skipped**, along with code compilation. The three skips require MuJoCo installation; locally no MuJoCo wheel is available. In particular, the new Lab 03 obstacle/contact simulation and Lab 04 closed-loop policy rollouts are **not locally physics-verified**.
+- The local offline authoring environment ran `python -m pytest -q`: **38 passed, 4 skipped**, along with code compilation. All four skipped tests require MuJoCo installation; locally no MuJoCo wheel is available. In particular, the new Lab 03 obstacle/contact simulation and Lab 04 closed-loop policy rollouts are **not locally physics-verified**.
 - A* geometry checks include both links, sampled path edges, reachable and unreachable targets, deterministic search and collision counterexamples. Lab 04 checks deterministic demonstrations, finite-input contracts, exact training-example lookup, held-out separation and improvement over a zero-action prediction baseline.
 - The updated GitHub Actions workflow installs MuJoCo on Ubuntu, Windows and macOS, runs real physics tests and benchmarks for Labs 01–04. Results must be inspected after this update is pushed; do not infer green physics status from locally skipped tests.
 - The repository links to official MuJoCo imagery. `assets/lab03-planning-preview.png` is generated from the actual planner's **kinematic output**, not by a MuJoCo OpenGL camera. An authentic screenshot can be generated with the optional full rendering installation; this feature is not locally validated.
@@ -58,3 +58,13 @@ The generated JSON records the chosen targets, final errors and success fraction
 
 - Commit `2a91ecd` added a strict student rollout success test. Ubuntu 3.11/3.13 reported **one failed test**: the zero-bias-corrected student trained on 1,800 demonstrations still reached only **0.032499 m** at 2,000 simulation steps. The code intentionally did not hide this by relaxing the 0.025 m threshold.
 - Subsequent benchmark configuration increases the training demonstrations to 5,000 while keeping the independent teacher/student MuJoCo rollout and 0.025 m criterion. The new CI run determines whether this addresses the failure; see the exact GitHub Actions result before stating it is fixed.
+
+
+### Verified follow-up: complete Labs 01–04 with independent student execution (17 November 2026)
+
+- **Commit:** [`7c4fdf0`](https://github.com/aaflakiyan/Physical-AI-Academy/commit/7c4fdf0c71a09e3e79e9b123fcd6017ea9f6b1c3); [GitHub Actions run 44124285583](https://github.com/aaflakiyan/Physical-AI-Academy/actions/runs/44124285583).
+- **Confirmed as of 17 November 2026:** Ubuntu and Windows with Python 3.11 and 3.13 each passed their full CI jobs, including installed MuJoCo physics tests and all four CLI benchmarks. Both macOS jobs were still queued at the time of verification, so do not infer macOS success.
+- Ubuntu Python 3.11 reported **43 passed**, with one harmless FastAPI TestClient deprecation warning.
+- **Lab 03:** A* reached within 0.000607 m of the target and recorded zero MuJoCo contacts; the unsafe straight-line benchmark contacted the obstacle and missed the target (0.310109 m final error).
+- **Lab 04:** With **5,000** seeded demonstrations and an independently run student policy, MuJoCo produced **0.002074 m** teacher final error and **0.007250 m** student final error after 2,000 physics steps, both below the fixed **0.025 m** threshold. Held-out mean Euclidean action error was **0.287060 rad/s** against the zero-action baseline of **1.510631 rad/s**. This supports a successful default scene only; test other targets and distribution shifts before discussing generalisation.
+- The interactive web UI has route/API tests, but no automated click-through browser test with screenshots yet. An optional authentic MuJoCo image-render command is provided but not part of this passed matrix because it requires an OpenGL context.

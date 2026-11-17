@@ -103,7 +103,7 @@ Physical-AI-Academy/
 - [Cross-platform installation](docs/PLATFORMS.md) — Windows, Linux, macOS and Codespaces.
 - [Validation evidence](docs/VALIDATION.md) — what has actually passed and what has not.
 - [Curriculum blueprint](docs/CURRICULUM_BLUEPRINT.md) — long-term learning paths.
-- [Roadmap for the next lab](docs/WHAT_NEXT.md) — camera perception and Code X-ray.
+- [Next milestones](docs/WHAT_NEXT.md) — physical grasping, data collection, RL, VLA adapters and ROS 2.
 - [Release checklist](docs/RELEASE_CHECKLIST.md) — reproducibility requirements for future labs.
 - [GitHub setup](docs/REPOSITORY_SETUP.md) — how to publish this as a new repository.
 
