@@ -91,11 +91,11 @@ def policy_server(policy):
     finally:
         server.shutdown(); server.server_close(); thread.join(timeout=3)
 
-def evaluate_episode(policy,seed,endpoint):
+def evaluate_episode(policy,seed,endpoint=None):
     env=RailReach(); state=env.reset(seed=seed)
     for _ in range(MAX_DECISIONS):
         obs=observation(state,control_period_s=control_period(env))
-        cmd=local_http_policy(obs,endpoint)
+        cmd=predict(policy,obs) if endpoint is None else local_http_policy(obs,endpoint)
         result=execute(env,obs,cmd)
         state=result['state']
         if state['done']:
@@ -103,19 +103,24 @@ def evaluate_episode(policy,seed,endpoint):
     return dict(seed=seed,success=bool(state['success']),final_error_m=abs(float(state['error_m'])),
                 decision_steps=state['decision_steps'])
 
-def benchmark(seed=42,episodes=8,training_episodes=800,policy=None):
+def benchmark(seed=42,episodes=8,training_episodes=800,policy=None,transport='http'):
     if type(episodes) is not int or not 1 <= episodes <= 100:
         raise ValueError('episodes must be 1..100')
+    if transport not in ('http','direct'):
+        raise ValueError('transport must be http or direct')
     check_manifest(expected_manifest())
     if policy is None:
         policy,training=train(training_episodes,seed=seed)
     else:
         training={'training_source':'saved_checkpoint'}
     seeds=[10_000_000+seed*100_003+i for i in range(episodes)]
-    with policy_server(policy) as endpoint:
-        runs=[evaluate_episode(policy,s,endpoint) for s in seeds]
+    if transport == 'http':
+        with policy_server(policy) as endpoint:
+            runs=[evaluate_episode(policy,s,endpoint) for s in seeds]
+    else:
+        runs=[evaluate_episode(policy,s) for s in seeds]
     return policy,dict(lesson='09',model_type='learned_q_policy_not_pretrained_vla',
-                       pretrained_vla_verified=False,transport='localhost_http',
+                       pretrained_vla_verified=False,transport=transport,
                        training=training,test_seeds=seeds,episodes=episodes,
                        success_rate=sum(x['success'] for x in runs)/episodes,
                        mean_final_error_m=sum(x['final_error_m'] for x in runs)/episodes,
