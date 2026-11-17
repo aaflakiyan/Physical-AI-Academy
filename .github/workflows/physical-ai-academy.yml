@@ -35,7 +35,7 @@ jobs:
       - name: Run Lab 06 recorded-command replay benchmark
         run: physical-ai-dataset --stride 10 --out results/lab06.json
       - name: Run Lab 07 online Q-learning + held-out MuJoCo evaluation
-        run: physical-ai-rl --episodes 800 --eval-episodes 24 --out results/lab07.json --checkpoint results/lab07-policy.json
+        run: physical-ai-rl --episodes 800 --eval-episodes 24 --min-success 0.75 --min-improvement 0.20 --out results/lab07.json --checkpoint results/lab07-policy.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -55,6 +55,10 @@ The exported checkpoint is a versioned JSON Q-table with action ordering, bin ed
 5. Compare the trained policy with the hand-coded controller. A simple classical controller may remain superior on a task this constrained. Explain when larger state/action spaces could make learned policies more useful.
 6. Introduce randomised friction/damping and noisy position readings **in a new training experiment**, then test generalisation separately. Do not infer robustness from this baseline.
 
+## Regression checks in continuous integration
+
+The default GitHub Actions benchmark performs 800 MuJoCo training episodes and compares 24 held-out tasks. It now **fails** if trained-policy success falls below 75%, or if its success-rate advantage over the untrained random controller falls below 20 percentage points. These thresholds are regression gates for this simplified seed-specific benchmark, **not** statistical confidence bounds or evidence of real-robot performance. Revisit the acceptance thresholds if the test set, environment or difficulty changes.
+
 ## Failure modes and limitations
 
 - This is a privileged-sensor, single-axis MuJoCo teaching fixture, not an image-based policy or a 6-DOF grasping task.

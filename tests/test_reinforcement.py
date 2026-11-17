@@ -88,3 +88,16 @@ def test_invalid_episode_bounds():
         train(0, env_factory=DiscreteRail)
     with pytest.raises(ValueError):
         evaluate(QPolicy(),episodes=0,env_factory=DiscreteRail)
+
+
+def test_headless_benchmark_ci_gates():
+    from physical_ai_lab.reinforcement_cli import assert_learning_gate
+    sample={'paired_baselines': {'q_learning':{'success_rate':.95},
+              'untrained_random':{'success_rate':.20}}}
+    assert_learning_gate(sample,min_success=.75,min_improvement=.2)
+    with pytest.raises(ValueError,match='success'):
+        assert_learning_gate(sample,min_success=.99,min_improvement=.2)
+    with pytest.raises(ValueError,match='improvement'):
+        assert_learning_gate(sample,min_success=.75,min_improvement=.8)
+    with pytest.raises(ValueError,match='thresholds'):
+        assert_learning_gate(sample,min_success=float('nan'),min_improvement=.2)
