@@ -8,10 +8,12 @@ The policy is genuinely **learnt**, but it is a small state-to-action Q-table, *
 
 ```bash
 python -m pip install -e '.[dev]'
-physical-ai-learned --train-episodes 800 --episodes 8 --out results/lab09.json
+physical-ai-learned --train-episodes 800 --episodes 8 --transport http --out results/lab09.json
 physical-ai-rl --episodes 800 --checkpoint results/lab07-policy.json
-physical-ai-learned --checkpoint results/lab07-policy.json --episodes 8 --out results/replayed.json
+physical-ai-learned --checkpoint results/lab07-policy.json --episodes 8 --transport direct --out results/replayed.json
 ```
+
+The `--transport http` mode serves the trained policy on a local HTTP endpoint and is the default. The `--transport direct` mode uses the same trained policy in-process; compare them with matching checkpoint and seed to isolate transport behaviour. Both routes still validate actions before simulation.
 
 The gateway checks the robot name, units (metres), base frame, observation timestamp, action type, control period, and allowed setpoint changes **before** calling MuJoCo. The action ±0.045 m is a request for a *relative position setpoint change*, not an instantaneous displacement.
 
