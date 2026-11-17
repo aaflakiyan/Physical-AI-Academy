@@ -432,3 +432,9 @@ def lab08_compare(req: VLAComparisonRequest):
 @app.get('/learn')
 def learn_index():
     return FileResponse(WEB / 'learn.html')
+
+
+@app.get('/lab09')
+def lab09_index():
+    """Read-only Lab 09 tutorial; train and run policy through the CLI."""
+    return FileResponse(WEB / 'lab09.html')

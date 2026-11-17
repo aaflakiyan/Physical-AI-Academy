@@ -14,7 +14,7 @@
 
 No route makes a learner proficient in hardware deployment without supervised hardware practice. The Academy uses mostly small teaching fixtures, not 6-DOF production tasks.
 
-## The 8-lab map
+## The 9-lab map
 
 | Lab | Key idea in one sentence | Must-do experiment | Evidence to save |
 |---|---|---|---|
@@ -26,6 +26,7 @@ No route makes a learner proficient in hardware deployment without supervised ha
 | [06 — Data](LESSON_06.md) | Time-aligned records make actions traceable and replayable | Replay and deliberately corrupt an episode | Replay discrepancy and schema rejection |
 | [07 — RL](LESSON_07.md) | Reward can train actions but does not guarantee robust control | Compare trained, random, scripted on held-out seeds | Evaluation success by controller |
 | [08 — VLA gateway](LESSON_08.md) | A model prediction is unsafe until units, frame, time and limits are verified | Reject a stale or wrong-unit action, then run MuJoCo | Contract verdict and real-physics trace |
+| [09 — Learned policy gateway](LESSON_09.md) | Evaluate a genuine trained policy through validated HTTP actions | Train then evaluate on held-out MuJoCo episodes | Success, errors, seeds and contract evidence |
 
 ## Four concepts that recur in all labs
 

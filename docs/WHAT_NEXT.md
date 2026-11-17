@@ -28,3 +28,7 @@ Extend the negative controls with repeated initial conditions, contact stability
 3. **Lab 10:** ROS 2 bridge, simulator-independent task interface and robot-specific adapters; validated per platform before exposing hardware commands.
 
 No claim of universal MuJoCo, Isaac Sim, ROS 2 or pretrained-VLA integration should be made until a concrete model + target simulator + benchmark is verified. Next engineering focus: Lab 09 world-model comparison, then Lab 10 ROS 2 bridge; continue improving Lab 08 with a verified checkpoint/embodiment pair.
+
+## Lab 09 — trained policy HTTP gateway
+
+The Lab 07 tabular Q-learning checkpoint now runs as a local HTTP prediction service through the Lab 08 validated MuJoCo action contract. See [Lesson 09](LESSON_09.md) and [pretrained VLA compatibility](PRETRAINED_VLA_ROADMAP.md). The next substantive challenge is a compatible multi-DoF manipulator simulator plus an actual pretrained model checkpoint, NOT blindly mapping the current model to the one-axis carriage.
