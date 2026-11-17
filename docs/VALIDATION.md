@@ -75,3 +75,11 @@ The generated JSON records the chosen targets, final errors and success fraction
 - Offline authoring tests: **53 passed, 5 skipped**. The 5 skips require the MuJoCo binary, which is unavailable in this offline container. This **does not validate** the physics grasp; a GitHub-hosted test must succeed before the positive grasp is described as verified.
 - Before release, inspect the GitHub Actions run for the new tests and `physical-ai-grasp`/`physical-ai-dataset` benchmarks. A positive scenario must lift the free object and maintain both contacts, while the three negative controls must fail. The JSON replay must remain within the stated 2 mm tolerance.
 - The Lab 05 browser uses MuJoCo snapshots in a side-view schematic; it does not draw native camera pixels. The repository's optional OpenGL renderer is separate from this core test matrix.
+
+
+## Lab 07 validation protocol (17 November 2026)
+
+- Local numerical Q-update, versioned checkpoint, deterministic-seed and FastAPI validation tests run without physics. A deterministic **test double** is explicitly distinct from the real simulator and is not valid physics evidence.
+- Real MuJoCo tests check actuator direction, commanded displacement, and training/evaluation outputs. CI additionally trains for 800 episodes and evaluates 24 held-out seeds against paired random and hand-coded P-direction baselines. Artifacts include `lab07.json` and `lab07-policy.json`.
+- The authoring container could not install MuJoCo (external package index unavailable), so an actual physics success rate must be obtained from the linked GitHub Actions run after pushing. Do not substitute the test-double score for a measured MuJoCo result.
+- Lab 07 policy uses privileged target-minus-robot error, a discrete action set and a position servo. It does not use Lab 05's gripper or learn contact manipulation.

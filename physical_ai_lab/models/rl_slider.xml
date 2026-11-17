@@ -1,0 +1,18 @@
+<mujoco model="physical_ai_academy_q_learning_slider">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.01" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <visual><global offwidth="960" offheight="540"/></visual>
+  <worldbody>
+    <light pos="0 -0.4 1.5"/>
+    <camera name="overview" pos="0 -0.9 0.65" xyaxes="1 0 0 0 0.58 0.81"/>
+    <geom name="rail" type="box" pos="0 0 0.055" size="0.41 0.025 0.015" rgba="0.72 0.78 0.85 1" contype="0" conaffinity="0"/>
+    <geom name="ground" type="plane" size="1 1 0.01" rgba="0.96 0.97 0.98 1"/>
+    <body name="carriage" pos="0 0 0.10">
+      <joint name="rail_slide" type="slide" axis="1 0 0" range="-0.35 0.35" limited="true" damping="0.5" armature="0.003"/>
+      <geom name="robot" type="box" size="0.028 0.045 0.035" mass="0.18" rgba="0.15 0.54 0.73 1" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="rail_servo" joint="rail_slide" kp="220" kv="12" ctrlrange="-0.35 0.35" forcerange="-30 30"/>
+  </actuator>
+</mujoco>

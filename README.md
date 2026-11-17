@@ -14,7 +14,7 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 *This planning illustration is generated reproducibly from the Academy's own solved path. It is **not** a MuJoCo-rendered camera image. To generate an authentic screenshot from the included MuJoCo scene, follow [the renderer instructions](docs/SCREENSHOTS.md).*
 
-> **Current scope · Labs 01–06:** six teaching baselines: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. The interfaces are top-down schematics rather than native 3D viewers. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
+> **Current scope · Labs 01–07:** six teaching baselines: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are top-down schematics rather than native 3D viewers. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
 
 ## Start here: 5-minute quickstart
 
@@ -29,7 +29,7 @@ python -m pytest -q
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000** for Lab 01, **/lab02** for vision, **/lab03** for planning, or **/lab04** for imitation learning, **/lab05** for grasping or **/lab06** for dataset replay. Try changing the target position, control gain, image occlusion and calibration bias. The browser draws a **schematic** from measurements produced by MuJoCo running on the Python server. This is not a pure static website and requires the backend.
+Open **http://127.0.0.1:8000** for Lab 01, **/lab02** for vision, **/lab03** for planning, or **/lab04** for imitation learning, **/lab05** for grasping or **/lab06** for dataset replay, or **/lab07** for reinforcement learning. Try changing the target position, control gain, image occlusion and calibration bias. The browser draws a **schematic** from measurements produced by MuJoCo running on the Python server. This is not a pure static website and requires the backend.
 
 To run a repeatable headless benchmark:
 
@@ -40,6 +40,7 @@ physical-ai-planning --steps 1800 --out results/lab03.json
 physical-ai-imitation --samples 5000 --steps 2000 --out results/lab04.json
 physical-ai-grasp --out results/lab05.json
 physical-ai-dataset --stride 10 --out results/lab06.json
+physical-ai-rl --episodes 800 --eval-episodes 24 --out results/lab07.json --checkpoint results/lab07-policy.json
 ```
 
 Prefer a cloud setup? Use **Code → Codespaces → New with options** and choose the included **Physical AI Academy** devcontainer. The service forwards port 8000 privately; usage may count towards your GitHub quotas.
@@ -75,6 +76,10 @@ Prefer a cloud setup? Use **Code → Codespaces → New with options** and choos
 
 [Read Lesson 06](docs/LESSON_06.md) and try `/lab06`. Collect actual MuJoCo states and actuator commands with timestamps, units, frame definitions and a versioned schema. Download JSON and replay recorded actions through fresh physics; compare the resulting motion instead of copying saved positions. Sensor synchronisation and learned vision policies are future work.
 
+## Lab 07 — Learn from a reward
+
+[Read Lesson 07](docs/LESSON_07.md) and open `/lab07`. Train Q-learning on a 1-DOF MuJoCo rail task using actual simulator transitions. Plot training success, download the learned policy and evaluate on held-out seeds against random and proportional-controller baselines. It is not the contact-grasping robot of Lab 05 and does not use a neural RL model.
+
 ## What is actually included?
 
 ```text
@@ -90,6 +95,7 @@ Physical-AI-Academy/
 │   ├── planning.py              IK, geometry checks and A* search
 │   ├── planning_engine.py       MuJoCo obstacle and waypoint tracking
 │   ├── planning_cli.py          benchmark: planned versus direct
+│   ├── reinforcement.py           seeded tabular Q-learning, held-out comparison
 │   ├── imitation.py             teacher demonstrations and BC student
 │   ├── imitation_cli.py         offline and MuJoCo rollouts
 │   ├── grasping.py              free-block physical contact and gripper dynamics
@@ -98,7 +104,7 @@ Physical-AI-Academy/
 │   ├── dataset_cli.py           data validation/replay benchmark
 │   ├── kinematics.py            forward kinematics + DLS Jacobian
 │   ├── models/*.xml             reaching and collidable-obstacle models
-│   └── web/                     interactive Lab 01–06 pages
+│   └── web/                     interactive Lab 01–07 pages
 ├── scripts/                    reproducible diagram + native render script
 ├── tests/                      numerical + API + real MuJoCo physics tests
 ├── .devcontainer/              optional GitHub Codespaces setup
@@ -108,6 +114,7 @@ Physical-AI-Academy/
 
 ## Explore the Academy
 
+- [Lab 07 — Online Q-learning in MuJoCo](docs/LESSON_07.md) — rewards, Bellman updates, held-out comparisons.
 - [Lab 05 — Contact grasping](docs/LESSON_05.md) — free-object physics, contact forces and negative controls.
 - [Lab 06 — Replayable robot data](docs/LESSON_06.md) — sampling, units, alignment, action replay.
 - [Lab 03 — Collision-aware motion planning](docs/LESSON_03.md)
@@ -127,7 +134,7 @@ Physical-AI-Academy/
 
 - **Physics:** genuine MuJoCo dynamics; viewer: a simplified top-down 2D projection. Lab 03 also checks obstacle contact through the simulator; Lab 05 uses an unconstrained dynamic object and measures jaw contact forces.
 - **Perception:** Lab 01 simulates sensing noise; Lab 02 uses synthetic RGB pixels generated from MuJoCo target positions, **not** MuJoCo offscreen camera rendering or an RGB-D sensor.
-- **Learning:** Lab 04 trains a small nearest-neighbour behaviour-cloning policy from classical controller demonstrations. Lab 05 follows a scripted pick-up; Lab 06 records it as time-aligned demonstrations. No VLA inference or RL training yet.
+- **Learning:** Lab 04 trains a small nearest-neighbour behaviour-cloning policy from classical controller demonstrations. Lab 05 follows a scripted pick-up; Lab 06 records it as time-aligned demonstrations. Lab 07 learns a tabular Q-policy through real MuJoCo interaction. No VLA inference or neural RL policy yet.
 - **Compute:** CPU-based MuJoCo; Isaac Sim support is future work.
 - **Deployment:** the FastAPI server shares one session and is for local/Codespaces single-user education, **not** a multiuser public hosted service.
 

@@ -327,3 +327,51 @@ def lab06_replay(episode: dict):
         return replay_episode(episode)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+# Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
+# single-user teaching server keeps only the most recently trained policy.
+from .reinforcement import QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate
+
+_rl_policy: Optional[QPolicy] = None
+_rl_metrics: Optional[dict] = None
+
+
+class RLTrainRequest(BaseModel):
+    episodes: int = Field(300, ge=20, le=1200)
+    seed: int = Field(42, ge=0, le=1000000)
+    evaluation_episodes: int = Field(12, ge=4, le=40)
+
+
+class RLEvalRequest(BaseModel):
+    seed: int = Field(53, ge=0, le=1000000)
+    episodes: int = Field(12, ge=1, le=40)
+
+
+@app.get('/lab07')
+def lab07_index():
+    return FileResponse(WEB / 'lab07.html')
+
+
+@app.post('/api/lab07/train')
+def lab07_train(request: RLTrainRequest):
+    global _rl_policy, _rl_metrics
+    try:
+        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes)
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo training unavailable: {exc}') from exc
+    _rl_policy, _rl_metrics = policy, result
+    return result
+
+
+@app.post('/api/lab07/evaluate')
+def lab07_evaluate(request: RLEvalRequest):
+    if _rl_policy is None:
+        raise HTTPException(status_code=409, detail='Train a policy before evaluation')
+    return rl_evaluate(_rl_policy, seed=request.seed, episodes=request.episodes)
+
+
+@app.get('/api/lab07/policy')
+def lab07_policy():
+    if _rl_policy is None:
+        raise HTTPException(status_code=409, detail='Train a policy first')
+    return _rl_policy.to_dict()
