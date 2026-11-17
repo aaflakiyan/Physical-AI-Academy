@@ -29,6 +29,11 @@ Extend the negative controls with repeated initial conditions, contact stability
 
 No claim of universal MuJoCo, Isaac Sim, ROS 2 or pretrained-VLA integration should be made until a concrete model + target simulator + benchmark is verified. Next engineering focus: Lab 09 world-model comparison, then Lab 10 ROS 2 bridge; continue improving Lab 08 with a verified checkpoint/embodiment pair.
 
-## Lab 09 — trained policy HTTP gateway
 
-The Lab 07 tabular Q-learning checkpoint now runs as a local HTTP prediction service through the Lab 08 validated MuJoCo action contract. See [Lesson 09](LESSON_09.md) and [pretrained VLA compatibility](PRETRAINED_VLA_ROADMAP.md). The next substantive challenge is a compatible multi-DoF manipulator simulator plus an actual pretrained model checkpoint, NOT blindly mapping the current model to the one-axis carriage.
+## Lab 09 — learned policy gateway (implemented)
+
+A Lab 07-trained policy is served via loopback HTTP and executed through the Lab 08 contract in MuJoCo. [Lesson](LESSON_09.md). Pretrained VLA models require a matching robot and observation/action conversion, and remain **unverified**. [Pretrained VLA integration gates](PRETRAINED_VLA_ROADMAP.md).
+
+## Lab 10 — Camera and two-joint embodiment (implemented, pending independent physics CI)
+
+A planar two-joint MuJoCo robot now provides explicit joint state, task text, a named camera, timestamped absolute joint-position commands, and a conservative motion-bound validator. Camera PNG capture uses the full MuJoCo renderer when graphics are available; it is not part of the headless CI gate. [Lesson 10](LESSON_10.md) explains why SmolVLA feature shapes alone do not establish an executable pretrained controller. **Next gate:** a checkpoint fine-tuned on the exact embodiment and observation/action semantics, followed by independently seeded MuJoCo evaluation.

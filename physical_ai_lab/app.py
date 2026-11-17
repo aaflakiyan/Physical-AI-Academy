@@ -433,8 +433,13 @@ def lab08_compare(req: VLAComparisonRequest):
 def learn_index():
     return FileResponse(WEB / 'learn.html')
 
-
 @app.get('/lab09')
 def lab09_index():
-    """Read-only Lab 09 tutorial; train and run policy through the CLI."""
+    """Read-only guide: train/infer via CLI, not a public model-download API."""
     return FileResponse(WEB / 'lab09.html')
+
+# Lab 10's guide is read-only; the physics evaluation is deliberately CLI-only
+# to avoid unauthenticated requests triggering heavyweight model downloads.
+@app.get('/lab10')
+def lab10_index():
+    return FileResponse(WEB / 'lab10.html')

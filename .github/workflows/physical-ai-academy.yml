@@ -1,4 +1,4 @@
-name: Physical AI Academy · Labs 01–09
+name: Physical AI Academy · Labs 01–10
 on:
   push:
     branches: [main]
@@ -38,8 +38,10 @@ jobs:
         run: physical-ai-rl --episodes 800 --eval-episodes 24 --min-success 0.75 --min-improvement 0.20 --out results/lab07.json --checkpoint results/lab07-policy.json
       - name: Run Lab 08 policy action contract + real MuJoCo benchmark
         run: physical-ai-vla --mode compare --episodes 8 --seed 42 --min-reference-success 0.75 --out results/lab08.json
-      - name: Trained policy through local HTTP and real MuJoCo
-        run: physical-ai-learned --episodes 8 --train-episodes 800 --min-success 0.75 --out results/lab09.json
+      - name: Lab 09 trained-model HTTP gateway + held-out MuJoCo benchmark
+        run: physical-ai-learned --train-episodes 800 --episodes 8 --transport http --min-success 0.75 --out results/lab09.json
+      - name: Lab 10 two-joint embodiment and action safety in actual MuJoCo
+        run: physical-ai-embodiment --steps 250 --out results/lab10.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -14,7 +14,7 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 *This planning illustration is generated reproducibly from the Academy's own solved path. It is **not** a MuJoCo-rendered camera image. To generate an authentic screenshot from the included MuJoCo scene, follow [the renderer instructions](docs/SCREENSHOTS.md).*
 
-> **Current scope · Labs 01–09:** eight teaching baselines: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
+> **Current scope · Labs 01–10:** ten teaching modules: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
 
 ## Learn faster — guided study routes
 
@@ -158,10 +158,21 @@ Physical-AI-Academy/
 
 MIT-licensed course code. External models, pictures, and linked resources retain their own licensing; check them before reuse.
 
-## Lab 09 — connect a trained policy to MuJoCo
+## Lab 09 — Trained policy through the simulator gateway
 
-The [Lab 09 tutorial](docs/LESSON_09.md) serves a genuinely trained Lab 07 Q-learning checkpoint through localhost HTTP, then validates its model-generated commands using Lab 08's action contract before MuJoCo steps. This is **not a pretrained VLA**; the existing 1-DOF rail is incompatible with typical robot-arm VLA checkpoints.
+[Lesson 09](docs/LESSON_09.md) runs a Q-learning model actually trained in Lab 07 through a short-lived local HTTP server, strict Lab 08 action validation and real MuJoCo episodes. It does **not** run a pretrained VLA checkpoint. The [pretrained-VLA compatibility roadmap](docs/PRETRAINED_VLA_ROADMAP.md) identifies what an actual compatible robot and model need.
 
 ```bash
-physical-ai-learned --train-episodes 800 --episodes 8 --out results/lab09.json
+physical-ai-learned --train-episodes 800 --episodes 8 --transport http --out results/lab09.json
+```
+
+## Lab 10 — Camera-backed two-joint embodiment and pretrained-model compatibility
+
+[Read the complete Lab 10 tutorial](docs/LESSON_10.md) or open `/lab10`. A real MuJoCo two-joint model now accepts strict timestamped joint-position actions and can optionally render a camera frame using the full MuJoCo package. The default reference controller is **not a VLA**. The SmolVLA inspector can load an explicitly selected checkpoint for feature inspection, but a pretrained checkpoint has **not** been proven compatible with the two-joint Academy robot.
+
+```bash
+physical-ai-embodiment --out results/lab10.json
+# Optional GL rendering with matching full MuJoCo installation:
+python -m pip install '.[render]'
+physical-ai-embodiment --image results/lab10-camera.png
 ```
