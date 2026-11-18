@@ -18,6 +18,9 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 ## Learn faster — guided study routes
 
+**Check your real experiment evidence:** after Labs 07, 09 and 10, run `physical-ai-assess --results-dir results --out results/learning_feedback.json`. It checks explicit reference thresholds and reports missing or invalid evidence. Passing these gates is not pretrained VLA success or safety certification. [See the practical model guide](docs/MODELS_HANDS_ON.md).
+
+
 **New: [Real model explorer](/models)** (available after starting the Academy server) and [hands-on guide with original model weights, datasets and repositories](docs/MODELS_HANDS_ON.md). These links are learning resources; real pretrained-model success has **not** been verified in this repository.
 
 

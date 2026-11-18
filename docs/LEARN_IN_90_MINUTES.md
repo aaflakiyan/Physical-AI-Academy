@@ -39,6 +39,16 @@ For **each** lab follow the same order: (1) predict one failure; (2) run the unm
 | 09 | Policy serving | HTTP vs direct inference outcomes | Pin checkpoint and seeds |
 | 10 | Embodiment compatibility | Two-joint rollout and feature audit | Check action meanings and normalisation |
 
+## One-command feedback on your real results
+
+After Labs 07, 09 and 10 have produced their benchmark JSON files, run:
+
+```bash
+physical-ai-assess --results-dir results --out results/learning_feedback.json
+```
+
+This explains which benchmarks met their task-specific reference thresholds, were missing, or contained invalid evidence. Add `--strict` to require all three to pass. This **does not** evaluate a pretrained VLA, real-robot safety, or domain generalisation.
+
 ## When you can move on
 
 A topic is understood when you can **predict the failure**, demonstrate it under a single change, reproduce the baseline result, and explain its limitations. A multiple-choice score is a diagnostic, **not** a completion certificate.

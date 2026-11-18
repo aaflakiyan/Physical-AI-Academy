@@ -27,12 +27,13 @@ physical-ai-vla = "physical_ai_lab.vla_cli:main"
 physical-ai-learned = "physical_ai_lab.learned_cli:main"
 physical-ai-embodiment = "physical_ai_lab.embodiment_cli:main"
 physical-ai-external-vla = "physical_ai_lab.external_vla_eval:main"
+physical-ai-assess = "physical_ai_lab.assess_learning:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]
 
 [tool.setuptools.package-data]
-physical_ai_lab = ["models/*.xml", "web/*.html", "web/*.css", "web/*.js", "web/*.svg"]
+physical_ai_lab = ["models/*.xml", "web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -42,6 +42,8 @@ jobs:
         run: physical-ai-learned --train-episodes 800 --episodes 8 --transport http --min-success 0.75 --out results/lab09.json
       - name: Lab 10 two-joint embodiment and action safety in actual MuJoCo
         run: physical-ai-embodiment --steps 250 --out results/lab10.json
+      - name: Assess recorded benchmark evidence against explicit learning gates
+        run: physical-ai-assess --results-dir results --strict --out results/learning_feedback.json
       - name: Preview real pretrained-model evaluation command (no downloads or inference)
         run: physical-ai-external-vla --suite libero_object --episodes 3
       - uses: actions/upload-artifact@v4
