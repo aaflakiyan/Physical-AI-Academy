@@ -18,6 +18,9 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 ## Learn faster — guided study routes
 
+**Start with a [20-question browser knowledge check](http://127.0.0.1:8000/practice), then follow the [90-minute high-yield orientation](docs/LEARN_IN_90_MINUTES.md).** The check runs without a MuJoCo session, gives immediate evidence-based feedback, and proposes one hands-on experiment per lab. It is a diagnostic, not a certificate.
+
+
 - **Interactive course portal** (`http://127.0.0.1:8000/learn` after starting the local server): ten labs linked by a 5-step learning loop, with the fastest useful starting routes.
 - **[Fast Track](docs/FAST_TRACK.md):** accelerated learning routes, prerequisites, concrete experiments and evidence to collect.
 - **[One-page cheat sheet](docs/CHEAT_SHEET.md):** essential maths, units, frames, action semantics and common failure modes.

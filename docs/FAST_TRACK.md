@@ -4,6 +4,8 @@
 
 > **Method for every lab:** 5 minutes **see** the system diagram → 10 minutes **understand** the core ideas → 20–30 minutes **run and change** a real experiment → 10 minutes **measure** against a baseline → 5 minutes **explain** a failure without looking at the answer. When you cannot explain the failure, repeat the experiment before moving on.
 
+For a genuinely short first pass, use the [90-minute orientation](LEARN_IN_90_MINUTES.md). For instant recall feedback, open `/practice` in the running Academy.
+
 ## Which route should you take?
 
 | Route | Appropriate background | What to complete | Suggested study time |
@@ -27,6 +29,7 @@ No route makes a learner proficient in hardware deployment without supervised ha
 | [07 — RL](LESSON_07.md) | Reward can train actions but does not guarantee robust control | Compare trained, random, scripted on held-out seeds | Evaluation success by controller |
 | [08 — VLA gateway](LESSON_08.md) | A model prediction is unsafe until units, frame, time and limits are verified | Reject a stale or wrong-unit action, then run MuJoCo | Contract verdict and real-physics trace |
 | [09 — Learned policy gateway](LESSON_09.md) | Evaluate a genuine trained policy through validated HTTP actions | Train then evaluate on held-out MuJoCo episodes | Success, errors, seeds and contract evidence |
+| [10 — Embodiment and camera](LESSON_10.md) | Robot action semantics must match the model and checkpoint | Inspect incompatible feature shapes and execute bounded joint commands | Real MuJoCo error and feature-audit rejection |
 
 ## Four concepts that recur in all labs
 

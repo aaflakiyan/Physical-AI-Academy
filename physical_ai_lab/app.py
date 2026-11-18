@@ -443,3 +443,9 @@ def lab09_index():
 @app.get('/lab10')
 def lab10_index():
     return FileResponse(WEB / 'lab10.html')
+
+
+# The practice page is entirely static and does not instantiate MuJoCo.
+@app.get('/practice')
+def practice_index():
+    return FileResponse(WEB / 'practice.html')
