@@ -19,3 +19,6 @@ Do not route multi-axis SmolVLA, OpenVLA, π-model or GR00T outputs into the Aca
 Read the official [LeRobot / SmolVLA documentation](https://huggingface.co/docs/lerobot/smolvla), [OpenVLA repository](https://github.com/openvla/openvla) and [Physical Intelligence openpi](https://github.com/Physical-Intelligence/openpi). Model APIs and inference formats change; use their current version-specific guides.
 
 No pretrained weights or inference results are bundled or claimed.
+## Selected first real checkpoint target
+
+The first candidate is **`lerobot/smolvla_libero` with the LeRobot LIBERO simulation benchmark**, rather than reshaping its 7D actions into the Academy's two-joint arm. See [the selection, compatibility audit and evaluation protocol](PRETRAINED_VLA_SELECTION.md). Checkpoint metadata inspection is implemented; the Academy has **not** downloaded weights or run pretrained inference.
