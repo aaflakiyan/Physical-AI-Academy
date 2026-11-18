@@ -18,6 +18,9 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 ## Learn faster — guided study routes
 
+**New optional external model integration:** [actual SmolVLA–LIBERO evaluation walkthrough](docs/EXTERNAL_VLA_EXPERIMENT.md). The `physical-ai-external-vla` launcher checks local checkpoint metadata, previews `lerobot-eval` commands without downloads, and records execution logs. **Pretrained VLA task success has not been measured by this Academy.**
+
+
 **Start with a [20-question browser knowledge check](http://127.0.0.1:8000/practice), then follow the [90-minute high-yield orientation](docs/LEARN_IN_90_MINUTES.md).** The check runs without a MuJoCo session, gives immediate evidence-based feedback, and proposes one hands-on experiment per lab. It is a diagnostic, not a certificate.
 
 

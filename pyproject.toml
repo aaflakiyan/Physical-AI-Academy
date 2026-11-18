@@ -26,6 +26,7 @@ physical-ai-rl = "physical_ai_lab.reinforcement_cli:main"
 physical-ai-vla = "physical_ai_lab.vla_cli:main"
 physical-ai-learned = "physical_ai_lab.learned_cli:main"
 physical-ai-embodiment = "physical_ai_lab.embodiment_cli:main"
+physical-ai-external-vla = "physical_ai_lab.external_vla_eval:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]
