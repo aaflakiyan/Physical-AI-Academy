@@ -1,0 +1,74 @@
+[
+  {
+    "id": "smolvla_libero",
+    "name": "SmolVLA LIBERO",
+    "level": "Intermediate",
+    "model": "https://huggingface.co/lerobot/smolvla_libero",
+    "code": "https://github.com/huggingface/lerobot",
+    "docs": "https://huggingface.co/docs/lerobot/libero",
+    "dataset": "https://huggingface.co/datasets/lerobot/libero",
+    "exercise": "Evaluate an actual checkpoint with the official LIBERO simulator; verify the relative/absolute action convention first.",
+    "command": "physical-ai-external-vla --suite libero_object --episodes 3",
+    "verified": false
+  },
+  {
+    "id": "smolvla_base",
+    "name": "SmolVLA base",
+    "level": "Advanced",
+    "model": "https://huggingface.co/lerobot/smolvla_base",
+    "code": "https://github.com/huggingface/lerobot",
+    "docs": "https://huggingface.co/docs/lerobot/smolvla",
+    "dataset": "https://huggingface.co/datasets/lerobot/svla_so100_pickplace",
+    "exercise": "Fine-tune a base model on a matching imitation dataset, rather than using it as a zero-shot robot controller.",
+    "command": "lerobot-train --help",
+    "verified": false
+  },
+  {
+    "id": "act",
+    "name": "ACT",
+    "level": "Intermediate",
+    "model": "https://huggingface.co/docs/lerobot/act",
+    "code": "https://github.com/huggingface/lerobot",
+    "docs": "https://huggingface.co/docs/lerobot/act",
+    "dataset": "https://huggingface.co/docs/lerobot/using_dataset_tools",
+    "exercise": "Inspect action chunk lengths, dataset observation shapes and held-out closed-loop results.",
+    "command": "lerobot-train --help",
+    "verified": false
+  },
+  {
+    "id": "openvla",
+    "name": "OpenVLA",
+    "level": "Advanced",
+    "model": "https://huggingface.co/openvla/openvla-7b",
+    "code": "https://github.com/openvla/openvla",
+    "docs": "https://github.com/openvla/openvla",
+    "dataset": "https://robotics-transformer-x.github.io/",
+    "exercise": "Follow official action decoding and normalisation documentation. Never treat decoded output as embodiment independent.",
+    "command": "Read the OpenVLA inference README",
+    "verified": false
+  },
+  {
+    "id": "openpi",
+    "name": "OpenPI π policies",
+    "level": "Advanced",
+    "model": "https://github.com/Physical-Intelligence/openpi",
+    "code": "https://github.com/Physical-Intelligence/openpi",
+    "docs": "https://github.com/Physical-Intelligence/openpi/blob/main/docs/remote_inference.md",
+    "dataset": "https://github.com/Physical-Intelligence/openpi",
+    "exercise": "Study policy-server schema and checkpoint-specific observations and actions.",
+    "command": "Read the OpenPI remote inference guide",
+    "verified": false
+  },
+  {
+    "id": "groot",
+    "name": "NVIDIA Isaac GR00T",
+    "level": "Advanced",
+    "model": "https://github.com/NVIDIA/Isaac-GR00T",
+    "code": "https://github.com/NVIDIA/Isaac-GR00T",
+    "docs": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/finetune_new_embodiment.md",
+    "dataset": "https://github.com/NVIDIA/Isaac-GR00T",
+    "exercise": "Inspect how GR00T declares embodiment-specific proprioception and action dimensions.",
+    "command": "Read the GR00T embodiment tutorial",
+    "verified": false
+  }
+]

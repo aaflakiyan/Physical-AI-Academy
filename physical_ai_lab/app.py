@@ -449,3 +449,9 @@ def lab10_index():
 @app.get('/practice')
 def practice_index():
     return FileResponse(WEB / 'practice.html')
+
+
+# Static external model catalogue. No model or simulator instantiated.
+@app.get('/models')
+def models_index():
+    return FileResponse(WEB / 'models.html')
