@@ -21,7 +21,7 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 **Check your real experiment evidence:** after Labs 07, 09 and 10, run `physical-ai-assess --results-dir results --out results/learning_feedback.json`. It checks explicit reference thresholds and reports missing or invalid evidence. Passing these gates is not pretrained VLA success or safety certification. [See the practical model guide](docs/MODELS_HANDS_ON.md).
 
 
-**New: [Real model explorer](/models)** (available after starting the Academy server) and [hands-on guide with original model weights, datasets and repositories](docs/MODELS_HANDS_ON.md). These links are learning resources; real pretrained-model success has **not** been verified in this repository.
+**New: real model explorer at `http://localhost:8000/models`** (available after starting the Academy server) and [hands-on guide with original model weights, datasets and repositories](docs/MODELS_HANDS_ON.md). These links are learning resources; real pretrained-model success has **not** been verified in this repository.
 
 
 **New optional external model integration:** [actual SmolVLA–LIBERO evaluation walkthrough](docs/EXTERNAL_VLA_EXPERIMENT.md). The `physical-ai-external-vla` launcher checks local checkpoint metadata, previews `lerobot-eval` commands without downloads, and records execution logs. **Pretrained VLA task success has not been measured by this Academy.**
