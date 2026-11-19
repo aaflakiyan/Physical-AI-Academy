@@ -624,3 +624,8 @@ def legacy_contact_page():
 @app.get("/legacy/lab15")
 def legacy_camera_page():
     return FileResponse(WEB / "legacy_camera_lab15.html")
+
+# Optional advanced model studio: documentary, no inference on page load.
+@app.get("/cosmos")
+def cosmos_studio():
+    return FileResponse(WEB / "cosmos.html")
