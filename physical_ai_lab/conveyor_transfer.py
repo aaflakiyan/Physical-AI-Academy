@@ -210,7 +210,7 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capt
             "infeed_mechanism":"external_force_velocity_approximation",
             "pickup_sensor":"privileged_simulator_state" if position_estimator is None else "external_position_estimator",
             "geometry":"free_joint_block_and_contact_jaws",
-            "limitation":"Idealised infeed, open-loop jaw commands, no camera perception, not industrial conveyor or physical robot"})
+            "limitation":("Idealised infeed, open-loop jaw commands, no camera perception, not industrial conveyor or physical robot" if position_estimator is None else "Idealised infeed, fixed camera-derived pickup estimate, open-loop jaw commands, not a mechanical conveyor or industrial robot")})
 
 def benchmark():
     return {"lab":"14","nominal":protocol(),"no_grip":protocol(close=False),
