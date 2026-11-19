@@ -147,6 +147,7 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capt
         sim.phase=stage
         return sim.advance(ticks,belt=belt)
     def finish(result):
+        result.setdefault("pickup_sensor","privileged_simulator_state" if position_estimator is None else "external_position_estimator")
         if capture_trace:
             result["replay"]={"schema":"academy.mujoco_contact_replay.v1",
                 "origin":"actual_mujoco_state_samples",
