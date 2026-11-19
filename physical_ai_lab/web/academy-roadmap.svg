@@ -19,9 +19,9 @@
 <text x="94" y="355" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 01</text>
 <text x="46" y="391" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">First Robot Loop</text>
 <rect x="45" y="408" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M45 547 H314.2" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M71 575 L173 525 L271 575" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g stroke="#f2a565" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M125 542 L175 484 L228 508"/></g><g fill="#ffd6a5" stroke="#22536b" stroke-width="4"><circle cx="125" cy="542" r="13"/><circle cx="175" cy="484" r="13"/><circle cx="228" cy="508" r="12"/></g><g stroke="#d6e3ee" stroke-width="7" stroke-linecap="round"><path d="M235 505 l17 -12 M235 513 l17 13"/></g><circle cx="252" cy="530" r="7" fill="#70d9d0"/><path d="M252 530 l-27 -14" stroke="#70d9d0" stroke-width="2" stroke-dasharray="4 4"/>
-<text x="49" y="608" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="53" y="627" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• MuJoCo robot state</text>
-<text x="53" y="646" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Feedback and control</text>
+<text x="49" y="596" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="53" y="614" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• MuJoCo robot state</text>
+<text x="53" y="632" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Feedback and control</text>
 </a>
 <a href="/lab02" xlink:href="/lab02" aria-label="Open Lab 2: Vision Basics">
 <rect x="342.2" y="320" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -29,9 +29,9 @@
 <text x="404.2" y="355" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 02</text>
 <text x="356.2" y="391" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Vision Basics</text>
 <rect x="355.2" y="408" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M355.2 547 H624.4" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M381.2 575 L483.2 525 L581.2 575" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g fill="#d8e6eb"><rect x="413.2" y="461" width="76" height="49" rx="9"/><path d="M444.2 508 v51 m-29 8 h61" stroke="#d8e6eb" stroke-width="7"/></g><circle cx="451.2" cy="486" r="22" fill="#275a77" stroke="#70c6e8" stroke-width="7"/><path d="M490.2 486 L543.2 460 L565.2 551 Z" fill="#70c6e8" fill-opacity=".18"/><rect x="519.2" y="532" width="46" height="38" rx="4" fill="#eda366" stroke="#fff0d7" stroke-width="2"/><path d="M507.2 518 h16 m-16 0 v16 M575.2 521 h-16 m16 0 v16" stroke="#9be3db" stroke-width="4" fill="none"/>
-<text x="359.2" y="608" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="363.2" y="627" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Synthetic RGB pixels</text>
-<text x="363.2" y="646" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Object localisation</text>
+<text x="359.2" y="596" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="363.2" y="614" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Synthetic RGB pixels</text>
+<text x="363.2" y="632" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Object localisation</text>
 </a>
 <a href="/lab03" xlink:href="/lab03" aria-label="Open Lab 3: Obstacle Planning">
 <rect x="652.4" y="320" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -39,9 +39,9 @@
 <text x="714.4" y="355" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 03</text>
 <text x="666.4" y="391" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Obstacle Planning</text>
 <rect x="665.4" y="408" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M665.4 547 H934.5999999999999" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M691.4 575 L793.4 525 L891.4 575" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><rect x="710.4" y="459" width="46" height="33" rx="5" fill="#90aac5"/><rect x="830.4" y="520" width="42" height="38" rx="5" fill="#e0a06a"/><path d="M721.4 566 C785.4 566,760.4 487,861.4 472" stroke="#91efe5" stroke-width="6" stroke-dasharray="9 8" fill="none"/><path d="M850.4 474 l15 -4 -5 17" fill="none" stroke="#91efe5" stroke-width="5"/><circle cx="721.4" cy="566" r="8" fill="#ffd39c"/>
-<text x="669.4" y="608" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="673.4" y="627" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Collision-checked A*</text>
-<text x="673.4" y="646" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Waypoints + tracking</text>
+<text x="669.4" y="596" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="673.4" y="614" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Collision-checked A*</text>
+<text x="673.4" y="632" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Waypoints + tracking</text>
 </a>
 <a href="/lab04" xlink:href="/lab04" aria-label="Open Lab 4: Imitation Learning">
 <rect x="962.5999999999999" y="320" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -49,9 +49,9 @@
 <text x="1024.6" y="355" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 04</text>
 <text x="976.5999999999999" y="391" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Imitation Learning</text>
 <rect x="975.5999999999999" y="408" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M975.5999999999999 547 H1244.8" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1001.5999999999999 575 L1103.6 525 L1201.6 575" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g opacity=".65" transform="translate(-45,-17)"><g stroke="#f2a565" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M1055.6 542 L1105.6 484 L1158.6 508"/></g><g fill="#ffd6a5" stroke="#22536b" stroke-width="4"><circle cx="1055.6" cy="542" r="13"/><circle cx="1105.6" cy="484" r="13"/><circle cx="1158.6" cy="508" r="12"/></g><g stroke="#d6e3ee" stroke-width="7" stroke-linecap="round"><path d="M1165.6 505 l17 -12 M1165.6 513 l17 13"/></g></g><g stroke="#f2a565" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M1055.6 542 L1105.6 484 L1158.6 508"/></g><g fill="#ffd6a5" stroke="#22536b" stroke-width="4"><circle cx="1055.6" cy="542" r="13"/><circle cx="1105.6" cy="484" r="13"/><circle cx="1158.6" cy="508" r="12"/></g><g stroke="#d6e3ee" stroke-width="7" stroke-linecap="round"><path d="M1165.6 505 l17 -12 M1165.6 513 l17 13"/></g><path d="M1086.6 572 h77" stroke="#9be8dc" stroke-width="4" stroke-dasharray="8 7"/><text x="1125.6" y="452" fill="#fff0c1" font-size="17" text-anchor="middle">TEACH → LEARN</text>
-<text x="979.5999999999999" y="608" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="983.5999999999999" y="627" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Learn demonstrations</text>
-<text x="983.5999999999999" y="646" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Teacher vs student</text>
+<text x="979.5999999999999" y="596" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="983.5999999999999" y="614" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Learn demonstrations</text>
+<text x="983.5999999999999" y="632" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Teacher vs student</text>
 </a>
 <a href="/lab05" xlink:href="/lab05" aria-label="Open Lab 5: Physical Grasping">
 <rect x="1272.8" y="320" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -59,9 +59,9 @@
 <text x="1334.8" y="355" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 05</text>
 <text x="1286.8" y="391" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Physical Grasping</text>
 <rect x="1285.8" y="408" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M1285.8 547 H1555" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1311.8 575 L1413.8 525 L1511.8 575" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><path d="M1418.8 456 v42" stroke="#d5e7e9" stroke-width="21"/><path d="M1383.8 498 v57 h18 M1453.8 498 v57 h-18" stroke="#77cbd0" stroke-width="15" fill="none" stroke-linecap="round"/><rect x="1404.8" y="523" width="34" height="34" rx="4" fill="#e99d65"/><path d="M1481.8 552 v-38 m-8 10 l8 -10 8 10" stroke="#a6ebe3" stroke-width="4" fill="none"/>
-<text x="1289.8" y="608" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="1293.8" y="627" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Force and friction</text>
-<text x="1293.8" y="646" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Measured object lift</text>
+<text x="1289.8" y="596" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="1293.8" y="614" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Force and friction</text>
+<text x="1293.8" y="632" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Measured object lift</text>
 </a>
 <rect x="23" y="672" width="1554" height="415" rx="22" fill="#fff" stroke="#d4e3dd" stroke-width="2"/>
 <rect x="38" y="684" width="580" height="50" rx="25" fill="#ffca71"/>
@@ -74,9 +74,9 @@
 <text x="94" y="790" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 06</text>
 <text x="46" y="826" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Robot Data + Replay</text>
 <rect x="45" y="843" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M45 982 H314.2" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M71 1010 L173 960 L271 1010" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g stroke="#a5c7ce" stroke-width="3"><path d="M119 895 v110 M175 895 v110 M231 895 v110"/></g><rect x="98" y="916" width="37" height="27" rx="5" fill="#e7a46c"/><rect x="156" y="953" width="37" height="27" rx="5" fill="#e7a46c"/><rect x="213" y="900" width="37" height="27" rx="5" fill="#e7a46c"/><path d="M115 985 L173 984 L232 945" stroke="#9feadd" stroke-width="5" stroke-dasharray="8 6" fill="none"/>
-<text x="49" y="1043" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="53" y="1062" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Timestamped actions</text>
-<text x="53" y="1081" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Reproducible traces</text>
+<text x="49" y="1031" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="53" y="1049" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Timestamped actions</text>
+<text x="53" y="1067" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Reproducible traces</text>
 </a>
 <a href="/lab07" xlink:href="/lab07" aria-label="Open Lab 7: Reinforcement Learning">
 <rect x="342.2" y="755" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -84,9 +84,9 @@
 <text x="404.2" y="790" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 07</text>
 <text x="356.2" y="826" font-size="20" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Reinforcement Learning</text>
 <rect x="355.2" y="843" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M355.2 982 H624.4" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M381.2 1010 L483.2 960 L581.2 1010" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><rect x="409.2" y="948" width="70" height="50" rx="10" fill="#8eb3c5"/><circle cx="425.2" cy="1002" r="10" fill="#294455" stroke="#bdd9df" stroke-width="4"/><circle cx="466.2" cy="1002" r="10" fill="#294455" stroke="#bdd9df" stroke-width="4"/><path d="M485.2 955 l45 -35" stroke="#9eebdd" stroke-width="5" stroke-dasharray="7 7"/><path d="M548.2 886 l10 21 23 3 -17 17 5 24 -21 -11 -20 12 5 -25 -18 -16 25 -3z" fill="#f2c36a"/><text x="441.2" y="927" fill="#fff3c9" font-size="23" text-anchor="middle">+1</text>
-<text x="359.2" y="1043" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="363.2" y="1062" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Q-learning on a rail</text>
-<text x="363.2" y="1081" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Held-out evaluation</text>
+<text x="359.2" y="1031" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="363.2" y="1049" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Q-learning on a rail</text>
+<text x="363.2" y="1067" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Held-out evaluation</text>
 </a>
 <a href="/lab08" xlink:href="/lab08" aria-label="Open Lab 8: Policy Action Contract">
 <rect x="652.4" y="755" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -94,9 +94,9 @@
 <text x="714.4" y="790" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 08</text>
 <text x="666.4" y="826" font-size="20" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Policy Action Contract</text>
 <rect x="665.4" y="843" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M665.4 982 H934.5999999999999" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M691.4 1010 L793.4 960 L891.4 1010" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><rect x="711.4" y="895" width="81" height="71" rx="9" fill="#5682a0"/><rect x="825.4" y="895" width="72" height="71" rx="9" fill="#5682a0"/><path d="M797.4 930 h22" stroke="#9ceade" stroke-width="5"/><path d="M808.4 921 l11 9 -11 9" stroke="#9ceade" stroke-width="4" fill="none"/><path d="M734.4 934 l17 16 22 -32" stroke="#8ce5ce" stroke-width="7" fill="none"/><path d="M845.4 922 h32 v30 h-32z" fill="none" stroke="#f4bd83" stroke-width="5"/><text x="805.4" y="996" fill="#e6f3f5" font-size="16" text-anchor="middle">UNITS · LIMITS · TIME</text>
-<text x="669.4" y="1043" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="673.4" y="1062" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Validate units + limits</text>
-<text x="673.4" y="1081" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Safe MuJoCo gateway</text>
+<text x="669.4" y="1031" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="673.4" y="1049" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Validate units + limits</text>
+<text x="673.4" y="1067" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Safe MuJoCo gateway</text>
 </a>
 <a href="/lab09" xlink:href="/lab09" aria-label="Open Lab 9: Learned Policy Gateway">
 <rect x="962.5999999999999" y="755" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -104,9 +104,9 @@
 <text x="1024.6" y="790" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 09</text>
 <text x="976.5999999999999" y="826" font-size="20" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Learned Policy Gateway</text>
 <rect x="975.5999999999999" y="843" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M975.5999999999999 982 H1244.8" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1001.5999999999999 1010 L1103.6 960 L1201.6 1010" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g stroke="#91d7dd" stroke-width="5" fill="none"><path d="M1042.6 928 H1173.6"/><path d="M1162.6 917 l11 11 -11 11"/></g><rect x="1017.5999999999999" y="900" width="66" height="55" rx="9" fill="#709caf"/><rect x="1132.6" y="900" width="83" height="55" rx="9" fill="#e4a26c"/><text x="1050.6" y="932" fill="#fff" font-size="18" text-anchor="middle">Q</text><text x="1174.6" y="931" fill="#fff" font-size="14" text-anchor="middle">ROBOT</text><rect x="1027.6" y="974" width="188" height="18" rx="4" fill="#6d9eb1"/><path d="M1039.6 983 h164" stroke="#cce6e7" stroke-width="3" stroke-dasharray="12 8"/>
-<text x="979.5999999999999" y="1043" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="983.5999999999999" y="1062" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Q-policy over HTTP</text>
-<text x="983.5999999999999" y="1081" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Real MuJoCo rollouts</text>
+<text x="979.5999999999999" y="1031" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="983.5999999999999" y="1049" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Q-policy over HTTP</text>
+<text x="983.5999999999999" y="1067" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Real MuJoCo rollouts</text>
 </a>
 <a href="/lab10" xlink:href="/lab10" aria-label="Open Lab 10: Robot Embodiment">
 <rect x="1272.8" y="755" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -114,9 +114,9 @@
 <text x="1334.8" y="790" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 10</text>
 <text x="1286.8" y="826" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Robot Embodiment</text>
 <rect x="1285.8" y="843" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M1285.8 982 H1555" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1311.8 1010 L1413.8 960 L1511.8 1010" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g stroke="#f2a565" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M1365.8 977 L1415.8 919 L1468.8 943"/></g><g fill="#ffd6a5" stroke="#22536b" stroke-width="4"><circle cx="1365.8" cy="977" r="13"/><circle cx="1415.8" cy="919" r="13"/><circle cx="1468.8" cy="943" r="12"/></g><g stroke="#d6e3ee" stroke-width="7" stroke-linecap="round"><path d="M1475.8 940 l17 -12 M1475.8 948 l17 13"/></g><circle cx="1492.8" cy="965" r="7" fill="#70d9d0"/><path d="M1492.8 965 l-27 -14" stroke="#70d9d0" stroke-width="2" stroke-dasharray="4 4"/>
-<text x="1289.8" y="1043" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="1293.8" y="1062" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Two-joint interface</text>
-<text x="1293.8" y="1081" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Checkpoint preflight</text>
+<text x="1289.8" y="1031" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="1293.8" y="1049" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Two-joint interface</text>
+<text x="1293.8" y="1067" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Checkpoint preflight</text>
 </a>
 <rect x="23" y="1107" width="1554" height="415" rx="22" fill="#fff" stroke="#d4e3dd" stroke-width="2"/>
 <rect x="38" y="1119" width="580" height="50" rx="25" fill="#ffca71"/>
@@ -129,9 +129,9 @@
 <text x="94" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 11</text>
 <text x="46" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">World-Model MPC</text>
 <rect x="45" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M45 1417 H314.2" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M71 1445 L173 1395 L271 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><path d="M106 1426 Q151 1391 195 1371 T272 1339" stroke="#a7e5e0" stroke-width="5" fill="none"/><path d="M106 1426 Q155 1427 195 1398 T272 1425" stroke="#eeb981" stroke-width="4" stroke-dasharray="7 6" fill="none"/><path d="M106 1426 Q195 1431 272 1402" stroke="#b3c3f1" stroke-width="4" fill="none"/><circle cx="106" cy="1426" r="12" fill="#e5ad77"/><circle cx="272" cy="1339" r="11" fill="#8de8d2"/><text x="182" y="1324" fill="#eff8f5" font-size="17" text-anchor="middle">IMAGINE FUTURES</text>
-<text x="49" y="1478" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="53" y="1497" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Learn state dynamics</text>
-<text x="53" y="1516" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Predict, plan, replan</text>
+<text x="49" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="53" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Learn state dynamics</text>
+<text x="53" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Predict, plan, replan</text>
 </a>
 <a href="/lab12" xlink:href="/lab12" aria-label="Open Lab 12: Task Reasoning">
 <rect x="342.2" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -139,9 +139,9 @@
 <text x="404.2" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 12</text>
 <text x="356.2" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Task Reasoning</text>
 <rect x="355.2" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M355.2 1417 H624.4" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M381.2 1445 L483.2 1395 L581.2 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><rect x="445.2" y="1318" width="98" height="36" rx="9" fill="#8acfc2"/><text x="494.2" y="1342" fill="#19475b" font-size="16" font-weight="700" text-anchor="middle">GOAL ✓</text><path d="M494.2 1354 v24 M494.2 1378 h-58 v18 m58 -18 h58 v18" stroke="#c0dfdf" stroke-width="4" fill="none"/><rect x="400.2" y="1396" width="72" height="42" rx="7" fill="#709db5"/><rect x="516.2" y="1396" width="72" height="42" rx="7" fill="#e5aa6b"/><text x="436.2" y="1424" fill="#fff" font-size="13" text-anchor="middle">INSPECT</text><text x="552.2" y="1424" fill="#fff" font-size="13" text-anchor="middle">SORT</text>
-<text x="359.2" y="1478" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="363.2" y="1497" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Preconditions + goals</text>
-<text x="363.2" y="1516" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Verify each subtask</text>
+<text x="359.2" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="363.2" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Preconditions + goals</text>
+<text x="363.2" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Verify each subtask</text>
 </a>
 <a href="/lab13" xlink:href="/lab13" aria-label="Open Lab 13: Industry Tracking">
 <rect x="652.4" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -149,9 +149,9 @@
 <text x="714.4" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 13</text>
 <text x="666.4" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Industry Tracking</text>
 <rect x="665.4" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M665.4 1417 H934.5999999999999" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M691.4 1445 L793.4 1395 L891.4 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><rect x="699.4" y="1412" width="224" height="23" rx="10" fill="#7196a6"/><g fill="#34536a"><circle cx="720.4" cy="1438" r="8"/><circle cx="760.4" cy="1438" r="8"/><circle cx="800.4" cy="1438" r="8"/><circle cx="840.4" cy="1438" r="8"/><circle cx="880.4" cy="1438" r="8"/></g><rect x="829.4" y="1402" width="46" height="38" rx="4" fill="#eda366" stroke="#fff0d7" stroke-width="2"/><path d="M755.4 1385 h55 m-10 -10 l10 10 -10 10" stroke="#9cdddc" stroke-width="5" fill="none"/><path d="M857.4 1352 v35" stroke="#d5e9e9" stroke-width="9"/><path d="M848.4 1385 l-12 14 m30 -14 l12 14" stroke="#e6bc92" stroke-width="6"/>
-<text x="669.4" y="1478" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="673.4" y="1497" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Moving target marker</text>
-<text x="673.4" y="1516" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Predictive vs reactive</text>
+<text x="669.4" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="673.4" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Moving target marker</text>
+<text x="673.4" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Predictive vs reactive</text>
 </a>
 <a href="/lab14" xlink:href="/lab14" aria-label="Open Lab 14: Contact Pick + Place">
 <rect x="962.5999999999999" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -159,9 +159,9 @@
 <text x="1024.6" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 14</text>
 <text x="976.5999999999999" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Contact Pick + Place</text>
 <rect x="975.5999999999999" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M975.5999999999999 1417 H1244.8" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1001.5999999999999 1445 L1103.6 1395 L1201.6 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><path d="M1108.6 1326 v42" stroke="#d5e7e9" stroke-width="21"/><path d="M1073.6 1368 v57 h18 M1143.6 1368 v57 h-18" stroke="#77cbd0" stroke-width="15" fill="none" stroke-linecap="round"/><rect x="1094.6" y="1393" width="34" height="34" rx="4" fill="#e99d65"/><path d="M1171.6 1422 v-38 m-8 10 l8 -10 8 10" stroke="#a6ebe3" stroke-width="4" fill="none"/>
-<text x="979.5999999999999" y="1478" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="983.5999999999999" y="1497" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Free-body contact</text>
-<text x="983.5999999999999" y="1516" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Grasp, carry, verify</text>
+<text x="979.5999999999999" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="983.5999999999999" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Free-body contact</text>
+<text x="983.5999999999999" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Grasp, carry, verify</text>
 </a>
 <a href="/lab15" xlink:href="/lab15" aria-label="Open Lab 15: Camera-Guided Grip">
 <rect x="1272.8" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
@@ -169,9 +169,9 @@
 <text x="1334.8" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 15</text>
 <text x="1286.8" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Camera-Guided Grip</text>
 <rect x="1285.8" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M1285.8 1417 H1555" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1311.8 1445 L1413.8 1395 L1511.8 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g fill="#d8e6eb"><rect x="1343.8" y="1331" width="76" height="49" rx="9"/><path d="M1374.8 1378 v51 m-29 8 h61" stroke="#d8e6eb" stroke-width="7"/></g><circle cx="1381.8" cy="1356" r="22" fill="#275a77" stroke="#70c6e8" stroke-width="7"/><path d="M1420.8 1356 L1473.8 1330 L1495.8 1421 Z" fill="#70c6e8" fill-opacity=".18"/><rect x="1449.8" y="1402" width="46" height="38" rx="4" fill="#eda366" stroke="#fff0d7" stroke-width="2"/><path d="M1437.8 1388 h16 m-16 0 v16 M1505.8 1391 h-16 m16 0 v16" stroke="#9be3db" stroke-width="4" fill="none"/><path d="M1486.8 1393 l30 10 m-30 0 l30 -10" stroke="#91eadc" stroke-width="4"/>
-<text x="1289.8" y="1478" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="1293.8" y="1497" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Actual rendered RGB</text>
-<text x="1293.8" y="1516" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Pixel-to-action path</text>
+<text x="1289.8" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
+<text x="1293.8" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Actual rendered RGB</text>
+<text x="1293.8" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Pixel-to-action path</text>
 </a>
 <rect x="25" y="1550" width="1550" height="72" rx="22" fill="#e3f0eb"/>
 <text x="49" y="1594" font-family="Arial,sans-serif" font-size="21" font-weight="750" fill="#14584d">SEE IT  →  RUN IT  →  TEST A FAILURE  →  MEASURE  →  EXPLAIN</text>
