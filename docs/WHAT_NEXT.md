@@ -1,37 +1,34 @@
-# Physical AI Academy — current scope and next engineering steps
+# Physical AI Academy — start here
 
-**Current scope: Labs 01–13 implemented as educational examples.** All include code, a lesson and tests; they are *not* equivalent to production robot systems. Consult [validation](VALIDATION.md), [completion criteria](COMPLETION_CRITERIA.md) and the exact [GitHub Actions runs](https://github.com/aaflakiyan/Physical-AI-Academy/actions) before citing measured results.
+The first twelve labs establish the physical/numerical foundations. The final three active labs now concentrate on **intelligent orchestration and human control**, rather than repeating industrial conveyor tasks.
 
-## Lesson index
+## Core lab journey
 
-[Lab 01](LESSON_01.md) · [Lab 02](LESSON_02.md) · [Lab 03](LESSON_03.md) · [Lab 04](LESSON_04.md) · [Lab 05](LESSON_05.md) · [Lab 06](LESSON_06.md) · [Lab 07](LESSON_07.md) · [Lab 08](LESSON_08.md) · [Lab 09](LESSON_09.md) · [Lab 10](LESSON_10.md) · [Lab 11](LESSON_11.md) · [Lab 12](LESSON_12.md) · [Lab 13](LESSON_13.md)
-
-## Working educational foundations
-
-| Labs | Implemented | Important boundary |
+| Labs | Learn | Status |
 | --- | --- | --- |
-| 01–03 | Two-joint feedback control, synthetic target perception, collision-aware planning | Simplified 2D arm, not industrial robot manipulation |
-| 04–06 | Imitation learning, contact-grasp teaching fixture, trajectory recording/replay | Not a 6-DOF policy or camera-synchronised manipulator |
-| 07–09 | MuJoCo tabular RL, strict action gateway, trained Q-policy over local HTTP | Not pretrained VLA |
-| 10 | Two-joint camera-compatible MuJoCo fixture and action validation | Real RGB rendering optional; not pretrained VLA embodiment |
-| [11](LESSON_11.md) | Learned numerical state dynamics and receding-horizon MPC | Not image/video-generating world-action model |
-| [12](LESSON_12.md) | Rule-based task decomposition with measured MuJoCo stages | Not an LLM or trained reasoning VLA |
-| [13](LESSON_13.md) | Moving-target tracking with predictive/reactive controllers and three sector presets | Kinematic target, no physical conveyor, grasping or deployed industrial integration |
+| [01](LESSON_01.md)–[03](LESSON_03.md) | Feedback, image geometry and obstacle avoidance | Educational simulator implementations |
+| [04](LESSON_04.md)–[06](LESSON_06.md) | Imitation, grasp contact, time-aligned data | Educational simulator implementations |
+| [07](LESSON_07.md)–[10](LESSON_10.md) | Reinforcement learning, safe policy gateway and robot embodiment | Q-learning and actual MuJoCo, not pretrained VLA |
+| [11](LESSON_11.md) | Numerical world model plus MPC | Real MuJoCo state-based benchmark; no video generation |
+| [12](LESSON_12.md) | Symbolic task reasoning | Rule baseline with MuJoCo verification; no pretrained LLM |
+| [13](LESSON_13.md) | Multi-agent LLM/VLM robotics | Deterministic four-role baseline; optional actual model endpoint |
+| [14](LESSON_14.md) | Teleoperation and shared control foundations | Bounded human-control trace to MuJoCo; no physical haptics |
+| [15](LESSON_15.md) | XR/VR pose retargeting | Recorded-pose adapter to MuJoCo; no native headset yet |
 
-See [five industry pathways](INDUSTRY_PATHWAYS.md) for manufacturing, recycling, healthcare logistics, agriculture and construction. The first three share a small working MuJoCo tracking example. Agriculture and construction are proposed future exercises.
+See [the 15-lab poster](../physical_ai_lab/web/academy-roadmap.svg) and [the Visual Atlas](../physical_ai_lab/web/visuals.html).
 
-## Next experimental milestone
+## Advanced model path
 
-**Lab 15 (graphics-opt-in, unverified):** [actual rendered camera and pixel-derived pickup](LESSON_15.md) is now implemented as a selectable experiment. Validate real camera and full contact results with EGL/graphics support before claiming that RGB-guided manipulation works. The basic colour segmentation and calibration are testable without the renderer.
+[Cosmos 3](COSMOS_AND_MODERN_MODELS.md) for recent physical reasoning/video-action pathways; [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) for visual grounding; [Qwen-VLA](https://github.com/QwenLM/Qwen-VLA), [LeRobot](https://github.com/huggingface/lerobot) and [Cosmos Policy](https://github.com/NVlabs/cosmos-policy) for actual robot policies and data. These are official external resources, **not in-Academy verified pretrained inference**.
 
-## Engineering priorities
+## Optional archival topics
 
-1. Run a real pretrained SmolVLA checkpoint in a genuinely compatible LIBERO simulation with its original observations, action modes and normalisation; save task-level results and failures.
-2. Run an actual reasoning VLA (e.g. G0.5) against its supported robot and compare task outcomes with a non-reasoning baseline.
-3. Run an actual world-action model (DreamZero or Cosmos Policy) to generate future images/video and actions; measure both prediction quality and downstream task performance.
-4. Build a fully connected vision-to-contact pick-and-place benchmark on moving physical objects, with calibrated RGB-D, force/contact, failures and timing. Lab 13 alone is not this benchmark.
-5. Test ROS 2 or Isaac Sim adapters in their real platforms; make clear which operating systems, simulators and robots were tested.
-6. Expand food/agriculture, construction, industrial disassembly and mobile healthcare logistics exercises on distinct real task dynamics rather than changing a label on one robot.
-7. Improve browser end-to-end regression, capture genuine simulator video/screenshot artifacts and audit release versions, model links, licences, compute requirements and learning checkpoints.
+The original moving-target tracking, free-body conveyor contact transfer and renderer-dependent camera-guided pickup remain in [archived industry lessons](archive/LEGACY_LESSON_13.md), [contact transfer](archive/LEGACY_LESSON_14.md) and [actual RGB](archive/LEGACY_LESSON_15.md). They are **not required** for the new core sequence.
 
-Never advertise universal interoperability, clinically safe autonomous operation or pretrained-model performance without corresponding experiments.
+## Next milestones
+
+1. Validate the new MuJoCo agentic/teleop/XR tests with actual successful CI.
+2. Evaluate a real model through the Lab 13 endpoint, including VLM image grounding and adversarial/incorrect commands.
+3. Connect an actual XR/OpenXR device and verify latency and command timing.
+4. Build an integrated shared-autonomy capstone in which human override and agent autonomy are both measured.
+5. Evaluate Cosmos 3 / Cosmos Policy or another actual world-action policy in its required compute/embodiment environment; log outcomes and compute costs.

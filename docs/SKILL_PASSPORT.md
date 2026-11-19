@@ -1,3 +1,5 @@
+> **Scope notice (new curriculum):** This older Passport checks saved results named lab13/lab14 from the archived industry labs. It is retained for reproducibility. The active Labs 13–15 now cover multi-agent robotics, teleoperation and XR. Use their new CLI commands and measured JSON instead.
+
 # The Robot Skill Passport — evidence-first Physical AI learning
 
 This route gives learners a concrete investigation for each advanced concept. It is **not** an independently authenticated certificate, verification of real-robot safety or evaluation of pretrained models.

@@ -26,3 +26,8 @@ The [Robot Skill Passport](SKILL_PASSPORT.md) currently checks five applied expe
 - Every chapter should finish with one practical engineering extension relevant to manufacturing, recycling, healthcare, agriculture or construction, while identifying what is still unimplemented.
 
 A complete advanced course will still require actual pretrained reasoning and world-action foundation model inference and reproducible results in their compatible robot environments. These are not implemented just by linking the project page.
+
+
+## New agentic and XR pathway
+
+After foundational Labs 01–12, use [Lab 13](LESSON_13.md) to explain **planner → critic → safety gate → MuJoCo**, then [Lab 14](LESSON_14.md) for human deadman/clutch control and [Lab 15](LESSON_15.md) for recorded OpenXR-style pose mapping. [Cosmos 3](COSMOS_AND_MODERN_MODELS.md) and modern VLM/VLA models are separately verified advanced modules, not preinstalled toy weights.

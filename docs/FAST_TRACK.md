@@ -35,6 +35,8 @@ No route makes a learner proficient in hardware deployment without supervised ha
 
 | [12 — Task reasoning](LESSON_12.md) | Validate prerequisites before carrying out ordered subtasks | Inspect station before sorting station in real MuJoCo | Verified postconditions, trace and rejection of bad goals |
 
+| [15 — XR/VR](LESSON_15.md) | Tracked spaces and reanchoring prevent jumps | XR pose recording retargeted to a MuJoCo arm | Time, frame, quaternion and velocity validation |
+
 ## Four concepts that recur in all labs
 
 1. **State vs observation:** the simulator's complete state is not what a real camera or learned policy sees. Identify exactly what is privileged.

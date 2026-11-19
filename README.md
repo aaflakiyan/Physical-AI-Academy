@@ -6,7 +6,7 @@
 
 **See it → Play with it → Understand it → Change it → Prove it.**
 
-**New: [Lab 11 — learn numerical world dynamics and plan actions](docs/LESSON_11.md) and [Lab 12 — rule-based task reasoning with simulator verification](docs/LESSON_12.md).** After starting the server, open `/lab11` or `/lab12` to run either experiment interactively. It fits a small model on genuine MuJoCo transitions and tests model-predictive control. For actual reasoning-VLA and world-action foundation-model links, see [G0.5, Fast-ThinkAct, DreamZero and Cosmos Policy](docs/REASONING_AND_WAM.md). These heavyweight pretrained models are **not** executed by the Academy.
+**Start with the [new AI/XR course sequence](docs/WHAT_NEXT.md), including [Lab 13 agentic LLM/VLM robotics](docs/LESSON_13.md), [Lab 14 teleoperation](docs/LESSON_14.md), [Lab 15 XR/VR](docs/LESSON_15.md), and the [Cosmos 3 advanced studio](docs/COSMOS_AND_MODERN_MODELS.md).** After starting the server, open `/lab11` or `/lab12` to run either experiment interactively. It fits a small model on genuine MuJoCo transitions and tests model-predictive control. For actual reasoning-VLA and world-action foundation-model links, see [G0.5, Fast-ThinkAct, DreamZero and Cosmos Policy](docs/REASONING_AND_WAM.md). These heavyweight pretrained models are **not** executed by the Academy.
 
 
 A free, project-based introduction to Physical AI. Each lesson connects a visual concept to the corresponding code, a simulated robot and a repeatable experiment. Start with Python + MuJoCo, then progress towards perception, planning, imitation learning, reinforcement learning, VLA models and deployment.
