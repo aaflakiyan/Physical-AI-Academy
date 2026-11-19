@@ -9,6 +9,9 @@ def test_replay_page_is_inspectable_without_physics():
     assert 'id="scrubber"' in page.text
     assert "actual recorded states" in page.text
     assert 'href="/replay"' in TestClient(app).get("/learn").text
+    assert 'id="importFile"' in page.text
+    assert "validateReplay" in page.text
+    assert 'href="/replay"' in TestClient(app).get("/visuals").text
 
 def test_only_known_scenarios_allowed():
     client=TestClient(app)

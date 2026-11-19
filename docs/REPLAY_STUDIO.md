@@ -52,3 +52,8 @@ The JSON includes `origin=actual_mujoco_state_samples`, a physics timestep, the 
 Compare the three cases: first contact, the lifted height, horizontal transport and final landing location. The intentional failure cases must not earn a successful placement result.
 
 The viewer's side-view schematic is illustrative, and its positions come from the original saved simulation. It does not render the original camera images or prove pretrained robot-policy success.
+
+
+## Offline inspection
+
+You can open a replay exported by `physical-ai-replay` directly in the browser by selecting its JSON file. Importing does not rerun MuJoCo. The viewer validates that the file declares the Academy's replay schema, contains a bounded number of frames, has strictly increasing measured timestamps, finite coordinates and Boolean contact flags. These validation checks ensure the viewer rejects malformed files, but cannot authenticate an externally edited recording.
