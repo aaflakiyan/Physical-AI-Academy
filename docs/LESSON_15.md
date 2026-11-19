@@ -6,7 +6,7 @@
 
 ## The experiment
 
-Read an XR-controller recording with 3D position `[x,y,z]`, quaternion `[x,y,z,w]`, timestamp, trigger and clutch. Retarget **rightward x → robot x** and **forward −z → robot y** at configurable scale. Convert pose increments into bounded Cartesian velocity and reuse Lab 14's deadman-and-clutch action gate.
+Read an XR-controller recording with 3D position `[x,y,z]`, quaternion `[x,y,z,w]`, timestamp, trigger and clutch. Retarget **rightward x → robot x** and **forward −z → robot y** at configurable scale. The quaternion is **validated for finite, near-unit orientation but is not used to command tool orientation**, because the Academy teaching robot has only two planar joints. Convert pose increments into bounded Cartesian velocity and reuse Lab 14's deadman-and-clutch action gate.
 
 This is a genuine **pose-to-MuJoCo robot adapter**, not a native OpenXR runtime or stereo video application. Without a compatible headset and connection, the default input is explicitly synthetic; the Academy does not label its recorded data as a real person's movements.
 

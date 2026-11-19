@@ -109,7 +109,8 @@ def run_episode(*,goal="reach_target",source="fixture",endpoint=None,model=None,
                               "joint_positions_rad":state["q_rad"],
                               "action_schema":action["schema"]})
                 if state["error_m"]<.025:break
-        return {"lab":"13","task":goal,"proposal":proposal,"proposal_source":provider,
+        return {"lab":"13","task":goal,"proposal":proposal,"proposal_source":provider,"model_identifier":model if source=="external" else None,
+                "external_image_supplied":bool(image_data_url) if source=="external" else False,
                 "foundation_model_inference_verified":False,
                 "agents":[{"agent":"task_planner","source":provider},critic,safety,
                           {"agent":"MuJoCo_executor","executed":bool(trace)}],

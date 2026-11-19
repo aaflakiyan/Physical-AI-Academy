@@ -61,7 +61,8 @@ def retarget(frames,*,scale=.7):
         previous_clutch=f["clutch"]
     return {"input_schema":SCHEMA,"input_origin":"user_supplied_or_synthetic_xr_pose_samples",
             "robot_frame":"Cartesian XY metres per second","xr_mapping":"right_x_to_robot_x;forward_minus_z_to_robot_y",
-            "clutch_release_reanchored":True,"commands":commands}
+            "clutch_release_reanchored":True,"quaternion_handling":"validated_only_not_mapped_to_two_joint_arm",
+            "translation_mapping":"x_and_negative_z_only","commands":commands}
 
 def evaluate(frames=None,scale=.7):
     source="synthetic_xr_fixture" if frames is None else "user_supplied_pose_recording"

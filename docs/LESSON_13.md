@@ -28,7 +28,7 @@ Choose an explicit OpenAI-compatible chat-completions URL and a model that actua
 physical-ai-agentic --source external --endpoint http://127.0.0.1:8001/v1/chat/completions --model YOUR_RUNNING_MODEL --goal reach_target --out results/llm_lab13.json
 ```
 
-The argument **YOUR_RUNNING_MODEL** must be replaced by the model identifier served by *your own* endpoint; it is not a built-in dummy model. Set `ACADEMY_MODEL_API_KEY` if the provider requires authentication. HTTPS is required for non-local endpoints. The response must contain exactly `schema`, `goal`, `reason` and `target_xy_m`; unsupported motor commands are rejected. Actual weights and compatible provider setup are the learner's responsibility.
+The argument **YOUR_RUNNING_MODEL** must be replaced by the model identifier served by *your own* endpoint; it is not a built-in dummy model. Set `ACADEMY_MODEL_API_KEY` if the provider requires authentication. HTTPS is required for non-local endpoints. The response must contain exactly `schema`, `goal`, `reason` and `target_xy_m`; unsupported motor commands are rejected. Actual weights and compatible provider setup are the learner's responsibility. The output records the requested model identifier and whether an image was supplied; this is not proof the provider served the claimed checkpoint revision.
 
 For a VLM, pass an actual JPEG/PNG image with the optional `--image` flag to a provider that supports image parts in OpenAI-compatible messages. This is **not an Academy renderer** and is not proof of visual grounding accuracy; any proposed target is checked against the simulator's known task before executing.
 
