@@ -12,9 +12,9 @@ from .agentic_robot import fixture_proposal,critics
 from .teleoperation import fixture_commands,validate_command
 from .xr_bridge import retarget
 
-def run_capstone(*,xr_frames=None,steps=180):
-    if type(steps) is not int or not 150<=steps<=250:
-        raise ValueError("steps must be 150..250 to cover both handover phases")
+def run_capstone(*,xr_frames=None,steps=220):
+    if type(steps) is not int or not 220<=steps<=300:
+        raise ValueError("steps must be 220..300 to cover both handover phases")
     human_commands=(retarget(xr_frames)["commands"] if xr_frames is not None else fixture_commands(120))
     if not human_commands:raise ValueError("No teleoperation samples")
     last=-1
@@ -29,7 +29,7 @@ def run_capstone(*,xr_frames=None,steps=180):
             raise RuntimeError("Agent committee rejected goal")
         traces=[]
         for i in range(steps):
-            handover=40<=i<120
+            handover=40<=i<160
             human=human_commands[(i-40)%len(human_commands)] if handover else None
             mode="human_override" if handover else ("agent_autonomy" if i<40 else "agent_recovery")
             if human is not None:
