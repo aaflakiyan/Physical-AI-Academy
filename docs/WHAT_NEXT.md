@@ -2,6 +2,10 @@
 
 The first twelve labs establish the physical/numerical foundations. The final three active labs now concentrate on **intelligent orchestration and human control**, rather than repeating industrial conveyor tasks.
 
+## Open any lesson directly
+
+[01](LESSON_01.md) · [02](LESSON_02.md) · [03](LESSON_03.md) · [04](LESSON_04.md) · [05](LESSON_05.md) · [06](LESSON_06.md) · [07](LESSON_07.md) · [08](LESSON_08.md) · [09](LESSON_09.md) · [10](LESSON_10.md) · [11](LESSON_11.md) · [12](LESSON_12.md) · [13](LESSON_13.md) · [14](LESSON_14.md) · [15](LESSON_15.md)
+
 ## Core lab journey
 
 | Labs | Learn | Status |
