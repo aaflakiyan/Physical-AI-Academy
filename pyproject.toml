@@ -33,6 +33,7 @@ physical-ai-reasoning = "physical_ai_lab.task_reasoning_cli:main"
 physical-ai-industry = "physical_ai_lab.industry_cli:main"
 physical-ai-conveyor = "physical_ai_lab.conveyor_cli:main"
 physical-ai-passport = "physical_ai_lab.skill_passport:main"
+physical-ai-replay = "physical_ai_lab.replay_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]

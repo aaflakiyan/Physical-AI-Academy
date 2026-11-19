@@ -21,7 +21,7 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 ## Replay Studio — inspect actual sampled MuJoCo trajectories
 
-Open `/replay` after starting the server. Select nominal, no-grip, or no-transfer to run the real contact fixture; scrub the timeline through measured free-body position, gripper travel, height and jaw contacts. Download exact replay JSON, compare negative controls and read the [Replay Studio tutorial](docs/REPLAY_STUDIO.md). The view is a state-derived schematic, **not** a rendered video or fabricated physical trajectory.
+Open `/replay` after starting the server, or export exact physics state samples with `physical-ai-replay --scenario nominal --out results/lab14-replay.json`. Select nominal, no-grip, or no-transfer to run the real contact fixture; scrub the timeline through measured free-body position, gripper travel, height and jaw contacts. Download exact replay JSON, compare negative controls and read the [Replay Studio tutorial](docs/REPLAY_STUDIO.md). The view is a state-derived schematic, **not** a rendered video or fabricated physical trajectory.
 
 ## Robot Skill Passport — evidence-first challenges
 

@@ -32,3 +32,23 @@ To produce an externally reproducible report, preserve the exact repository revi
 ## Next engineering challenge
 
 Implement pixel-based object detection using an actual MuJoCo camera frame, delay/noise modelling, and camera-derived closed-loop interception. Compare that to privileged ground-truth control under held-out object initial positions and speeds.
+
+
+# Replay Studio — recorded MuJoCo state inspection
+
+The interactive page is available at `http://localhost:8000/replay` after starting the Academy. This is a physically grounded **state visualiser**, not a synthetic or rendered camera video. A learner can select the nominal transfer or two negative controls, scrub exact sampled states and download the underlying data.
+
+## Save original physics samples directly
+
+```bash
+python -m pip install -e ".[dev]"
+physical-ai-replay --scenario nominal --out results/lab14-replay.json
+physical-ai-replay --scenario no_grip --out results/lab14-no-grip-replay.json
+physical-ai-replay --scenario no_transfer --out results/lab14-no-transfer-replay.json
+```
+
+The JSON includes `origin=actual_mujoco_state_samples`, a physics timestep, the sample period in ticks, stage names, time-stamped measured block position, carriage position, jaw contacts and cumulative grasp evidence. Unlike interpolation, every displayed point came from the simulator.
+
+Compare the three cases: first contact, the lifted height, horizontal transport and final landing location. The intentional failure cases must not earn a successful placement result.
+
+The viewer's side-view schematic is illustrative, and its positions come from the original saved simulation. It does not render the original camera images or prove pretrained robot-policy success.
