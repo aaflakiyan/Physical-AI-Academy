@@ -11,12 +11,12 @@ For a genuinely short first pass, use the [90-minute orientation](LEARN_IN_90_MI
 | Route | Appropriate background | What to complete | Suggested study time |
 |---|---|---|---|
 | **Fast orientation** | Curious reader or technical manager | Read the [mental model](CHEAT_SHEET.md), explore Labs 01, 03, 05, 07, 08; try the [concept checks](PRACTICE_AND_CHECKPOINTS.md) | 2–3 focused hours; conceptual overview only |
-| **Practical builder** | Python and basic linear algebra | Do Labs **01–10** in sequence, run each CLI, change one variable and pass the checkpoint | 2–4 study days plus installations/experiments |
+| **Practical builder** | Python and basic linear algebra | Do Labs **01–14** in sequence, run each CLI, change one variable and pass the checkpoint | 2–4 study days plus installations/experiments |
 | **Research / engineering path** | Robotics, ML, systems engineering | Complete builder route; implement extensions, collect held-out data, review real-world limitations and external VLA integrations | Several weeks depending on background |
 
 No route makes a learner proficient in hardware deployment without supervised hardware practice. The Academy uses mostly small teaching fixtures, not 6-DOF production tasks.
 
-## The 12-lab map
+## The 14-lab map
 
 | Lab | Key idea in one sentence | Must-do experiment | Evidence to save |
 |---|---|---|---|
@@ -30,10 +30,10 @@ No route makes a learner proficient in hardware deployment without supervised ha
 | [08 — VLA gateway](LESSON_08.md) | A model prediction is unsafe until units, frame, time and limits are verified | Reject a stale or wrong-unit action, then run MuJoCo | Contract verdict and real-physics trace |
 | [09 — Learned policy gateway](LESSON_09.md) | Evaluate a genuine trained policy through validated HTTP actions | Train then evaluate on held-out MuJoCo episodes | Success, errors, seeds and contract evidence |
 | [10 — Embodiment and camera](LESSON_10.md) | Robot action semantics must match the model and checkpoint | Inspect incompatible feature shapes and execute bounded joint commands | Real MuJoCo error and feature-audit rejection |
-
 | [11 — World model](LESSON_11.md) | Predict numerical future states before acting | Fit MuJoCo transitions, run short-horizon MPC against hold and proportional control | Held-out prediction RMSE and real-physics task success |
-
 | [12 — Task reasoning](LESSON_12.md) | Validate prerequisites before carrying out ordered subtasks | Inspect station before sorting station in real MuJoCo | Verified postconditions, trace and rejection of bad goals |
+| [13 — Industry tracking](LESSON_13.md) | Moving-target alignment needs timing and prediction | Compare reactive and feed-forward target tracking in MuJoCo | Final tracking error and speed sensitivity |
+| [14 — Contact pick-and-place](LESSON_14.md) | Motor commands cannot stand in for verified object handling | Run nominal, no-grip and no-transfer free-body experiments | Jaw contact, lift, released pose and negative controls |
 
 ## Four concepts that recur in all labs
 
