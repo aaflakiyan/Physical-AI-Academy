@@ -102,7 +102,7 @@ class ConveyorTransfer:
                 adr=int(self.model.jnt_dofadr[self.model.joint("object_free").id])
                 vx=float(self.data.qvel[adr])
                 error=self.speed-vx
-                self.data.xfrc_applied[self.object_body,0]=max(-4.,min(4.,3.*error+.6))
+                self.data.xfrc_applied[self.object_body,0]=max(-8.,min(8.,25.*error+1.5))
             else:
                 self.data.xfrc_applied[self.object_body,0]=0.
             self.mj.mj_step(self.model,self.data)
