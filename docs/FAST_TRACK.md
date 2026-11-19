@@ -16,7 +16,7 @@ For a genuinely short first pass, use the [90-minute orientation](LEARN_IN_90_MI
 
 No route makes a learner proficient in hardware deployment without supervised hardware practice. The Academy uses mostly small teaching fixtures, not 6-DOF production tasks.
 
-## The 10-lab map
+## The 11-lab map
 
 | Lab | Key idea in one sentence | Must-do experiment | Evidence to save |
 |---|---|---|---|
@@ -30,6 +30,8 @@ No route makes a learner proficient in hardware deployment without supervised ha
 | [08 — VLA gateway](LESSON_08.md) | A model prediction is unsafe until units, frame, time and limits are verified | Reject a stale or wrong-unit action, then run MuJoCo | Contract verdict and real-physics trace |
 | [09 — Learned policy gateway](LESSON_09.md) | Evaluate a genuine trained policy through validated HTTP actions | Train then evaluate on held-out MuJoCo episodes | Success, errors, seeds and contract evidence |
 | [10 — Embodiment and camera](LESSON_10.md) | Robot action semantics must match the model and checkpoint | Inspect incompatible feature shapes and execute bounded joint commands | Real MuJoCo error and feature-audit rejection |
+
+| [11 — World model](LESSON_11.md) | Predict numerical future states before acting | Fit MuJoCo transitions, run short-horizon MPC against hold and proportional control | Held-out prediction RMSE and real-physics task success |
 
 ## Four concepts that recur in all labs
 

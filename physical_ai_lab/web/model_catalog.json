@@ -70,5 +70,53 @@
     "exercise": "Inspect how GR00T declares embodiment-specific proprioception and action dimensions.",
     "command": "Read the GR00T embodiment tutorial",
     "verified": false
+  },
+  {
+    "id": "dreamzero",
+    "name": "DreamZero world-action model",
+    "level": "Advanced",
+    "model": "https://huggingface.co/GEAR-Dreams/DreamZero-DROID",
+    "code": "https://github.com/dreamzero0/dreamzero",
+    "docs": "https://dreamzero0.github.io/",
+    "dataset": "https://github.com/dreamzero0/dreamzero",
+    "exercise": "Inspect how video forecasts and continuous actions are jointly generated.",
+    "command": "Follow official DreamZero evaluation instructions",
+    "verified": false
+  },
+  {
+    "id": "cosmos_policy",
+    "name": "Cosmos Policy world-action",
+    "level": "Advanced",
+    "model": "https://github.com/NVlabs/cosmos-policy",
+    "code": "https://github.com/NVlabs/cosmos-policy",
+    "docs": "https://github.com/NVlabs/cosmos-policy",
+    "dataset": "https://github.com/NVlabs/cosmos-policy",
+    "exercise": "Compare predicted state/video and policy actions in its supported environment.",
+    "command": "Follow official Cosmos Policy setup",
+    "verified": false
+  },
+  {
+    "id": "g05",
+    "name": "G0.5 reasoning VLA",
+    "level": "Advanced",
+    "model": "https://huggingface.co/OpenGalaxea/G05",
+    "code": "https://github.com/OpenGalaxea/GalaxeaVLA",
+    "docs": "https://github.com/huggingface/lerobot/blob/main/docs/source/policy_g05_README.md",
+    "dataset": "https://huggingface.co/OpenGalaxea/G05",
+    "exercise": "Inspect subtask reasoning and actual robot action semantics.",
+    "command": "Follow G0.5 policy documentation",
+    "verified": false
+  },
+  {
+    "id": "fastthinkact",
+    "name": "Fast-ThinkAct reasoning research",
+    "level": "Advanced",
+    "model": "https://jasper0314-huang.github.io/fast-thinkact/",
+    "code": "https://jasper0314-huang.github.io/fast-thinkact/",
+    "docs": "https://openaccess.thecvf.com/content/CVPR2026/html/Huang_Fast-ThinkAct_Efficient_Vision-Language-Action_Reasoning_via_Verbalizable_Latent_Planning_CVPR_2026_paper.html",
+    "dataset": "https://jasper0314-huang.github.io/fast-thinkact/",
+    "exercise": "Study latent planning and its computation latency.",
+    "command": "Read official Fast-ThinkAct publication",
+    "verified": false
   }
 ]
