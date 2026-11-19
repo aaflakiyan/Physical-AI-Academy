@@ -20,6 +20,10 @@
 
 See [five industry pathways](INDUSTRY_PATHWAYS.md) for manufacturing, recycling, healthcare logistics, agriculture and construction. The first three share a small working MuJoCo tracking example. Agriculture and construction are proposed future exercises.
 
+## Next experimental milestone
+
+**Lab 15 (graphics-opt-in, unverified):** [actual rendered camera and pixel-derived pickup](LESSON_15.md) is now implemented as a selectable experiment. Validate real camera and full contact results with EGL/graphics support before claiming that RGB-guided manipulation works. The basic colour segmentation and calibration are testable without the renderer.
+
 ## Engineering priorities
 
 1. Run a real pretrained SmolVLA checkpoint in a genuinely compatible LIBERO simulation with its original observations, action modes and normalisation; save task-level results and failures.

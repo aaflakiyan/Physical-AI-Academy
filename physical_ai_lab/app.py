@@ -572,3 +572,8 @@ def replay_conveyor(config: ConveyorReplayRequest):
         return result
     except (ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+# Lab 15 is optional graphics and never initialises a renderer on page load.
+@app.get("/lab15")
+def lab15_page():
+    return FileResponse(WEB / "lab15.html")
