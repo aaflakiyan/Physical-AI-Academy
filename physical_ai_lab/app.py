@@ -493,3 +493,29 @@ def lab12_run(config: ReasoningRequest):
         return execute_reasoned_task(config.task,config.seed)
     except (PlanningError,ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
+# Lab 13 industry moving-target tracking. No physics is started on page load.
+from .industry_tracking import benchmark as industry_benchmark
+
+class IndustryRequest(BaseModel):
+    industry: str = Field("manufacturing", pattern="^(manufacturing|recycling|healthcare_logistics)$")
+    speed_scale: float = Field(1., ge=.25, le=2.)
+    lead_s: float = Field(.35, ge=0, le=1)
+    steps: int = Field(120, ge=20, le=180)
+
+@app.get('/industries')
+def industries_page():
+    return FileResponse(WEB / 'industries.html')
+
+@app.get('/lab13')
+def lab13_page():
+    return FileResponse(WEB / 'lab13.html')
+
+@app.post('/api/lab13/benchmark')
+def lab13_benchmark(args: IndustryRequest):
+    try:
+        return industry_benchmark(profile=args.industry,steps=args.steps,
+                                  speed_scale=args.speed_scale,lead_s=args.lead_s)
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc

@@ -19,6 +19,10 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 > **Current scope · Labs 01–12:** twelve teaching modules: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Labs 11–12 add learned numerical state dynamics with MPC and explicit rule-based task reasoning; neither is a pretrained reasoning VLA or video/action world foundation model. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
 
+## Industry integrations — manufacturing, recycling and healthcare logistics
+
+The new [industry pathways](docs/INDUSTRY_PATHWAYS.md) connect Labs 01–12 to five different application areas, with real external ecosystem links and explicitly marked future integrations. **Lab 13** adds an actual MuJoCo moving-target tracking experiment (`physical-ai-industry --industry manufacturing --out results/lab13.json`). It is **not** a conveyor grasp or deployed industrial robot. Run the Academy server and open `/industries` or `/lab13` to compare reactive and predictive controllers.
+
 ## Learn faster — guided study routes
 
 [Course completion checklist](docs/COMPLETION_CRITERIA.md) distinguishes tested educational foundations from the remaining pretrained-model and production-quality milestones.

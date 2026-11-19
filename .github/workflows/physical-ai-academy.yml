@@ -1,4 +1,4 @@
-name: Physical AI Academy · Labs 01–12
+name: Physical AI Academy · Labs 01–13
 on:
   push:
     branches: [main]
@@ -46,6 +46,8 @@ jobs:
         run: physical-ai-world-model --seed 42 --train-episodes 65 --episodes 12 --horizon 3 --out results/lab11.json
       - name: Lab 12 rule-based planning with verified MuJoCo subtask execution
         run: physical-ai-reasoning --task inspect_then_sort --seed 42 --episodes 5 --out results/lab12.json
+      - name: Lab 13 compare industry reactive and predictive moving-target tracking in MuJoCo
+        run: physical-ai-industry --industry manufacturing --steps 120 --out results/lab13.json
       - name: Assess recorded benchmark evidence against explicit learning gates
         run: physical-ai-assess --results-dir results --strict --out results/learning_feedback.json
       - name: Preview real pretrained-model evaluation command (no downloads or inference)

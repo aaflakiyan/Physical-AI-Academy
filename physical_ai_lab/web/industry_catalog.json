@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Manufacturing & warehousing",
+    "preset": "manufacturing",
+    "scenario": "Moving-conveyor part alignment",
+    "links": [
+      [
+        "ROS-Industrial",
+        "https://rosindustrial.org/"
+      ],
+      [
+        "Isaac Sim",
+        "https://docs.isaacsim.omniverse.nvidia.com/latest/"
+      ],
+      [
+        "MoveIt 2",
+        "https://github.com/moveit/moveit2"
+      ]
+    ],
+    "next": "Connect calibrated vision, encoder timing, grasping and verified cycle time."
+  },
+  {
+    "name": "Circular economy & recycling",
+    "preset": "recycling",
+    "scenario": "Moving recovered-component inspection",
+    "links": [
+      [
+        "ROS-Industrial",
+        "https://github.com/ros-industrial"
+      ],
+      [
+        "MuJoCo",
+        "https://mujoco.readthedocs.io/en/stable/overview.html"
+      ],
+      [
+        "LeRobot",
+        "https://github.com/huggingface/lerobot"
+      ]
+    ],
+    "next": "Add component classification, dismantling tools, condition evidence and constrained manipulation."
+  },
+  {
+    "name": "Healthcare logistics",
+    "preset": "healthcare_logistics",
+    "scenario": "Moving tray alignment",
+    "links": [
+      [
+        "Open-RMF",
+        "https://www.open-rmf.org/"
+      ],
+      [
+        "Open-RMF documentation",
+        "https://openrmf.readthedocs.io/en/latest/"
+      ],
+      [
+        "ROS 2",
+        "https://docs.ros.org/en/rolling/index.html"
+      ]
+    ],
+    "next": "Add mobile base, door/lift scheduling, human supervision and separate clinical risk assessment."
+  },
+  {
+    "name": "Agriculture & food handling",
+    "preset": null,
+    "scenario": "Produce inspection and adaptive sorting",
+    "links": [
+      [
+        "Isaac Sim",
+        "https://docs.isaacsim.omniverse.nvidia.com/latest/"
+      ],
+      [
+        "LeRobot",
+        "https://huggingface.co/docs/lerobot/index"
+      ],
+      [
+        "ROS 2",
+        "https://docs.ros.org/en/rolling/index.html"
+      ]
+    ],
+    "next": "New lesson proposed: stereo/RGB-D produce localisation, compliant grasp and quality assessment."
+  },
+  {
+    "name": "Construction & field robotics",
+    "preset": null,
+    "scenario": "Material handling and inspection",
+    "links": [
+      [
+        "ROS-Industrial",
+        "https://rosindustrial.org/"
+      ],
+      [
+        "Isaac Sim",
+        "https://docs.isaacsim.omniverse.nvidia.com/latest/"
+      ],
+      [
+        "Open-RMF",
+        "https://www.open-rmf.org/"
+      ]
+    ],
+    "next": "New lesson proposed: mobile manipulation, terrain and reachability constraints, material placement."
+  }
+]
