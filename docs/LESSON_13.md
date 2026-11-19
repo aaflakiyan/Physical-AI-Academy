@@ -1,57 +1,47 @@
-# Lab 13 — Moving-target robot tracking across industries
+# Lab 13 — Multi-agent Physical AI: LLMs, VLMs and grounded action
 
-**Learning objective:** run an actual two-joint MuJoCo arm against a moving target marker, compare reactive and constant-velocity feed-forward tracking, inspect errors, and identify what extra components are required before industrial deployment.
+**45–70 minutes · prerequisites:** Labs 01, 08 and 10.
 
-**This is not pick-and-place.** The moving site is a kinematic target marker, not a simulated belt-driven free object. No grasping, camera detection, object sorting, medical monitoring, hospital delivery, ROS industrial controller or safety certification is implemented in this lab.
+![Agent orchestration and safety gates](../physical_ai_lab/web/agentic-architecture.svg)
 
-## Start in 30–50 minutes
+## Why this lab
 
-1. **5 min — Predict.** The part is moving right. Should the arm aim at the last observed target position, or a short distance ahead? Under what latency could each strategy fail?
-2. **10 min — Run.** Use the command below; it moves the arm using genuine MuJoCo actuators and compares the reactive and feed-forward controllers over the *same* target trajectory.
-3. **10 min — Inspect.** Graph tip and target XY coordinates against time. Compare mean tail tracking error and final error, not only a visual impression.
-4. **10 min — Change one thing.** Increase `--speed-scale` from 1 to 1.5, rerun, and explain how controller lag changes. Check whether a 0.35-second velocity lead helps or hurts.
-5. **10 min — Transfer.** Choose one industry preset and list missing hardware/sensor evidence, safety boundaries, and a meaningful success criterion.
+A language model may correctly understand an instruction but still be wrong about the target pose, coordinate frame, reachability or robot capability. A VLM can describe a scene but is not itself a robot controller. This experiment separates **planner → critic → safety gate → MuJoCo executor** so the robot acts only on approved, measured goals.
+
+The default **fixture planner is deterministic** and works without model weights. You can attach an actual LLM through a compatible chat-completions API; optionally pass a genuine image to a multimodal endpoint. The Academy must not claim model inference until the provider responds and the exact model/revision is recorded.
+
+## Try it first — no model download
 
 ```bash
-python -m pip install -e '.[dev]'
-physical-ai-industry --industry manufacturing --steps 120 --speed-scale 1 --lead-s 0.35 --out results/lab13.json
-physical-ai-industry --industry recycling --steps 120 --out results/lab13-recycling.json
-physical-ai-industry --industry healthcare_logistics --steps 120 --out results/lab13-healthcare.json
-python -m pytest -q tests/test_industry_tracking.py tests/test_industry_tracking_mujoco.py
-python -m uvicorn physical_ai_lab.app:app --port 8000
+pip install -e ".[dev]"
+physical-ai-agentic --source fixture --goal reach_target --out results/agentic_lab13.json
+pytest -q tests/test_agentic_robot.py tests/test_agentic_robot_mujoco.py
 ```
 
-Open `http://localhost:8000/industries` or the experiment itself at `/lab13`.
+Inspect the JSON: the *task planner* proposes a goal; the *critic* compares proposed coordinates against the existing robot task; the *safety agent* rejects unsupported frames and unknown tasks; only the existing bounded joint-position controller acts on MuJoCo. Then test the malformed proposal in the included tests. A refusal is a meaningful success of the safety boundary.
 
-## How the demo actually works
+## Connect a real language model
 
-- The MuJoCo fixture is the existing 2-DOF planar arm from Lab 10, controlled by position servos. The target marker moves by a **kinematic, known constant velocity**, rather than by force/contact with a physical conveyor.
-- Target location is known from simulation ground truth; **no camera inference or detector** is connected.
-- Reactive feedback uses the target's **current** location. Predictive feed-forward adds `velocity_m_s × lead_seconds` before passing the goal to the same damped-least-squares controller.
-- Every command is an absolute joint-position setpoint in radians and goes through the Lab 10 action validator. The command update is limited to 0.065 radians per 50 ms.
-- Each rollout saves the complete time-stamped tip/target trajectory, final error, and average error over its last segment. The two approaches have the same simulated target motion.
+Choose an explicit OpenAI-compatible chat-completions URL and a model that actually supports that API. For example, with a locally running compatible server, run:
 
-**Pass criterion for the exercise:** reproduce both methods, inspect genuine physics-derived errors, identify at least one failure mode and document the limitations. Predictive control need **not** always outperform reactive control; an incorrect speed or delay estimate can make it worse.
+```bash
+physical-ai-agentic --source external --endpoint http://127.0.0.1:8001/v1/chat/completions --model YOUR_RUNNING_MODEL --goal reach_target --out results/llm_lab13.json
+```
 
-## Three industry-flavoured presets
+The argument **YOUR_RUNNING_MODEL** must be replaced by the model identifier served by *your own* endpoint; it is not a built-in dummy model. Set `ACADEMY_MODEL_API_KEY` if the provider requires authentication. HTTPS is required for non-local endpoints. The response must contain exactly `schema`, `goal`, `reason` and `target_xy_m`; unsupported motor commands are rejected. Actual weights and compatible provider setup are the learner's responsibility.
 
-| Application | What is actually simulated | What is not simulated | Next integration |
-| --- | --- | --- | --- |
-| Manufacturing conveyor | Moving part alignment and tracking | Belt physics, vision detection, grasp/release, cycle-time scheduling | Add encoder, calibrated camera, grasp/contact object and pick timing |
-| Recycling and disassembly | Moving component inspection location | Component condition, cutting, safe disassembly, hazard handling | Add object classification, material/BoM evidence, intervention recommendation and contact-based tests |
-| Healthcare logistics | Moving tray alignment | Mobile hospital navigation, medicines, patient monitoring, clinical safety | Add map-based transport with fleet scheduler, task verification and separate medical-device risk assessment |
+For a VLM, pass an actual JPEG/PNG image with the optional `--image` flag to a provider that supports image parts in OpenAI-compatible messages. This is **not an Academy renderer** and is not proof of visual grounding accuracy; any proposed target is checked against the simulator's known task before executing.
 
-## Real ecosystems and integration tutorials
+## Where to go next
 
-- [ROS-Industrial](https://rosindustrial.org/) and [source repositories](https://github.com/ros-industrial): standard industrial ROS automation interfaces and relevant control packages. These are **references**, not installed Academy bridges.
-- [NVIDIA Isaac Sim documentation](https://docs.isaacsim.omniverse.nvidia.com/latest/): advanced robot simulators, imported assets, sensors, warehouse scenes and ROS 2 integration, for progressing beyond a 2-DOF teaching fixture.
-- [Open-RMF](https://www.open-rmf.org/): fleet interoperability, doors/lifts and multi-robot infrastructure. Particularly suitable as a *future* hospital and warehouse logistics extension.
-- [MoveIt](https://moveit.picknik.ai/) and [MoveIt 2 source](https://github.com/moveit/moveit2): trajectory planning and kinematic integration.
+- [Qwen3-VL official repository](https://github.com/QwenLM/Qwen3-VL): perception, spatial questions and visual grounding.
+- [NVIDIA Cosmos Reason2](https://github.com/nvidia-cosmos/cosmos-reason2): physical reasoning VLM.
+- [NVIDIA Cosmos 3 reasoning cookbook](https://github.com/NVIDIA/cosmos/blob/main/cookbooks/cosmos3/reasoner/README.md): a newer generation that can be served separately.
+- [Embodied Agents ROS 2 framework](https://github.com/automatika-robotics/embodied-agents): reference ecosystem for LLM/VLM plus robot runtimes.
+- [LangGraph](https://github.com/langchain-ai/langgraph): workflow orchestration; optional research exercise, not required by this teaching baseline.
 
-## Research/engineering extensions
+## Challenge
 
-1. Replace perfect target coordinates with a rendered RGB image and detector. Evaluate how pixel error and camera latency affect interception.
-2. Use actual conveyor or slider physics and a graspable body, then measure pickup and placement success independently of the tracking error.
-3. Add task-level scheduling and robot fault/retry behaviour; compare idle time and throughput.
-4. Run the same scenario in Isaac Sim after importing a robot with a verified 6-DOF embodiment and action contract.
-5. Report collision clearance, real cycle time, missed targets, and limitations. Do not infer hardware or medical safety from a simulator success rate.
+Try an incorrect target, stale robot state or an out-of-range action. Can the verifier stop an apparently convincing model answer? Record accepted proposals, rejected proposals, final tip error, model identity and time taken. **Model output never bypasses the action validator.**
+
+**Boundary:** a four-role workflow is implemented; pretrained multi-agent LLM/VLM inference is opt-in and not yet tested here end to end. No real hardware or autonomous high-stakes operation is authorised.

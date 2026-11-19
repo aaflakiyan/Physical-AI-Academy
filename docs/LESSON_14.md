@@ -1,59 +1,42 @@
-# Lab 14 — Physical moving-object pick, transfer and place
+# Lab 14 — Teleoperation, clutch and shared autonomy
 
-**Build objective:** execute a complete *contact-verified* pick, move and release of a free MuJoCo block, then check its actual final location. This lab develops Lab 13's moving-target tracking towards physically handled objects.
+**45–65 minutes · prerequisites:** Labs 01, 06, 08 and 10.
 
-![Six-stage annotated gripper demonstration](../physical_ai_lab/web/conveyor-stages.svg)
+![Teleoperation mapping and action safety](../physical_ai_lab/web/teleop-control-loop.svg)
 
-## Exactly what is simulated
+## What you build
 
-- A **0.085 kg free-joint block** moves along a horizontal table under an applied horizontal force. MuJoCo integrates its motion and contacts; no object teleporting, weld-to-gripper, or scripted pose assignment occurs **after reset**.
-- A fixed teaching gripper has four actuators: horizontal travel, vertical lift, and two independent closing jaws.
-- An arrival **measurement** triggers jaw closing when the block reaches the pickup zone. Both contacts and positive elevation are inspected. The carriage then slides the object to the destination, lowers it and opens the jaws.
-- A success result needs actual lift during pinch grasp AND a final block position within **55 mm of x = 0.22 m**, at near-table height.
-- The infeed is an **external-force velocity approximation**. It is not a rotating conveyor-belt body, camera-derived detection, multi-axis articulated robot, force-sensitive industrial end effector or deployed solution.
+An operator supplies bounded **Cartesian velocity** `[vx, vy]` in metres/second. The controller maps it through the Jacobian to a 2-joint robot, limits the incremental joint commands, and passes every command through the existing strict MuJoCo action validator.
 
-![Measured evidence and failure checks](../physical_ai_lab/web/conveyor-evidence.svg)
+Each message contains a monotonic timestamp, a **deadman trigger** and a **clutch** flag. Releasing deadman or holding clutch means holding the current joint target. This is a meaningful simulated control foundation, **not** a connected haptic device, a force-feedback session, leader arm or real robot.
 
-## 35–60 minute fast track
-
-1. **Predict (5 min):** Does a successful closing command imply pickup? What if one jaw fails to contact?
-2. **Run (10 min):** `physical-ai-conveyor --out results/lab14.json`.
-3. **Inspect (10 min):** Read `stages`, `jaw_contacts`, `object_ever_lifted`, `object_xyz_m`, `success`, and `failure`. Compare final positions and the first detected lift.
-4. **Challenge (10 min):** Compare **nominal**, **no_grip** and **no_transfer**. Every negative control must fail the complete success gate, even when some individual commands are valid.
-5. **Investigate (10–25 min):** Change `belt_speed` within the allowed range in `protocol`, verify how arrival and closing timing change, and inspect failures without disabling checks.
-
-## Run it
+## Run and inspect
 
 ```bash
-python -m pip install -e ".[dev]"
-physical-ai-conveyor --out results/lab14.json
-python -m pytest -q tests/test_conveyor_transfer.py tests/test_conveyor_transfer_mujoco.py
-python -m uvicorn physical_ai_lab.app:app --port 8000
+pip install -e ".[dev]"
+physical-ai-teleop --out results/teleop_lab14.json
+pytest -q tests/test_teleoperation.py tests/test_teleoperation_mujoco.py
 ```
 
-Then visit **/lab14** to compare measured outcomes visually. The browser displays the state from real MuJoCo rollouts, rather than fabricating 3D camera frames.
+The command generates an **explicitly synthetic** operator input trace. Pass `--input recording.json` to use your own array of messages with the documented schema. The output records achieved joint angles, end-effector XY, input velocity, active deadman/clutch state and final task error from **real MuJoCo physics**.
 
-## What makes the physics meaningful?
+## Four fast experiments
 
-The object has its own free joint; the simulator computes gravity, friction and jaw contacts. Infeed applies a bounded external force to the body's centre of mass (MuJoCo documents `mjData.xfrc_applied` for this purpose). During the gripper phases, this force is disabled. The released object is allowed to settle on the table. The robot's position servos are not a substitute for an actual achieved object pose.
+1. Move the virtual joystick slowly and identify the Cartesian tip velocity relative to the requested velocity.
+2. Hold the clutch while moving the input: the robot should stay still.
+3. Release deadman: movement must stop even if an input velocity remains nonzero.
+4. Insert a very fast, stale or malformed command: the validator must fail before acting, rather than clipping an obviously broken command without explanation.
 
-The success check intentionally has distinct preconditions:
-- **Grasp evidence:** the object rises at least 55 mm above its starting height while both jaws contact it.
-- **Place evidence:** after release and settling, its x position lies within ±55 mm of the target and its centre is close to the tabletop.
-- **Negative controls:** no closing jaw or no horizontal transfer must never be marked successful.
+## Shared autonomy extension
 
-These checks are deliberately more stringent than checking gripper commands, although they remain simpler than production force/contact and safety verification.
+Use Lab 13's grounded planner to select the *goal*, but let the human retain the deadman and clutch. Compare manual Cartesian commands against an optional DLS reference controller from Lab 10 on identical start/target states. **Do not claim that this currently executes simultaneous learned policy arbitration**; that is an extension task.
 
-## Try to break it
+## Real teleoperation integrations to study
 
-- Increase infeed velocity: does the moving object overshoot the gripper before jaws close?
-- Make the surface less or more slippery: when do contact forces fail to hold the block?
-- Reduce gripping force or lift speed: does pickup fail or does transport lose the object?
-- Log the last 100 physical steps near release: does the object bounce, slide, or leave the tolerance area?
-- Add a camera observation and online target detector, **without** allowing privileged object x position to leak into the controller.
+- [GELLO open-source low-cost leader-follower teleoperation](https://github.com/wuphilipp/gello_software)
+- [Open-TeleVision](https://github.com/OpenTeleVision/TeleVision)
+- [LeRobot](https://github.com/huggingface/lerobot) for demonstrations, datasets, action policy training
+- [XRoboToolkit](https://xr-robotics.github.io/) for cross-device XR command transport
+- [ROS 2](https://docs.ros.org/en/rolling/) for transport and robot interfaces
 
-## What to build next
-
-**Lab 15** should connect camera-derived target detection with a true 6-DOF manipulator and moving-body contact, then measure held-out pick-and-place success, latency and failures. Lab 14 provides an auditable mechanical foundation, not a complete vision-guided conveyor cell.
-
-Use the [industry pathways](INDUSTRY_PATHWAYS.md) and [official MuJoCo external-force documentation](https://mujoco.readthedocs.io/en/latest/computation/) for further study.
+Next: integrate a specific device by recording its original sample timestamps and coordinate frames, then test measured latency, drift, operator clutching and safe stop behaviour. Never assume that Cartesian teleop on a planar fixture proves a 6-DOF haptic system.

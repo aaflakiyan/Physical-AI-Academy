@@ -1,40 +1,51 @@
-# Lab 15 — Real rendered RGB perception meets contact manipulation
+# Lab 15 — XR/VR teleoperation: from tracked hand pose to robot motion
 
-**Goal:** use actual MuJoCo-rendered overhead-camera pixels to estimate the free block's x position, then optionally use that estimate for the approach and alignment in the contact pickup fixture. **Actual graphics-enabled execution has not yet been verified.**
+**50–75 minutes · prerequisites:** Labs 08, 10 and 14.
 
-![From real camera pixels to robot action and independent contact evidence](../physical_ai_lab/web/conveyor-perception.svg)
+![XR tracking to MuJoCo retargeting](../physical_ai_lab/web/xr-retargeting.svg)
 
-## Fast practical sequence
+## The experiment
 
-1. **Inspect (5 minutes):** open the `block_top` overhead camera in `physical_ai_lab/models/conveyor_transfer.xml` and identify its extrinsics and field of view.
-2. **Detect (10 minutes):** threshold the actual RGB image for the orange block; compute a pixel centroid. The detection function receives only an RGB array.
-3. **Calibrate (10 minutes):** estimate x position from the pixel centroid and the camera's nominal pinhole geometry. Predict what happens when the block tilts or moves vertically.
-4. **Measure (10 minutes):** compare the inferred x position against the true MuJoCo x **only as an evaluation target**, not as a controller input.
-5. **Act (10–20 minutes):** optionally feed the image-derived position into the physical pickup fixture. If the object is not detected, the attempt must fail rather than silently using privileged simulator state.
-6. **Explain (5 minutes):** evaluate the difference between good localisation, successful contact grasping and successful placement.
+Read an XR-controller recording with 3D position `[x,y,z]`, quaternion `[x,y,z,w]`, timestamp, trigger and clutch. Retarget **rightward x → robot x** and **forward −z → robot y** at configurable scale. Convert pose increments into bounded Cartesian velocity and reuse Lab 14's deadman-and-clutch action gate.
 
-## Run on a graphics-enabled machine
+This is a genuine **pose-to-MuJoCo robot adapter**, not a native OpenXR runtime or stereo video application. Without a compatible headset and connection, the default input is explicitly synthetic; the Academy does not label its recorded data as a real person's movements.
+
+## First 15-minute experiment
 
 ```bash
-python -m pip install -e ".[dev,render]"
-physical-ai-camera --mode probe --steps 25 --out results/lab15.json
-physical-ai-camera --mode camera-guided-transfer --out results/lab15-transfer.json
+pip install -e ".[dev]"
+physical-ai-xr --out results/xr_lab15.json
+pytest -q tests/test_xr_bridge.py tests/test_xr_bridge_mujoco.py
 ```
 
-On a supported headless Linux host with EGL drivers, `MUJOCO_GL=egl` may be required. Follow [MuJoCo's official Python rendering guide](https://mujoco.readthedocs.io/en/stable/programming/python.html) and configure your host appropriately.
+Inspect `mapping`, `simulation.trace`, and `source` in the output. During clutch, the robot must hold. On clutch release, the adapter re-anchors to prevent a discontinuous movement. A malformed quaternion, non-monotonic timestamp or excessive input speed must be rejected.
 
-The probe uses the real renderer. There is no synthetic-frame fallback. It records pixel localisation estimates and ground-truth evaluation errors. The optional controller accepts only estimates from actual camera images; final success remains an independently measured contact-and-placement result.
+## Bring your own pose recording
 
-**Validation boundary:** numerical pixel detector tests can run without graphics; actual renderer and image-guided manipulation tests are separately opt-in and are not claimed successful until the right environment runs them.
+```json
+[
+  {"schema":"academy.xr_pose.v1","time_s":0.0,"position_xyz_m":[0,1,0],"orientation_xyzw":[0,0,0,1],"trigger":false,"clutch":false},
+  {"schema":"academy.xr_pose.v1","time_s":0.05,"position_xyz_m":[0.001,1,-0.001],"orientation_xyzw":[0,0,0,1],"trigger":true,"clutch":false}
+]
+```
 
-## Real model follow-ons
+Save this as `recorded_xr.json`, and run:
 
-Study [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO), [SAM 2](https://github.com/facebookresearch/sam2) and [LeRobot](https://github.com/huggingface/lerobot). These links do not imply that their pretrained weights have been run in this lab. The current task still has a force-driven infeed and constrained gripper rather than a mechanical conveyor or a six-joint arm.
+```bash
+physical-ai-xr --input recorded_xr.json --scale 0.7 --out results/recorded_xr_sim.json
+```
 
-**Questions:** Why is a missing camera observation a stop condition? What error comes from assuming the block's nominal height? What do you need to measure before claiming camera-to-grasp success?
+The sample above is an illustrative schema example, **not genuine headset data**.
 
-## Dedicated actual-RGB validation
+## Choose a real XR integration
 
-The Academy includes an opt-in GitHub Actions workflow: [Actual RGB validation](../.github/workflows/physical-ai-camera-render.yml). It attempts software-rendered MuJoCo RGB, real pixel segmentation and a physically simulated camera-guided contact transfer; it saves measurement JSON artifacts. Because this workflow depends on renderer, driver, and host compatibility, a successful result must be verified from its **actual GitHub run and uploaded output**, not inferred from the presence of this file.
+- [XRoboToolkit](https://xr-robotics.github.io/) and [XR Robotics code](https://github.com/XR-Robotics): OpenXR-oriented cross-platform toolkit and robot applications.
+- [Open-TeleVision](https://github.com/OpenTeleVision/TeleVision): immersive stereoscopic robot teleoperation.
+- [Unitree XR Teleoperate](https://github.com/unitreerobotics/xr_teleoperate): documented headset/robot combination; only use its exact supported simulation and platform.
+- [OpenXR specification](https://registry.khronos.org/OpenXR/): frames, tracked spaces, action inputs and headset-specific runtime requirements.
 
-Use GitHub Actions → **Physical AI Academy · Actual RGB validation (opt-in)** → **Run workflow**. This is separate from the six-runner routine numerical/physics tests, which do not provide graphics support.
+## The important engineering challenges
+
+Add a real OpenXR capture app that exports **time-synchronised poses**, define headset-to-robot extrinsics, distinguish head pose from hand/controller pose, and verify hand/joystick handedness. Then test measured end-to-end delay, jitter, clutch continuity, reach limits, singularities, and operator stop responsiveness. Stereo feedback and haptic force return must be implemented and measured separately.
+
+**Boundary:** this lab has validated pose schemas and a simulator retargeting bridge. It does not contain a live headset session, native VR rendering, or force feedback.
