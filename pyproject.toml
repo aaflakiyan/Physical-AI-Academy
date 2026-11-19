@@ -35,6 +35,9 @@ physical-ai-conveyor = "physical_ai_lab.conveyor_cli:main"
 physical-ai-passport = "physical_ai_lab.skill_passport:main"
 physical-ai-replay = "physical_ai_lab.replay_cli:main"
 physical-ai-camera = "physical_ai_lab.conveyor_vision_cli:main"
+physical-ai-agentic = "physical_ai_lab.agentic_cli:main"
+physical-ai-teleop = "physical_ai_lab.teleop_cli:main"
+physical-ai-xr = "physical_ai_lab.xr_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]

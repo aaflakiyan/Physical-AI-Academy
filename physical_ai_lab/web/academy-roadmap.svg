@@ -143,37 +143,37 @@
 <text x="363.2" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Preconditions + goals</text>
 <text x="363.2" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Verify each subtask</text>
 </a>
-<a href="/lab13" xlink:href="/lab13" aria-label="Open Lab 13: Industry Tracking">
+<a href="/lab13" xlink:href="/lab13" aria-label="Open Lab 13: Multi-agent Robotics">
 <rect x="652.4" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
 <rect x="664.4" y="1201" width="100" height="35" rx="17" fill="#145d4e"/>
 <text x="714.4" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 13</text>
-<text x="666.4" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Industry Tracking</text>
+<text x="666.4" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Multi-agent Robotics</text>
 <rect x="665.4" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M665.4 1417 H934.5999999999999" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M691.4 1445 L793.4 1395 L891.4 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><rect x="699.4" y="1412" width="224" height="23" rx="10" fill="#7196a6"/><g fill="#34536a"><circle cx="720.4" cy="1438" r="8"/><circle cx="760.4" cy="1438" r="8"/><circle cx="800.4" cy="1438" r="8"/><circle cx="840.4" cy="1438" r="8"/><circle cx="880.4" cy="1438" r="8"/></g><rect x="829.4" y="1402" width="46" height="38" rx="4" fill="#eda366" stroke="#fff0d7" stroke-width="2"/><path d="M755.4 1385 h55 m-10 -10 l10 10 -10 10" stroke="#9cdddc" stroke-width="5" fill="none"/><path d="M857.4 1352 v35" stroke="#d5e9e9" stroke-width="9"/><path d="M848.4 1385 l-12 14 m30 -14 l12 14" stroke="#e6bc92" stroke-width="6"/>
 <text x="669.4" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="673.4" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Moving target marker</text>
-<text x="673.4" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Predictive vs reactive</text>
+<text x="673.4" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• LLM / VLM proposals</text>
+<text x="673.4" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Critic and safety gate</text>
 </a>
-<a href="/lab14" xlink:href="/lab14" aria-label="Open Lab 14: Contact Pick + Place">
+<a href="/lab14" xlink:href="/lab14" aria-label="Open Lab 14: Robot Teleoperation">
 <rect x="962.5999999999999" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
 <rect x="974.5999999999999" y="1201" width="100" height="35" rx="17" fill="#145d4e"/>
 <text x="1024.6" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 14</text>
-<text x="976.5999999999999" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Contact Pick + Place</text>
+<text x="976.5999999999999" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Robot Teleoperation</text>
 <rect x="975.5999999999999" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M975.5999999999999 1417 H1244.8" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1001.5999999999999 1445 L1103.6 1395 L1201.6 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><path d="M1108.6 1326 v42" stroke="#d5e7e9" stroke-width="21"/><path d="M1073.6 1368 v57 h18 M1143.6 1368 v57 h-18" stroke="#77cbd0" stroke-width="15" fill="none" stroke-linecap="round"/><rect x="1094.6" y="1393" width="34" height="34" rx="4" fill="#e99d65"/><path d="M1171.6 1422 v-38 m-8 10 l8 -10 8 10" stroke="#a6ebe3" stroke-width="4" fill="none"/>
 <text x="979.5999999999999" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="983.5999999999999" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Free-body contact</text>
-<text x="983.5999999999999" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Grasp, carry, verify</text>
+<text x="983.5999999999999" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Clutch and deadman</text>
+<text x="983.5999999999999" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Cartesian to joint</text>
 </a>
-<a href="/lab15" xlink:href="/lab15" aria-label="Open Lab 15: Camera-Guided Grip">
+<a href="/lab15" xlink:href="/lab15" aria-label="Open Lab 15: XR / VR Retargeting">
 <rect x="1272.8" y="1190" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
 <rect x="1284.8" y="1201" width="100" height="35" rx="17" fill="#145d4e"/>
 <text x="1334.8" y="1225" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 15</text>
-<text x="1286.8" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">Camera-Guided Grip</text>
+<text x="1286.8" y="1261" font-size="23" font-weight="750" font-family="Arial,sans-serif" fill="#123b45">XR / VR Retargeting</text>
 <rect x="1285.8" y="1278" width="269.2" height="177" rx="16" fill="#284b63"/><path d="M1285.8 1417 H1555" stroke="#82aec0" stroke-opacity=".32" stroke-width="2"/><path d="M1311.8 1445 L1413.8 1395 L1511.8 1445" fill="none" stroke="#9dbfcc" stroke-opacity=".16" stroke-width="2"/><g fill="#d8e6eb"><rect x="1343.8" y="1331" width="76" height="49" rx="9"/><path d="M1374.8 1378 v51 m-29 8 h61" stroke="#d8e6eb" stroke-width="7"/></g><circle cx="1381.8" cy="1356" r="22" fill="#275a77" stroke="#70c6e8" stroke-width="7"/><path d="M1420.8 1356 L1473.8 1330 L1495.8 1421 Z" fill="#70c6e8" fill-opacity=".18"/><rect x="1449.8" y="1402" width="46" height="38" rx="4" fill="#eda366" stroke="#fff0d7" stroke-width="2"/><path d="M1437.8 1388 h16 m-16 0 v16 M1505.8 1391 h-16 m16 0 v16" stroke="#9be3db" stroke-width="4" fill="none"/><path d="M1486.8 1393 l30 10 m-30 0 l30 -10" stroke="#91eadc" stroke-width="4"/>
 <text x="1289.8" y="1466" fill="#155b4d" font-size="17" font-weight="700" font-family="Arial,sans-serif">YOU WILL LEARN</text>
-<text x="1293.8" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Actual rendered RGB</text>
-<text x="1293.8" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Pixel-to-action path</text>
+<text x="1293.8" y="1484" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Track 6D controller</text>
+<text x="1293.8" y="1502" fill="#344c51" font-size="16" font-family="Arial,sans-serif">• Safe robot mapping</text>
 </a>
 <rect x="25" y="1550" width="1550" height="72" rx="22" fill="#e3f0eb"/>
 <text x="49" y="1594" font-family="Arial,sans-serif" font-size="21" font-weight="750" fill="#14584d">SEE IT  →  RUN IT  →  TEST A FAILURE  →  MEASURE  →  EXPLAIN</text>
-<text x="1125" y="1594" font-family="Arial,sans-serif" font-size="17" fill="#3c6870">Lab 15: graphics verification pending</text>
+<text x="1125" y="1594" font-family="Arial,sans-serif" font-size="17" fill="#3c6870">External models and XR hardware not yet validated</text>
 </svg>

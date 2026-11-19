@@ -21,9 +21,21 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 *This planning illustration is generated reproducibly from the Academy's own solved path. It is **not** a MuJoCo-rendered camera image. To generate an authentic screenshot from the included MuJoCo scene, follow [the renderer instructions](docs/SCREENSHOTS.md).*
 
-> **Current scope · Labs 01–15:** fifteen lab modules, including experimental, unverified graphics support in Lab 15. Core educational foundations include: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Labs 11–12 add learned numerical state dynamics with MPC and explicit rule-based task reasoning; neither is a pretrained reasoning VLA or video/action world foundation model. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
+> **Current scope · Labs 01–15:** active core now teaches grounded agentic planning, teleoperation and XR mapping. The earlier industry exercises are archived as optional extensions. Core educational foundations include: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Labs 11–12 add learned numerical state dynamics with MPC and explicit rule-based task reasoning; neither is a pretrained reasoning VLA or video/action world foundation model. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
 
-## Lab 15 — optional actual MuJoCo RGB camera and pixel-derived pickup
+## New focus: LLM/VLM agents, teleoperation, XR and Cosmos
+
+**[Lab 13: Agentic LLM/VLM robotics](docs/LESSON_13.md)** — planner, critic, safety gate and actual MuJoCo execution. The deterministic baseline runs without weights; an actual compatible chat-completions provider may be connected for optional pretrained reasoning.
+
+**[Lab 14: Teleoperation](docs/LESSON_14.md)** — Cartesian commands, deadman/clutch and strict joint action validation in MuJoCo.
+
+**[Lab 15: XR/VR retargeting](docs/LESSON_15.md)** — validated tracked-pose recordings, mapping and safe MuJoCo command execution. Native headsets are not claimed connected.
+
+**[Cosmos 3 studio](docs/COSMOS_AND_MODERN_MODELS.md)** — official model/framework/weights and integration pathways, plus their actual resource and compatibility requirements.
+
+The former industry labs remain under [archived extensions](docs/archive/LEGACY_LESSON_13.md) and browser paths `/legacy/lab13`, `/legacy/lab14` and `/legacy/lab15`.
+
+## Archived exercise: real MuJoCo RGB camera and pixel-derived pickup
 
 [Lab 15 illustrated tutorial](docs/LESSON_15.md) adds real-rendered overhead RGB localisation, a calibrated pixel-centroid estimator and optional image-driven pickup in the physical contact fixture. The renderer requires graphics support and `.[render]`; its actual camera-based success **is not yet verified** in CI. This is not a synthetic image fallback or a pretrained VLA. Open `/lab15` for the lesson.
 

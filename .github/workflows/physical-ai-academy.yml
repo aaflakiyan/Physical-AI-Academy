@@ -1,4 +1,4 @@
-name: Physical AI Academy · Labs 01–14
+name: Physical AI Academy · Core 01–15
 on:
   push:
     branches: [main]
@@ -52,6 +52,12 @@ jobs:
         run: physical-ai-conveyor --out results/lab14.json
       - name: Export physical MuJoCo replay frames and verify nominal success
         run: physical-ai-replay --scenario nominal --out results/lab14-replay.json
+      - name: Active Lab 13 multi-agent planning and grounded MuJoCo actions
+        run: physical-ai-agentic --source fixture --goal reach_target --out results/agentic_lab13.json
+      - name: Active Lab 14 Cartesian teleop with clutch and deadman
+        run: physical-ai-teleop --out results/teleop_lab14.json
+      - name: Active Lab 15 XR-pose retargeting in MuJoCo
+        run: physical-ai-xr --out results/xr_lab15.json
       - name: Assess recorded benchmark evidence against explicit learning gates
         run: physical-ai-assess --results-dir results --strict --out results/learning_feedback.json
       - name: Check Robot Skill Passport evidence from all five actual benchmark files
