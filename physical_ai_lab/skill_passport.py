@@ -192,7 +192,7 @@ def audit_records(records):
             outcome["command"]=COMMANDS[lab]
             outcome["challenge"]=CHALLENGES[lab]
             results[lab]=outcome
-        except (ValueError,KeyError,TypeError,IndexError,OverflowError) as exc:
+        except (ValueError,KeyError,TypeError,IndexError,OverflowError,AttributeError) as exc:
             results[lab]={"lab":lab,"label":LABELS[lab],"status":"invalid",
                          "reason":str(exc),"command":COMMANDS[lab],"challenge":CHALLENGES[lab]}
     counts={key:sum(v["status"]==key for v in results.values())
