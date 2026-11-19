@@ -4,6 +4,8 @@
 
 **What it is not:** a video-generating world-action foundation model, DreamZero, an LLM reasoning system, or a general-purpose manipulation policy.
 
+![Learned dynamics and receding-horizon action planning](../physical_ai_lab/web/world-model-loop.svg)
+
 ## Fast hands-on lesson (approximately 45–65 minutes)
 
 1. **Predict (5 minutes).** When a carriage moves right with positive velocity, does a leftward target guarantee it can stop immediately? Explain inertia.

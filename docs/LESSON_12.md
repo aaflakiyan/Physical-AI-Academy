@@ -2,6 +2,8 @@
 
 **What you will learn:** how high-level robot instructions become a sequence of subtasks, how preconditions protect against invalid plans, and why a claimed outcome must be checked against measured simulator state. This is a **rule-based symbolic planner**, not G0.5, Fast-ThinkAct or an LLM.
 
+![Grounded symbolic task ordering and measured preconditions](../physical_ai_lab/web/reasoning-flow.svg)
+
 ## One-hour practical route
 
 1. **Understand (5 min).** An inspection station sits at -0.18 m and a sorting station at +0.18 m. The one-axis carriage must visit inspection before sorting. This is a deliberately simplified, transparent task, not physical object manipulation.

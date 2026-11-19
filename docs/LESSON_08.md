@@ -10,6 +10,8 @@ The bundled policy is a transparent *scripted reference*, plus an equally transp
 
 ![Model-to-robot validation flow](../physical_ai_lab/web/lab08-flow.svg)
 
+![Action contract: observations, model predictions and robot validation](../physical_ai_lab/web/action-contract.svg)
+
 ## 1. Fast start
 
 ```bash

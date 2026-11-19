@@ -2,6 +2,8 @@
 
 **Goal:** Get the highest learning value per hour. Every model below links to its actual checkpoint or official implementation, installation guide and example data. This does not mean the Academy has run its pretrained weights.
 
+![Why an actual VLA model must match observations and robot action semantics](../physical_ai_lab/web/action-contract.svg)
+
 ## First 30 minutes, without a GPU
 
 1. Start the Academy: `python -m pip install -e ".[dev]"`, then `python -m uvicorn physical_ai_lab.app:app --port 8000`.

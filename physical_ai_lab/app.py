@@ -531,3 +531,8 @@ def lab14_benchmark():
         return conveyor_benchmark()
     except (ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+# Static accessible diagrams; page load never starts a simulator.
+@app.get("/visuals")
+def visual_atlas():
+    return FileResponse(WEB / "visuals.html")
