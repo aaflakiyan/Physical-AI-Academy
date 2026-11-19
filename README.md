@@ -2,7 +2,7 @@
 
 **See it → Play with it → Understand it → Change it → Prove it.**
 
-**New: [Lab 11 — learn numerical world dynamics and plan actions](docs/LESSON_11.md).** It fits a small model on genuine MuJoCo transitions and tests model-predictive control. For actual reasoning-VLA and world-action foundation-model links, see [G0.5, Fast-ThinkAct, DreamZero and Cosmos Policy](docs/REASONING_AND_WAM.md). These heavyweight pretrained models are **not** executed by the Academy.
+**New: [Lab 11 — learn numerical world dynamics and plan actions](docs/LESSON_11.md) and [Lab 12 — rule-based task reasoning with simulator verification](docs/LESSON_12.md).** It fits a small model on genuine MuJoCo transitions and tests model-predictive control. For actual reasoning-VLA and world-action foundation-model links, see [G0.5, Fast-ThinkAct, DreamZero and Cosmos Policy](docs/REASONING_AND_WAM.md). These heavyweight pretrained models are **not** executed by the Academy.
 
 
 A free, project-based introduction to Physical AI. Each lesson connects a visual concept to the corresponding code, a simulated robot and a repeatable experiment. Start with Python + MuJoCo, then progress towards perception, planning, imitation learning, reinforcement learning, VLA models and deployment.
@@ -20,6 +20,9 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 > **Current scope · Labs 01–10:** ten teaching modules: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
 
 ## Learn faster — guided study routes
+
+**Robot reasoning (new):** `physical-ai-reasoning --task inspect_then_sort --episodes 5 --out results/lab12.json`. This verifies a symbolic goal decomposition in MuJoCo; it is not a pretrained reasoning-VLA. [Read Lab 12](docs/LESSON_12.md).
+
 
 **Check your real experiment evidence:** after Labs 07, 09 and 10, run `physical-ai-assess --results-dir results --out results/learning_feedback.json`. It checks explicit reference thresholds and reports missing or invalid evidence. Passing these gates is not pretrained VLA success or safety certification. [See the practical model guide](docs/MODELS_HANDS_ON.md).
 

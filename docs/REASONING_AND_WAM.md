@@ -1,6 +1,6 @@
 # Reasoning VLAs and world-action foundation models — practical roadmap
 
-**Status (18 November 2026):** The Academy now has a small fitted numerical world model in Lab 11, but **does not run actual pretrained robot reasoning models or generative video/action world-action models**. This distinction matters.
+**Status (19 November 2026):** The Academy now has a small fitted numerical world model in Lab 11, but **implements an auditable rule-based task planner in Lab 12 but does not run actual pretrained robot reasoning models or generative video/action world-action models**. This distinction matters.
 
 ## Actual models and official resources
 
@@ -21,7 +21,7 @@
 
 ## What's next in the Academy
 
-- **Lab 12 planned:** inspectable goal/subtask planning with explicit preconditions, postconditions, uncertainty and action gating. This is a rule-based baseline, not a pretrained reasoning model.
+- **Lab 12 implemented:** [rule-based, inspectable goal/subtask planning](LESSON_12.md) with explicit preconditions and MuJoCo-verified postconditions; this is not a pretrained reasoning model.
 - **Later pretrained reasoning model:** pick a checkpoint and robot matching real imagery/state/actions; run actual inference and benchmark task completion.
 - **Later video-action model:** evaluate DreamZero/Cosmos Policy with matching observation modalities, model weights and simulator; report future-frame quality, action latency, task success and failures.
 
