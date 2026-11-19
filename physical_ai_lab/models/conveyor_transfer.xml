@@ -6,6 +6,7 @@
  <geom solref="0.008 1" solimp="0.95 0.99 0.001" condim="4" friction="2.5 0.06 0.005"/></default>
  <worldbody>
   <light pos="0 -0.8 1.5"/>
+  <camera name="block_top" pos=".03 0 .75" xyaxes="1 0 0 0 1 0" fovy="55"/>
   <camera name="overview" pos="0.48 -0.74 0.52" xyaxes="0.87 0.50 0 -0.22 0.39 0.90"/>
   <geom name="belt_surface" type="plane" size="0.65 0.35 0.03" rgba="0.84 0.90 0.95 1" friction="0.45 0.005 0.0001"/>
   <site name="pickup_zone" pos="0 0 0.004" size="0.035" rgba=".28 .54 .93 .45"/>
