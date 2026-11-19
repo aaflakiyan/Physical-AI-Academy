@@ -1,5 +1,12 @@
 # Lab 06 — Robot data: observations, actions, timestamps and replay
 
+[← Lab 05](LESSON_05.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 07 →](LESSON_07.md)
+
+> **Fast path:** Robot data and replay. Run `physical-ai-dataset --out results/lab06.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Time alignment, replay discrepancy and invalid-schema rejection. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Level:** basic dataset engineering. **Time:** 45–60 minutes. **Goal:** generate a small, auditable robot trajectory dataset and prove it is not a set of invented positions.
 
 ## Why this follows grasping

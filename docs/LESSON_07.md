@@ -1,5 +1,12 @@
 # Lab 07 — Reinforcement learning on a MuJoCo robot
 
+[← Lab 06](LESSON_06.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 08 →](LESSON_08.md)
+
+> **Fast path:** Reinforcement learning. Run `physical-ai-rl --episodes 800 --eval-episodes 24 --out results/lab07.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Trained policy success versus an untrained random baseline. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Level:** intermediate | **Time:** 60–90 minutes plus experiments | **Prerequisites:** Labs 01, 04 and 06.
 
 ## What you will build

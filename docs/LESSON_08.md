@@ -1,5 +1,12 @@
 # Lab 08 — A safe action contract between a robot policy and MuJoCo
 
+[← Lab 07](LESSON_07.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 09 →](LESSON_09.md)
+
+> **Fast path:** Safe action contracts. Run `physical-ai-vla --mode compare --out results/lab08.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Rejected invalid/stale actions and a real MuJoCo reference rollout. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Level:** intermediate | **Time:** 45–75 minutes | **Prerequisites:** Labs 01, 06 and 07.
 
 ## What you are building — and not building

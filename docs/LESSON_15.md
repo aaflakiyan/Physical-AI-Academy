@@ -1,5 +1,12 @@
 # Lab 15 — XR/VR teleoperation: from tracked hand pose to robot motion
 
+[← Lab 14](LESSON_14.md) · **[All 15 labs](WHAT_NEXT.md)** · [Shared-autonomy capstone](SHARED_AUTONOMY_CAPSTONE.md)
+
+> **Fast path:** XR/VR pose retargeting. Run `physical-ai-xr --out results/xr_lab15.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** XR frame/velocity validation and reanchoring before robot action. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **50–75 minutes · prerequisites:** Labs 08, 10 and 14.
 
 ![XR tracking to MuJoCo retargeting](../physical_ai_lab/web/xr-retargeting.svg)

@@ -1,5 +1,12 @@
 # Lab 05 — Grasping: contact forces, friction and gravity
 
+[← Lab 04](LESSON_04.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 06 →](LESSON_06.md)
+
+> **Fast path:** Contact-based grasping. Run `physical-ai-grasp --out results/lab05.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Both jaw contacts, lift evidence and a missed-grasp baseline. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Level:** introductory manipulation, after planning and imitation. **Time:** 45–75 minutes. **Learning goal:** distinguish *commanding* a gripper from actually lifting a free physical object.
 
 ## The setup

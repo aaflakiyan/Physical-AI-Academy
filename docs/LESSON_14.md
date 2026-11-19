@@ -1,5 +1,12 @@
 # Lab 14 — Teleoperation, clutch and shared autonomy
 
+[← Lab 13](LESSON_13.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 15 →](LESSON_15.md)
+
+> **Fast path:** Safe human teleoperation. Run `physical-ai-teleop --out results/teleop_lab14.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Recorded clutch/deadman hold and actual simulated tip motion. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **45–65 minutes · prerequisites:** Labs 01, 06, 08 and 10.
 
 ![Teleoperation mapping and action safety](../physical_ai_lab/web/teleop-control-loop.svg)

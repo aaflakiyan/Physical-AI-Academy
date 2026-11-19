@@ -1,5 +1,12 @@
 # Lab 04 — Learn from robot demonstrations
 
+[← Lab 03](LESSON_03.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 05 →](LESSON_05.md)
+
+> **Fast path:** Learn from demonstrations. Run `physical-ai-imitation --out results/lab04.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Student versus teacher errors on independent rollouts. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Status:** implemented offline behaviour-cloning baseline, reproducible dataset creation, held-out evaluation, MuJoCo policy-rollout command, and a browser experiment.
 
 **Prerequisites:** Lab 01 feedback controller, NumPy arrays. **Time:** 40–65 minutes.

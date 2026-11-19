@@ -1,5 +1,12 @@
 # Lab 03 — Plan around obstacles
 
+[← Lab 02](LESSON_02.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 04 →](LESSON_04.md)
+
+> **Fast path:** Collision-aware motion planning. Run `physical-ai-planning --out results/lab03.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Whether all robot links and waypoints clear obstacles. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Status:** implemented planner, API, browser visualisation and MuJoCo position-controlled execution. Read [validation](VALIDATION.md) for the latest evidence; a successful geometric path is not proof of hardware safety.
 
 **Prerequisites:** Labs 01–02; basic two-link forward kinematics. **Time:** 45–75 minutes.

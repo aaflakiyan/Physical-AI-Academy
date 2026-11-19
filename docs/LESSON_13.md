@@ -1,5 +1,12 @@
 # Lab 13 — Multi-agent Physical AI: LLMs, VLMs and grounded action
 
+[← Lab 12](LESSON_12.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 14 →](LESSON_14.md)
+
+> **Fast path:** Grounded multi-agent robotics. Run `physical-ai-agentic --source fixture --out results/agentic_lab13.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Accepted and rejected proposals; distinguish fixture from external LLM/VLM. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **45–70 minutes · prerequisites:** Labs 01, 08 and 10.
 
 ![Agent orchestration and safety gates](../physical_ai_lab/web/agentic-architecture.svg)

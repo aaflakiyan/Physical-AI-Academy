@@ -1,5 +1,12 @@
 # Lab 11 — Learn a world model from MuJoCo and plan actions
 
+[← Lab 10](LESSON_10.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 12 →](LESSON_12.md)
+
+> **Fast path:** Predictive numerical world model. Run `physical-ai-world-model --out results/lab11.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Held-out numerical prediction error and MPC against hold. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **What you will build:** an interpretable numerical *dynamics* model learned from real MuJoCo transitions; a short-horizon model predictive controller (MPC); and a held-out comparison against proportional and hold-position controllers.
 
 **What it is not:** a video-generating world-action foundation model, DreamZero, an LLM reasoning system, or a general-purpose manipulation policy.

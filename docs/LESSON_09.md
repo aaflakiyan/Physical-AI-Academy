@@ -1,5 +1,12 @@
 # Lab 09 — Use a real learned policy through the robot-action gateway
 
+[← Lab 08](LESSON_08.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 10 →](LESSON_10.md)
+
+> **Fast path:** Trained policy over HTTP. Run `physical-ai-learned --transport http --out results/lab09.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Learnt-policy success and recorded action-contract evidence. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **What you will build:** MuJoCo training (Lab 07) → JSON checkpoint → local HTTP inference → Lab 08 action validation → MuJoCo evaluation.
 
 The policy is genuinely **learnt**, but it is a small state-to-action Q-table, **not** a pretrained vision-language-action model. It learns from state errors and rewards, not cameras or text instructions. The current MuJoCo rail has only one translational joint.

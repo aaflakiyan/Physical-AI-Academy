@@ -1,5 +1,12 @@
 # Lab 10 — Camera observations, a 2-joint MuJoCo robot and checkpoint compatibility
 
+[← Lab 09](LESSON_09.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 11 →](LESSON_11.md)
+
+> **Fast path:** Robot embodiment and checkpoint preflight. Run `physical-ai-embodiment --out results/lab10.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Joint-position limits and an explicit feature-shape mismatch. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Goal:** progress beyond the 1-axis action gateway without claiming an untested pretrained VLA can control any arbitrary robot. This lab implements a real two-joint MuJoCo fixture, a named camera, explicit robot observations and a guarded joint-position action contract. A classic damped least-squares controller is the reference. Real SmolVLA inference is a *separate opt-in exercise* requiring matched features and action semantics.
 
 ## Learning outcomes (about 75–110 minutes)

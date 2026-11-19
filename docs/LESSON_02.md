@@ -1,5 +1,12 @@
 # Lab 02 — How does a robot see?
 
+[← Lab 01](LESSON_01.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 03 →](LESSON_03.md)
+
+> **Fast path:** Pixels and target localisation. Run `physical-ai-vision --out results/lab02.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Synthetic image estimate and error under changed calibration. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Prerequisites:** complete [Lab 01](LESSON_01.md). You should know the difference between a world-space position (metres), joint position (radians) and an image point (pixels).
 
 **Goal:** replace exact knowledge of a MuJoCo target's XY position with an estimate derived from an RGB image. Explain how projection, segmentation, camera calibration and occlusion affect reaching.

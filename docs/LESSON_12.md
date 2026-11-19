@@ -1,5 +1,12 @@
 # Lab 12 — Transparent task reasoning, from goal to measured robot outcome
 
+[← Lab 11](LESSON_11.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 13 →](LESSON_13.md)
+
+> **Fast path:** Verified task reasoning. Run `physical-ai-reasoning --task inspect_then_sort --out results/lab12.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Whether measured task outcomes justify each symbolic state update. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **What you will learn:** how high-level robot instructions become a sequence of subtasks, how preconditions protect against invalid plans, and why a claimed outcome must be checked against measured simulator state. This is a **rule-based symbolic planner**, not G0.5, Fast-ThinkAct or an LLM.
 
 ![Grounded symbolic task ordering and measured preconditions](../physical_ai_lab/web/reasoning-flow.svg)

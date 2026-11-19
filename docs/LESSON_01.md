@@ -1,5 +1,12 @@
 # Lab 01 — Your first intelligent robot
 
+[First-run guide](START_HERE.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 02 →](LESSON_02.md)
+
+> **Fast path:** Robot feedback control. Run `physical-ai-lab --steps 1200 --out results/lab01.json` from the repository root after `python -m pip install -e ".[dev]"`.
+>
+> **Evidence to inspect:** Actual target error and what happens when the controller gain changes. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+
+
 **Prerequisites:** basic Python variables and vectors. No ROS 2, GPU or physical robot required.
 
 **Outcome:** explain why a robot needs task goals, sensed state, a controller and a feedback loop. Inspect live MuJoCo state and change the controller gain, sensor noise and target position.
