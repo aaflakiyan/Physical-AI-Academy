@@ -455,3 +455,41 @@ def practice_index():
 @app.get('/models')
 def models_index():
     return FileResponse(WEB / 'models.html')
+
+
+# Labs 11-12 are opt-in. No simulation or training starts when opening a page.
+from .world_model import benchmark as world_benchmark
+from .task_reasoning import run_task as execute_reasoned_task, PlanningError
+
+class WorldBenchmarkRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=100000)
+    episodes: int = Field(8, ge=1, le=20)
+    train_episodes: int = Field(45, ge=3, le=100)
+    horizon: int = Field(3, ge=1, le=5)
+
+class ReasoningRequest(BaseModel):
+    task: str = Field("inspect_then_sort", pattern="^(inspect_then_sort|inspect_only|sort_only)$")
+    seed: int = Field(42, ge=0, le=100000)
+
+@app.get('/lab11')
+def lab11_page():
+    return FileResponse(WEB / 'lab11.html')
+
+@app.post('/api/lab11/benchmark')
+def lab11_benchmark(config: WorldBenchmarkRequest):
+    try:
+        return world_benchmark(seed=config.seed,episodes=config.episodes,
+                               train_episodes=config.train_episodes,horizon=config.horizon)
+    except (ValueError, RuntimeError, ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+@app.get('/lab12')
+def lab12_page():
+    return FileResponse(WEB / 'lab12.html')
+
+@app.post('/api/lab12/run')
+def lab12_run(config: ReasoningRequest):
+    try:
+        return execute_reasoned_task(config.task,config.seed)
+    except (PlanningError,ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
