@@ -10,7 +10,7 @@ def test_study_routes_and_svg():
     client = TestClient(app)
     home = client.get('/learn')
     assert home.status_code == 200
-    assert 'Eleven runnable lessons' in home.text
+    assert 'Twelve runnable lessons' in home.text
     assert 'href="/lab08"' in home.text
     lab = client.get('/lab08')
     assert lab.status_code == 200
