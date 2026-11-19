@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+<title id="title">Lab 14 physically simulated object flow: infeed, pinch grasp, lift, transfer and release</title>
+<desc id="desc">Six sequential diagrams showing an orange block moved by an external horizontal drive force over a table, contacted by cyan gripper jaws, elevated and carried right, then released onto a target zone. No kinematic object attachment is used.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#267e99"/></marker></defs>
+<rect width="1200" height="460" rx="24" fill="#f7fafc"/>
+<text x="35" y="49" font-family="Arial,sans-serif" fill="#142f44" font-size="29" font-weight="700">What happens physically in Lab 14?</text>
+<text x="36" y="82" font-family="Arial,sans-serif" fill="#4a6677" font-size="17">Orange = free body · Cyan = actuated jaw contacts · Blue = gripper motion · Green = measured drop zone</text>
+<g font-family="Arial,sans-serif" font-size="17" fill="#17364d" text-anchor="middle">
+<g transform="translate(15 120)">
+<rect width="181" height="250" rx="15" fill="#fff" stroke="#d9e6ee"/><text x="91" y="30" font-weight="700">1. Moving infeed</text>
+<path d="M14 179 H167" stroke="#8fa7b5" stroke-width="7" stroke-linecap="round"/>
+<rect x="30" y="146" width="40" height="32" rx="3" fill="#e9a063" stroke="#ad6539"/>
+<path d="M76 160 H120" stroke="#267e99" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M125 65 V130" stroke="#2e8e9b" stroke-width="17"/><path d="M103 125 V164 M148 125 V164" stroke="#2e8e9b" stroke-width="13"/>
+<text x="91" y="212" font-size="14">Free body moves via</text><text x="91" y="231" font-size="14">controlled external force</text>
+</g>
+<g transform="translate(213 120)">
+<rect width="181" height="250" rx="15" fill="#fff" stroke="#d9e6ee"/><text x="91" y="30" font-weight="700">2. Both jaws close</text>
+<path d="M14 179 H167" stroke="#8fa7b5" stroke-width="7" stroke-linecap="round"/>
+<rect x="70" y="146" width="40" height="32" rx="3" fill="#e9a063" stroke="#ad6539"/>
+<path d="M92 65 V129" stroke="#2e8e9b" stroke-width="16"/><path d="M58 128 V164 M126 128 V164" stroke="#2e8e9b" stroke-width="14"/>
+<path d="M60 138 L68 138 M123 138 L114 138" stroke="#267e99" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="91" y="214" font-size="14">Two physical</text><text x="91" y="232" font-size="14">block–jaw contacts</text>
+</g>
+<g transform="translate(411 120)">
+<rect width="181" height="250" rx="15" fill="#fff" stroke="#d9e6ee"/><text x="91" y="30" font-weight="700">3. Verify lift</text>
+<path d="M14 179 H167" stroke="#8fa7b5" stroke-width="7" stroke-linecap="round"/>
+<rect x="71" y="102" width="40" height="32" rx="3" fill="#e9a063" stroke="#ad6539"/>
+<path d="M92 40 V85" stroke="#2e8e9b" stroke-width="16"/><path d="M62 82 V130 M121 82 V130" stroke="#2e8e9b" stroke-width="14"/>
+<path d="M144 156 V95" stroke="#267e99" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="91" y="214" font-size="14">Check measured</text><text x="91" y="232" font-size="14">object elevation + contact</text>
+</g>
+<g transform="translate(609 120)">
+<rect width="181" height="250" rx="15" fill="#fff" stroke="#d9e6ee"/><text x="91" y="30" font-weight="700">4. Transfer right</text>
+<path d="M14 179 H167" stroke="#8fa7b5" stroke-width="7" stroke-linecap="round"/>
+<rect x="101" y="100" width="40" height="32" rx="3" fill="#e9a063" stroke="#ad6539"/>
+<path d="M121 38 V85" stroke="#2e8e9b" stroke-width="16"/><path d="M91 81 V127 M152 81 V127" stroke="#2e8e9b" stroke-width="14"/>
+<path d="M38 67 H84" stroke="#267e99" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="91" y="214" font-size="14">Gripper slide drives</text><text x="91" y="232" font-size="14">contact-held object</text>
+</g>
+<g transform="translate(807 120)">
+<rect width="181" height="250" rx="15" fill="#fff" stroke="#d9e6ee"/><text x="91" y="30" font-weight="700">5. Lower and release</text>
+<path d="M14 179 H167" stroke="#8fa7b5" stroke-width="7" stroke-linecap="round"/>
+<rect x="71" y="146" width="40" height="32" rx="3" fill="#e9a063" stroke="#ad6539"/>
+<path d="M92 60 V130" stroke="#2e8e9b" stroke-width="16"/><path d="M54 127 V164 M130 127 V164" stroke="#2e8e9b" stroke-width="13"/>
+<path d="M147 104 V160" stroke="#267e99" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="91" y="214" font-size="14">Open fingers;</text><text x="91" y="232" font-size="14">let object settle</text>
+</g>
+<g transform="translate(1005 120)">
+<rect width="181" height="250" rx="15" fill="#fff" stroke="#d9e6ee"/><text x="91" y="30" font-weight="700">6. Measure result</text>
+<path d="M14 179 H167" stroke="#8fa7b5" stroke-width="7" stroke-linecap="round"/>
+<path d="M51 176 H131" stroke="#28985f" stroke-width="8" stroke-linecap="round"/>
+<rect x="71" y="146" width="40" height="32" rx="3" fill="#e9a063" stroke="#ad6539"/>
+<path d="M92 52 V112" stroke="#2e8e9b" stroke-width="14"/><path d="M55 107 V139 M128 107 V139" stroke="#2e8e9b" stroke-width="12"/>
+<text x="91" y="214" font-size="14">Require pickup +</text><text x="91" y="232" font-size="14">final pose inside zone</text>
+</g></g>
+<text x="36" y="422" font-family="Arial,sans-serif" font-size="16" fill="#536c7b">Teaching model: force-driven infeed, contact gripper and free block. Not a physical belt, camera-guided detection or industrial arm.</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660" role="img" aria-labelledby="title desc">
+<title id="title">Robot interception timing and placement verification architecture</title>
+<desc id="desc">Explains the differences between a free object's true pose, target arrival measurement, two finger contacts, lifting, transport and destination tolerance, including negative controls.</desc>
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#237991"/></marker></defs>
+<rect width="1100" height="660" rx="24" fill="#f7fafc"/>
+<g font-family="Arial,sans-serif" fill="#17364a">
+<text x="44" y="54" font-size="31" font-weight="700">Timing, contact and success evidence</text>
+<text x="44" y="88" font-size="18" fill="#4e6c7f">Follow the arrows. Each gate requires measured physical state, not an assumed success.</text>
+<g font-size="19" text-anchor="middle" font-weight="700">
+<rect x="42" y="144" width="233" height="103" rx="16" fill="#e9f2fc" stroke="#b3cde0"/><text x="158" y="183">Moving-object physics</text><text x="158" y="212" font-size="15" font-weight="400">x(t), velocity, contact</text>
+<rect x="348" y="144" width="233" height="103" rx="16" fill="#e9f2fc" stroke="#b3cde0"/><text x="465" y="183">Arrival measurement</text><text x="465" y="212" font-size="15" font-weight="400">x near pickup site?</text>
+<rect x="654" y="144" width="401" height="103" rx="16" fill="#e0f4f1" stroke="#a7d6cd"/><text x="853" y="183">Close both jaws + lift</text><text x="853" y="212" font-size="15" font-weight="400">Two contacts and positive object elevation</text>
+</g>
+<path d="M278 195 H343 M584 195 H649" stroke="#237991" stroke-width="4" marker-end="url(#ar)"/>
+<path d="M853 249 V322 H655" stroke="#237991" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+<rect x="43" y="324" width="448" height="116" rx="16" fill="#e0f4f1" stroke="#a7d6cd"/>
+<text x="267" y="362" font-size="21" text-anchor="middle" font-weight="700">Actual carriage transfer</text>
+<text x="267" y="392" font-size="16" text-anchor="middle">Move the gripper slide to x = 0.22 m</text>
+<text x="267" y="415" font-size="16" text-anchor="middle">Object remains a free MuJoCo body</text>
+<rect x="654" y="324" width="401" height="116" rx="16" fill="#edf5e9" stroke="#c2d9b0"/>
+<text x="853" y="360" font-size="21" text-anchor="middle" font-weight="700">Independent success check</text>
+<text x="853" y="389" font-size="16" text-anchor="middle">Previously lifted AND destination error ≤ 55 mm</text>
+<text x="853" y="412" font-size="16" text-anchor="middle">AND final block height near table surface</text>
+<path d="M494 382 H648" stroke="#237991" stroke-width="4" marker-end="url(#ar)"/>
+<text x="48" y="497" font-size="22" font-weight="700">Negative controls reveal false positives</text>
+<g font-size="17">
+<rect x="43" y="517" width="314" height="88" rx="13" fill="#fff1e7" stroke="#eacbb4"/>
+<text x="64" y="549" font-weight="700">No grip</text><text x="64" y="578">Closing command disabled</text>
+<rect x="390" y="517" width="314" height="88" rx="13" fill="#fff1e7" stroke="#eacbb4"/>
+<text x="411" y="549" font-weight="700">No transfer</text><text x="411" y="578">Grasped block is not delivered</text>
+<rect x="737" y="517" width="320" height="88" rx="13" fill="#fff1e7" stroke="#eacbb4"/>
+<text x="758" y="549" font-weight="700">Failed arrival</text><text x="758" y="578">No pickup if the object misses</text>
+</g></g>
+</svg>
