@@ -582,3 +582,45 @@ def lab15_page():
 @app.get("/roadmap")
 def roadmap_page():
     return FileResponse(WEB / "roadmap.html")
+
+# Refocused Physical AI labs (agentic models, teleoperation and XR retargeting).
+from .agentic_robot import run_episode as run_agentic
+from .teleoperation import replay as replay_teleop, fixture_commands
+from .xr_bridge import evaluate as evaluate_xr
+
+class AgenticRequest(BaseModel):
+    goal: str = Field("reach_target",pattern="^(reach_target|inspect_target|stop)$")
+
+@app.post("/api/agentic/run")
+def api_agentic_run(payload:AgenticRequest):
+    try:
+        return run_agentic(goal=payload.goal,source="fixture",steps=120)
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+@app.post("/api/teleop/run")
+def api_teleop_run():
+    try:
+        return replay_teleop(fixture_commands())
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+@app.post("/api/xr/run")
+def api_xr_run():
+    try:
+        return evaluate_xr()
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+# Preserve older industrial demonstrations without treating them as required labs.
+@app.get("/legacy/lab13")
+def legacy_industry_page():
+    return FileResponse(WEB / "legacy_industry_lab13.html")
+
+@app.get("/legacy/lab14")
+def legacy_contact_page():
+    return FileResponse(WEB / "legacy_conveyor_lab14.html")
+
+@app.get("/legacy/lab15")
+def legacy_camera_page():
+    return FileResponse(WEB / "legacy_camera_lab15.html")
