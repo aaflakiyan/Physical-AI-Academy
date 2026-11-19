@@ -577,3 +577,8 @@ def replay_conveyor(config: ConveyorReplayRequest):
 @app.get("/lab15")
 def lab15_page():
     return FileResponse(WEB / "lab15.html")
+
+# An accurate illustrated map of the 15 course labs; no simulator starts on GET.
+@app.get("/roadmap")
+def roadmap_page():
+    return FileResponse(WEB / "roadmap.html")

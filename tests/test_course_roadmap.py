@@ -12,7 +12,7 @@ def test_course_roadmap_and_aligned_vector():
     assert body.count("YOU WILL LEARN")==15
     for index in range(1,16):
         assert f"LAB {index:02d}" in body
-        assert f'href="/lab{index:02d}"' in body
+        assert ('href="/"' if index==1 else f'href="/lab{index:02d}"') in body
     assert "Learned Policy Gateway" in body
     assert "World-Model MPC" in body
     assert "Lab 15: graphics verification pending" in body

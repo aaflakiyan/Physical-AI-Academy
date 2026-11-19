@@ -13,7 +13,7 @@
 <text x="59" y="283" font-size="25" font-weight="800" fill="#164d4b" font-family="Arial,sans-serif">01  |  ROBOT FOUNDATIONS</text>
 <text x="655" y="282" font-size="19" fill="#5e797f" font-family="Arial,sans-serif">Control · vision · planning · demonstrations · contact</text>
 <path d="M41 309 H1558" stroke="#e8a148" stroke-width="3"/>
-<a href="/lab01" xlink:href="/lab01" aria-label="Open Lab 1: First Robot Loop">
+<a href="/" xlink:href="/" aria-label="Open Lab 1: First Robot Loop">
 <rect x="32" y="320" width="295.2" height="323" rx="15" fill="#ffffff" stroke="#cededc" filter="url(#shadow)"/>
 <rect x="44" y="331" width="100" height="35" rx="17" fill="#145d4e"/>
 <text x="94" y="355" text-anchor="middle" font-size="18" font-family="Arial,sans-serif" font-weight="800" fill="white">LAB 01</text>

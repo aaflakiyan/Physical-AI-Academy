@@ -1,6 +1,6 @@
 # Physical AI Academy — completion and release requirements
 
-**Current verdict: NOT FINISHED.** Thirteen real educational labs exist, including Labs 11–13. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
+**Current verdict: NOT FINISHED.** Fifteen labs and guides exist, including the optional, not-yet-verified actual RGB camera path in Lab 15. Labs 01–14 contain teaching implementations; availability of a lesson is not proof of successful end-to-end execution. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
 
 ## Existing verified foundations
 
@@ -8,7 +8,10 @@
 - [x] Q-learning policy trained on genuine MuJoCo dynamics and evaluated separately from random/classical baselines.
 - [x] Learned numerical dynamics + held-out model predictive control on the MuJoCo rail (Lab 11).
 - [x] Transparent rule-based task decomposition and actual measured subtask verification (Lab 12).
-- [x] Fast-track teaching routes, real-model links, hands-on examples and 26 knowledge checks.
+- [x] Fast-track routes, real-model links, a correctly-labelled, illustrated 15-lab roadmap, a Visual Atlas and experiment-guided learning tools.
+- [x] Lab 14 MuJoCo physical contact grasp, free-body transfer and placement, with negative controls; a force-driven infeed and simple carriage gripper are used, not a mechanised conveyor or six-axis arm.
+- [x] Replay Studio for measured MuJoCo state timelines, plus educational Robot Skill Passport (submitted JSON consistency checks, not certification).
+- [x] Lab 15 optional camera integration path: actual rendered RGB pixel detector, calibration and an image-derived pickup estimator are implemented, **but graphics-dependent end-to-end validation is outstanding**.
 - [x] Educational moving-target industry examples (manufacturing, recycling, healthcare logistics) with measured MuJoCo tracking results, **not** physical conveyor grasping or actual sector deployment.
 
 ## Outstanding before calling the complete advanced course finished
@@ -29,4 +32,4 @@ A tick means there is a **specific executable repository artifact**, test comman
 
 ## Suggested learning sequence
 
-Complete `/learn`, `/practice`, Labs 01–13, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.
+Complete `/roadmap`, `/learn`, `/practice`, Labs 01–14, then verify the optional Lab 15 graphics path, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.
