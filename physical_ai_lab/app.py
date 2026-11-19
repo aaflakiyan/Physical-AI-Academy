@@ -519,3 +519,15 @@ def lab13_benchmark(args: IndustryRequest):
                                   speed_scale=args.speed_scale,lead_s=args.lead_s)
     except (ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+# Lab 14: optional contact/placement benchmark; no physics on GET.
+from .conveyor_transfer import benchmark as conveyor_benchmark
+@app.get("/lab14")
+def lab14_page():
+    return FileResponse(WEB / "lab14.html")
+@app.post("/api/lab14/benchmark")
+def lab14_benchmark():
+    try:
+        return conveyor_benchmark()
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
