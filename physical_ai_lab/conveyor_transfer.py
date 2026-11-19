@@ -77,8 +77,8 @@ class ConveyorTransfer:
         return {"time_s":float(self.data.time),
                 "object_xyz_m":p.tolist(),
                 "object_velocity_m_s":float(self.data.cvel[self.object_body,3]),
-                "gripper_x_m":float(self.data.qpos[self.model.joint("travel").qposadr[0]]),
-                "gripper_lift_m":float(self.data.qpos[self.model.joint("lift").qposadr[0]]),
+                "gripper_x_m":float(self.data.qpos[int(self.model.jnt_qposadr[self.model.joint("travel").id])]),
+                "gripper_lift_m":float(self.data.qpos[int(self.model.jnt_qposadr[self.model.joint("lift").id])]),
                 "jaw_contacts":[bool(v) for v in left_right],
                 "contact_ever_seen":list(self.contact_seen),
                 "object_ever_lifted":self.picked_up,
@@ -99,7 +99,6 @@ class ConveyorTransfer:
             # External contact force models an idealised controlled infeed drive.
             # It is not a simulated moving belt surface or object teleport.
             if belt:
-                vx=float(self.data.qvel[self.free_adr+0])  # fixed below via free-joint velocity address
                 adr=int(self.model.jnt_dofadr[self.model.joint("object_free").id])
                 vx=float(self.data.qvel[adr])
                 error=self.speed-vx
