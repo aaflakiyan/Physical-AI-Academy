@@ -1,6 +1,6 @@
 # Physical AI Academy — completion and release requirements
 
-**Current verdict: NOT FINISHED.** Twelve real educational labs exist, including Labs 11–12. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
+**Current verdict: NOT FINISHED.** Thirteen real educational labs exist, including Labs 11–13. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
 
 ## Existing verified foundations
 
@@ -8,7 +8,8 @@
 - [x] Q-learning policy trained on genuine MuJoCo dynamics and evaluated separately from random/classical baselines.
 - [x] Learned numerical dynamics + held-out model predictive control on the MuJoCo rail (Lab 11).
 - [x] Transparent rule-based task decomposition and actual measured subtask verification (Lab 12).
-- [x] Fast-track teaching routes, real-model links, hands-on examples and 24 knowledge checks.
+- [x] Fast-track teaching routes, real-model links, hands-on examples and 26 knowledge checks.
+- [x] Educational moving-target industry examples (manufacturing, recycling, healthcare logistics) with measured MuJoCo tracking results, **not** physical conveyor grasping or actual sector deployment.
 
 ## Outstanding before calling the complete advanced course finished
 
@@ -19,6 +20,7 @@
 - [ ] Native MuJoCo image/video capture and an end-to-end browser click-through test with reproducible screenshots/recordings.
 - [ ] Evaluated model comparison across ACT/diffusion and classical baselines; recorded seeds, dataset splits, latency and resource requirements.
 - [ ] Reproducible examples for ROS 2 or other simulator interfaces, scoped to actually tested adapters (not universal platform claims).
+- [ ] Distinct application-specific end-to-end tasks for manufacturing, recycling and healthcare logistics; optional food/agriculture and construction simulations, each with meaningful sensor and task metrics.
 - [ ] Documentation, test-matrix and links reviewed at release; all required CI jobs successful with version-pinned dependencies.
 
 ## Evidence threshold
@@ -27,4 +29,4 @@ A tick means there is a **specific executable repository artifact**, test comman
 
 ## Suggested learning sequence
 
-Complete `/learn`, `/practice`, Labs 01–12, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.
+Complete `/learn`, `/practice`, Labs 01–13, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.

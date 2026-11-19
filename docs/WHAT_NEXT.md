@@ -1,27 +1,29 @@
 # Physical AI Academy — current scope and next engineering steps
 
-**Current scope: Labs 01–10 implemented as educational examples.** Each module has code, a written lesson and tests, but success is task-specific. See [validation evidence](VALIDATION.md) and [GitHub Actions](https://github.com/aaflakiyan/Physical-AI-Academy/actions) for exact tested commits.
+**Current scope: Labs 01–13 implemented as educational examples.** All include code, a lesson and tests; they are *not* equivalent to production robot systems. Consult [validation](VALIDATION.md), [completion criteria](COMPLETION_CRITERIA.md) and the exact [GitHub Actions runs](https://github.com/aaflakiyan/Physical-AI-Academy/actions) before citing measured results.
 
-| Lab | Implemented educational baseline | Limitation |
+## Working educational foundations
+
+| Labs | Implemented | Important boundary |
 | --- | --- | --- |
-| [01 — Reaching](LESSON_01.md) | MuJoCo two-joint reaching with feedback control | Not full manipulation |
-| [02 — Perception](LESSON_02.md) | Synthetic RGB detection and calibration | Not a MuJoCo camera feed |
-| [03 — Planning](LESSON_03.md) | Collision-checked A* and obstacle dynamics | Planar robot, restricted configurations |
-| [04 — Imitation](LESSON_04.md) | Teacher demonstrations and nearest-neighbour student | Not a neural foundation model |
-| [05 — Grasping](LESSON_05.md) | Free-block contact grasp and negative controls | Simplified gripper fixture |
-| [06 — Recording](LESSON_06.md) | Timestamped simulator-state/action replay | No RGB-D time alignment yet |
-| [07 — Reinforcement learning](LESSON_07.md) | MuJoCo tabular Q-learning on a rail | No contact manipulation learning |
-| [08 — Action gateway](LESSON_08.md) | Frame, unit, freshness and bounds checks | Scripted reference, not pretrained VLA |
-| [09 — Learned policy gateway](LESSON_09.md) | Trained Q-policy through local HTTP and MuJoCo | Privileged rail-state observations |
-| [10 — Embodiment and camera](LESSON_10.md) | Two-joint actuator contract and optional real MuJoCo RGB capture | Not a compatible pretrained VLA controller |
+| 01–03 | Two-joint feedback control, synthetic target perception, collision-aware planning | Simplified 2D arm, not industrial robot manipulation |
+| 04–06 | Imitation learning, contact-grasp teaching fixture, trajectory recording/replay | Not a 6-DOF policy or camera-synchronised manipulator |
+| 07–09 | MuJoCo tabular RL, strict action gateway, trained Q-policy over local HTTP | Not pretrained VLA |
+| 10 | Two-joint camera-compatible MuJoCo fixture and action validation | Real RGB rendering optional; not pretrained VLA embodiment |
+| [11](LESSON_11.md) | Learned numerical state dynamics and receding-horizon MPC | Not image/video-generating world-action model |
+| [12](LESSON_12.md) | Rule-based task decomposition with measured MuJoCo stages | Not an LLM or trained reasoning VLA |
+| [13](LESSON_13.md) | Moving-target tracking with predictive/reactive controllers and three sector presets | Kinematic target, no physical conveyor, grasping or deployed industrial integration |
 
-## Engineering order
+See [five industry pathways](INDUSTRY_PATHWAYS.md) for manufacturing, recycling, healthcare logistics, agriculture and construction. The first three share a small working MuJoCo tracking example. Agriculture and construction are proposed future exercises.
 
-1. **Repair and verify CI:** Lab 10's first release was blocked by a Lab 09 CLI mismatch: the workflow used `--transport http`, which the CLI did not accept. The corrected CLI now supports `http` and `direct`; verify all six OS/Python jobs and run Lab 10's actual physics benchmark. Optional OpenGL rendering requires a separate graphics-enabled check.
-2. **Select a compatible pretrained model and embodiment:** establish checkpoint ID/revision, supported robot, images, state and language preprocessing, normalisation, action meanings, frequency and licence. See [pretrained VLA gates](PRETRAINED_VLA_ROADMAP.md).
-3. **Deliver an evaluated pretrained-model experiment:** fine-tune or obtain compatible weights, execute actions in MuJoCo, compare held-out task success with a classical controller, and report failures and inference latency. This has not been demonstrated.
-4. **Broaden learning algorithms:** ACT/diffusion, richer grasping, domain randomisation, world models and predictive control on comparable tasks.
-5. **Extend interoperability:** validated ROS 2, Isaac Sim and robot-specific adapters, timestamp alignment and opt-in hardware pathways after safety review.
-6. **Improve teaching and release quality:** browser end-to-end testing, genuine camera rendering in CI, progress tracking, accessible visual materials and reproducible experiments.
+## Engineering priorities
 
-Do not advertise universal robot compatibility, hardware safety or pretrained VLA task performance without corresponding evidence.
+1. Run a real pretrained SmolVLA checkpoint in a genuinely compatible LIBERO simulation with its original observations, action modes and normalisation; save task-level results and failures.
+2. Run an actual reasoning VLA (e.g. G0.5) against its supported robot and compare task outcomes with a non-reasoning baseline.
+3. Run an actual world-action model (DreamZero or Cosmos Policy) to generate future images/video and actions; measure both prediction quality and downstream task performance.
+4. Build a fully connected vision-to-contact pick-and-place benchmark on moving physical objects, with calibrated RGB-D, force/contact, failures and timing. Lab 13 alone is not this benchmark.
+5. Test ROS 2 or Isaac Sim adapters in their real platforms; make clear which operating systems, simulators and robots were tested.
+6. Expand food/agriculture, construction, industrial disassembly and mobile healthcare logistics exercises on distinct real task dynamics rather than changing a label on one robot.
+7. Improve browser end-to-end regression, capture genuine simulator video/screenshot artifacts and audit release versions, model links, licences, compute requirements and learning checkpoints.
+
+Never advertise universal interoperability, clinically safe autonomous operation or pretrained-model performance without corresponding experiments.
