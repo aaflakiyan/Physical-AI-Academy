@@ -58,6 +58,8 @@ jobs:
         run: physical-ai-teleop --out results/teleop_lab14.json
       - name: Active Lab 15 XR-pose retargeting in MuJoCo
         run: physical-ai-xr --out results/xr_lab15.json
+      - name: End-to-end agent → human control → autonomous recovery in one MuJoCo session
+        run: physical-ai-shared-autonomy --out results/shared_autonomy.json
       - name: Assess recorded benchmark evidence against explicit learning gates
         run: physical-ai-assess --results-dir results --strict --out results/learning_feedback.json
       - name: Check Robot Skill Passport evidence from all five actual benchmark files

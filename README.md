@@ -33,6 +33,8 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 **[Cosmos 3 studio](docs/COSMOS_AND_MODERN_MODELS.md)** — official model/framework/weights and integration pathways, plus their actual resource and compatibility requirements.
 
+**[Human + AI shared-autonomy capstone](docs/SHARED_AUTONOMY_CAPSTONE.md):** ground a robot task, hand control to a synthetic/recorded operator with deadman/clutch, then recover autonomously in one continuous MuJoCo episode. Run `physical-ai-shared-autonomy --out results/shared_autonomy.json` and inspect `/capstone` in the local web app.
+
 The former industry labs remain under [archived extensions](docs/archive/LEGACY_LESSON_13.md) and browser paths `/legacy/lab13`, `/legacy/lab14` and `/legacy/lab15`.
 
 ## Archived exercise: real MuJoCo RGB camera and pixel-derived pickup

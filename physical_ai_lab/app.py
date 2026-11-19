@@ -629,3 +629,15 @@ def legacy_camera_page():
 @app.get("/cosmos")
 def cosmos_studio():
     return FileResponse(WEB / "cosmos.html")
+
+# Capstone keeps the same physical MuJoCo state while transferring control authority.
+from .shared_autonomy import run_capstone
+@app.get("/capstone")
+def capstone_page():
+    return FileResponse(WEB / "capstone.html")
+@app.post("/api/shared/run")
+def capstone_run():
+    try:
+        return run_capstone()
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
