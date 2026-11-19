@@ -30,7 +30,7 @@ def placement_success(*, picked_up, final_x, final_z, destination_x=DROP_X, tole
                 and 0.022<=final_z<=.044)
 
 class ConveyorTransfer:
-    def __init__(self, *, object_start_x=-.17, belt_speed=.055):
+    def __init__(self, *, object_start_x=-.17, belt_speed=.055, capture_trace=False):
         import mujoco
         validate_settings(object_start_x=object_start_x,belt_speed=belt_speed)
         self.mj=mujoco
@@ -43,6 +43,10 @@ class ConveyorTransfer:
         self.free_adr=int(self.model.jnt_qposadr[self.model.joint("object_free").id])
         self.initial_x=float(object_start_x)
         self.speed=float(belt_speed)
+        self.capture_trace=bool(capture_trace)
+        self.trace=[]
+        self.phase="initial"
+        self.tick=0
         self.picked_up=False
         self.contact_seen=[False,False]
         self.max_elevation=0.
@@ -60,6 +64,11 @@ class ConveyorTransfer:
         self.picked_up=False
         self.max_elevation=0.
         self.contact_seen=[False,False]
+        self.trace=[]
+        self.tick=0
+        self.phase="initial"
+        if self.capture_trace:
+            self.trace.append({"stage":self.phase,**self.snapshot()})
         return self.snapshot()
 
     def contacts(self):
@@ -112,59 +121,75 @@ class ConveyorTransfer:
             self.max_elevation=max(self.max_elevation,z-self.baseline_z)
             if z-self.baseline_z>.055 and all(flags):
                 self.picked_up=True
+            self.tick+=1
+            if self.capture_trace and self.tick%25==0:
+                self.trace.append({"stage":self.phase,**self.snapshot()})
+        if self.capture_trace and (not self.trace or self.trace[-1]["time_s"]!=float(self.data.time)):
+            self.trace.append({"stage":self.phase,**self.snapshot()})
         return self.snapshot()
 
-def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True):
+def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capture_trace=False):
     validate_settings(object_start_x=object_start_x,belt_speed=belt_speed,close=close,transfer=transfer)
-    sim=ConveyorTransfer(object_start_x=object_start_x,belt_speed=belt_speed)
+    sim=ConveyorTransfer(object_start_x=object_start_x,belt_speed=belt_speed,capture_trace=capture_trace)
     traces=[]
+    def advance(stage,ticks,*,belt=False):
+        sim.phase=stage
+        return sim.advance(ticks,belt=belt)
+    def finish(result):
+        if capture_trace:
+            result["replay"]={"schema":"academy.mujoco_contact_replay.v1",
+                "origin":"actual_mujoco_state_samples",
+                "sample_every_physics_ticks":25,"simulation_step_s":float(sim.model.opt.timestep),
+                "frames":sim.trace,"object_attached_kinematically":False,
+                "visual_kind":"state_derived_schematic_not_rendered_video"}
+        return result
     def record(stage,result):
         traces.append({"stage":stage,**result})
     # Infeed, with the object moving by force and MuJoCo contact.
     # Short chunks allow a measurement-triggered stop, not a pre-scripted teleport.
     # Raise fingers above the moving body until it reaches the pickup station.
     sim.command(x=0,lift=.13,jaw=0)
-    sim.advance(330)
+    advance("raise_for_infeed",330)
     reached=False
     for _ in range(180):
-        result=sim.advance(15,belt=True)
+        result=advance("approach",15,belt=True)
         if result["object_xyz_m"][0]>=-.007:
             reached=True
             break
     record("approach",{**result,"infeed_reached":reached})
     if not reached:
-        return {"success":False,"failure":"infeed_did_not_reach_pickup",
+        return finish({"success":False,"failure":"infeed_did_not_reach_pickup",
                 "stages":traces,"final":result,"grasp_verified":False,
-                "placement_verified":False,"object_kinematically_attached":False}
+                "placement_verified":False,"object_kinematically_attached":False})
     # Let free body decelerate after infeed force is disabled, then align the
     # gripper carriage to the *measured* final block position before descent.
-    sim.advance(170)
+    advance("decelerate",170)
     pickup_x=float(sim.snapshot()["object_xyz_m"][0])
     pickup_x=max(-.024,min(.285,pickup_x))
     sim.command(x=pickup_x,lift=0,jaw=0)
-    record("align",sim.advance(400))
+    record("align",advance("align",400))
     sim.command(x=pickup_x,lift=0,jaw=.052 if close else 0)
-    record("close",sim.advance(300))
+    record("close",advance("close",300))
     sim.command(x=pickup_x,lift=.13,jaw=.052 if close else 0)
-    record("lift",sim.advance(650))
-    record("hold",sim.advance(130))
+    record("lift",advance("lift",650))
+    record("hold",advance("hold",130))
     # Transport is an *actuated gripper slide*, not movement of the object state.
     sim.command(x=DROP_X if transfer else 0,lift=.13,jaw=.052 if close else 0)
-    record("transfer",sim.advance(800))
+    record("transfer",advance("transfer",800))
     sim.command(x=DROP_X if transfer else 0,lift=0,jaw=.052 if close else 0)
-    record("lower",sim.advance(650))
+    record("lower",advance("lower",650))
     sim.command(x=DROP_X if transfer else 0,lift=0,jaw=0)
-    record("release",sim.advance(300))
-    final=sim.advance(330)
+    record("release",advance("release",300))
+    final=advance("settle",330)
     record("settle",final)
     result=placement_success(picked_up=sim.picked_up,
             final_x=final["object_xyz_m"][0],final_z=final["object_xyz_m"][2])
-    return {"success":result,"failure":None if result else "grasp_or_placement_not_verified",
+    return finish({"success":result,"failure":None if result else "grasp_or_placement_not_verified",
             "stages":traces,"final":final,"grasp_verified":sim.picked_up,
             "placement_verified":result,"object_kinematically_attached":False,
             "infeed_mechanism":"external_force_velocity_approximation",
             "geometry":"free_joint_block_and_contact_jaws",
-            "limitation":"Idealised infeed, open-loop jaw commands, no camera perception, not industrial conveyor or physical robot"}
+            "limitation":"Idealised infeed, open-loop jaw commands, no camera perception, not industrial conveyor or physical robot"})
 
 def benchmark():
     return {"lab":"14","nominal":protocol(),"no_grip":protocol(close=False),
