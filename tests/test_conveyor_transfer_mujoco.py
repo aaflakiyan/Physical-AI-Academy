@@ -15,3 +15,14 @@ def test_negative_controls_cannot_fake_placement():
     assert results["nominal"]["success"]
     assert not results["no_grip"]["success"]
     assert not results["no_transfer"]["success"]
+
+def test_missing_camera_estimate_does_not_use_privileged_object_position():
+    result=protocol(position_estimator=lambda sim: None)
+    assert result["success"] is False
+    assert result["pickup_sensor"]=="external_position_estimator"
+    assert result["grasp_verified"] is False
+
+def test_out_of_workspace_camera_estimate_cannot_trigger_grasp():
+    result=protocol(position_estimator=lambda sim: 1.0)
+    assert result["success"] is False
+    assert result["failure"]=="estimated_pickup_outside_workspace"

@@ -14,3 +14,8 @@ def test_bad_infeed_or_switch_rejected():
 
 def test_explicit_physics_stages_exist():
     assert set(("approach","close","lift","transfer","lower","release","settle"))==set(STAGES)
+
+def test_invalid_sensor_adapter_rejected_before_physics():
+    from physical_ai_lab.conveyor_transfer import protocol
+    with pytest.raises(ValueError):
+        protocol(position_estimator="not a camera")
