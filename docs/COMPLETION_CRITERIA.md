@@ -1,6 +1,6 @@
 # Physical AI Academy — completion and release requirements
 
-**Current verdict: NOT FINISHED.** Fourteen educational labs exist, including the physics-based contact-transfer Lab 14. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
+**Current verdict: NOT FINISHED.** Thirteen real educational labs exist, including Labs 11–13. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
 
 ## Existing verified foundations
 
@@ -8,9 +8,7 @@
 - [x] Q-learning policy trained on genuine MuJoCo dynamics and evaluated separately from random/classical baselines.
 - [x] Learned numerical dynamics + held-out model predictive control on the MuJoCo rail (Lab 11).
 - [x] Transparent rule-based task decomposition and actual measured subtask verification (Lab 12).
-- [x] Fast-track teaching routes, real-model links, hands-on examples and 28 knowledge checks.
-- [x] Lab 14's free-moving object, pinch contact, lift and horizontal transfer verified in MuJoCo, including no-grip and no-transfer negative controls. This uses a force-driven infeed and simulator position observations, not a real belt, camera or articulated industrial arm.
-- [x] Five illustrated vector diagrams in the browser's `/visuals` atlas covering model interfaces, world models, task reasoning and physical manipulation.
+- [x] Fast-track teaching routes, real-model links, hands-on examples and 26 knowledge checks.
 - [x] Educational moving-target industry examples (manufacturing, recycling, healthcare logistics) with measured MuJoCo tracking results, **not** physical conveyor grasping or actual sector deployment.
 
 ## Outstanding before calling the complete advanced course finished
@@ -18,7 +16,7 @@
 - [ ] An **actual pretrained VLA checkpoint** controlling its supported simulated manipulation robot, with pinned model revision, reproducible task success/failure records and an appropriate baseline. The SmolVLA–LIBERO runner is prepared but weights have not been evaluated within the Academy.
 - [ ] An **actual pretrained robot reasoning checkpoint** (e.g. G0.5) with grounded subtask/action outputs, validated embedding/action conventions, and real simulation outcomes. Lab 12 is symbolic rules only.
 - [ ] An **actual pretrained world-action model** (e.g. DreamZero or Cosmos Policy) generating future images/video alongside actions, with a compatible robot/simulator, measured forward-prediction quality and task metrics. Lab 11 predicts numerical state only.
-- [ ] A fully connected **camera-derived** observation-to-grasp-to-place task with an articulated robot and physically moving conveyor objects, including held-out target offsets and infeed speeds. Lab 14 proves mechanical contact transfer in a limited fixture, not camera-guided generalisation.
+- [ ] A fully connected camera-to-action-to-grasping end-to-end task using a robot embodiment compatible with the selected model; independent holdout evaluation with failure cases.
 - [ ] Native MuJoCo image/video capture and an end-to-end browser click-through test with reproducible screenshots/recordings.
 - [ ] Evaluated model comparison across ACT/diffusion and classical baselines; recorded seeds, dataset splits, latency and resource requirements.
 - [ ] Reproducible examples for ROS 2 or other simulator interfaces, scoped to actually tested adapters (not universal platform claims).
@@ -31,4 +29,4 @@ A tick means there is a **specific executable repository artifact**, test comman
 
 ## Suggested learning sequence
 
-Complete `/learn`, `/practice`, Labs 01–14, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.
+Complete `/learn`, `/practice`, Labs 01–13, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.

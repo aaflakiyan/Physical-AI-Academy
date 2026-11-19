@@ -20,11 +20,11 @@ def test_practice_is_served_without_mujoco_initialisation():
     parser=Tags();parser.feed(result.text)
     assert {"curriculum","lesson","questions","summary","reset","next","previous"} <= parser.ids
 
-def test_practice_has_twenty_eight_distinct_answerable_questions():
+def test_practice_has_twenty_six_distinct_answerable_questions():
     source=(ROOT/"physical_ai_lab/web/practice.html").read_text(encoding="utf8")
     data=json.loads(source.split('<script id="curriculum" type="application/json">',1)[1].split("</script>",1)[0])
-    assert len(data)==14
-    assert [lab["n"] for lab in data]==list(range(1,15))
+    assert len(data)==13
+    assert [lab["n"] for lab in data]==list(range(1,14))
     stems=[]
     for lab in data:
         assert len(lab["questions"])==2
@@ -34,7 +34,7 @@ def test_practice_has_twenty_eight_distinct_answerable_questions():
             assert options[correct]==answer
             assert explanation and len(set(options))==3
             stems.append(stem)
-    assert len(stems)==len(set(stems))==28
+    assert len(stems)==len(set(stems))==26
 
 def test_learning_portal_and_readme_discover_practice():
     page=TestClient(app).get("/learn")
