@@ -1,62 +1,40 @@
-# The shortest useful Physical AI learning route
+# The 90-minute Physical AI orientation
 
-The goal is **maximum understanding per minute**, not pretending that ten modules produce engineering mastery in an afternoon. This route starts with a diagnostic and gives each learner only the prerequisites needed for their next runnable experiment.
+This is a **guided first encounter**, not a promise to finish all 15 labs or master robotics in 90 minutes. Allow extra time for dependency installation. The aim is to understand one full loop: **sense → decide → validate → act → measure**.
 
-## Before you start (5 minutes)
+## Before starting
 
-1. Open [interactive knowledge checks](/practice) using the running Academy server; the questions are also accessible in the browser without MuJoCo.
-2. For each topic: answer **before** opening the lesson, record what you missed, and go directly to that experiment.
-3. Confirm that a MuJoCo-backed benchmark actually ran before claiming physics success. All ten experiments have CLI commands in the knowledge-check page.
-
-## 90-minute orientation — the highest-yield path
-
-| Time | Topic | Do | What you must be able to explain |
-| --- | --- | --- | --- |
-| 0–10 min | Mental model | Read [cheat sheet](CHEAT_SHEET.md), sketch observation → policy → action → physics → feedback | State vs observation; metres vs radians |
-| 10–25 min | Lab 01: control | Run the reacher, change gain, observe error | What feedback and a Jacobian do |
-| 25–40 min | Lab 03: planning | Compare direct path and collision-checked A* | Why a collision-free tip is insufficient |
-| 40–55 min | Lab 05: grasping | Compare a successful lift with a missed-object control | Why contacts + measured lift matter |
-| 55–70 min | Lab 07: learning | Inspect trained, random and classical baselines | Why held-out success matters |
-| 70–85 min | Labs 08–10: model integration | Reject a wrong-unit action; inspect incompatible checkpoint features | Why a 7D VLA cannot be mapped into 2D joint controls by slicing |
-| 85–90 min | Retrieval | Re-answer missed checks without notes and write one misconception corrected | What is known and what still requires testing |
-
-*This is a conceptual orientation, not time sufficient for every benchmark to complete on all machines. Model downloads and simulator installation are excluded.*
-
-## Builder route — ten deliberately short, evidence-driven labs
-
-For **each** lab follow the same order: (1) predict one failure; (2) run the unmodified reference; (3) change exactly one variable; (4) compare JSON metrics or direct simulator states; (5) write a two-sentence explanation; (6) answer both [knowledge checks](/practice). Do not repeat foundational video lectures for concepts you already understand.
-
-| Lab | Essential prerequisite | Observable evidence | If your result fails |
-| --- | --- | --- | --- |
-| 01 | Coordinates and feedback | Error curve and target tolerance | Check command units and gain |
-| 02 | Camera image vs world frame | Detection error and controller error | Check calibration and occlusion |
-| 03 | Links and joint limits | Contact count and tip error | Inspect swept link geometry |
-| 04 | Demonstration pairs | Student-vs-teacher closed-loop error | Check distribution shift |
-| 05 | Force and friction | Object elevation and contact persistence | Compare negative controls |
-| 06 | State/action timestamps | Replayed trajectory discrepancy | Validate action timing |
-| 07 | Markov state and reward | Held-out success versus baselines | Check seed separation |
-| 08 | Frames, units and clock | Rejected invalid action, unchanged state | Inspect the contract |
-| 09 | Policy serving | HTTP vs direct inference outcomes | Pin checkpoint and seeds |
-| 10 | Embodiment compatibility | Two-joint rollout and feature audit | Check action meanings and normalisation |
-
-## One-command feedback on your real results
-
-After Labs 07, 09 and 10 have produced their benchmark JSON files, run:
+Install the Academy from the repository root (Python 3.11 or 3.13):
 
 ```bash
-physical-ai-assess --results-dir results --out results/learning_feedback.json
+python -m pip install -e ".[dev]"
+python -m uvicorn physical_ai_lab.app:app --port 8000
 ```
 
-This explains which benchmarks met their task-specific reference thresholds, were missing, or contained invalid evidence. Add `--strict` to require all three to pass. This **does not** evaluate a pretrained VLA, real-robot safety, or domain generalisation.
+Keep the server running and open `http://localhost:8000/learn`. The [illustrated roadmap](../physical_ai_lab/web/academy-roadmap.svg) gives the big picture. If a MuJoCo command cannot run on your platform, read the lesson and concept checks but **do not report the physics experiment as completed**.
 
-## When you can move on
+## A realistic 90-minute route
 
-A topic is understood when you can **predict the failure**, demonstrate it under a single change, reproduce the baseline result, and explain its limitations. A multiple-choice score is a diagnostic, **not** a completion certificate.
+| Time | Do | One thing to understand |
+| --- | --- | --- |
+| 0–10 min | Look at [the concepts cheat sheet](CHEAT_SHEET.md) and the [15-lab image](../physical_ai_lab/web/academy-roadmap.svg) | Robot *state* ≠ what a sensor observes; a requested action ≠ achieved motion |
+| 10–30 min | Run [Lab 01](LESSON_01.md): `physical-ai-lab --steps 1200 --out results/lab01.json` | How feedback reduces position error; metres versus radians |
+| 30–45 min | Explore [Lab 03's planning diagram](../assets/lab03-planning-preview.png) and [lesson](LESSON_03.md) | A collision-free end-effector path can still miss robot-link collisions |
+| 45–60 min | Study [Lab 08](LESSON_08.md) and its [action-contract image](../physical_ai_lab/web/action-contract.svg) | A model proposal needs unit, timestamp, frame and limit checks |
+| 60–75 min | Open [Lab 13](LESSON_13.md) and its [planner–critic–safety diagram](../physical_ai_lab/web/agentic-architecture.svg) | Multi-agent reasoning does not remove the need for physical verification |
+| 75–90 min | Examine [teleoperation](LESSON_14.md), [XR retargeting](LESSON_15.md) and answer questions at `/practice` | Why deadman, clutch, coordinate frames and latency matter |
 
-## For research-focused students
+In a short orientation, **reading a later lesson is not the same as executing its benchmark**. Run the detailed experiments when ready.
 
-Do Labs 04, 06, 07 and 08 in depth; repeat experiments across unseen seeds, record uncertainty and failure rates, and read [the pretrained VLA selection protocol](PRETRAINED_VLA_SELECTION.md). A genuinely pretrained SmolVLA result is **not yet** part of the Academy's verified experiments.
+## Continue with one chosen pathway
 
-## Reference material
+- **Robot learning:** Labs 04–07, then 09–10.
+- **Planning and reasoning:** Labs 03, 08, 11–13.
+- **Human-in-the-loop robots:** Labs 08, 10, 14–15 and the [shared-autonomy capstone](SHARED_AUTONOMY_CAPSTONE.md).
+- **Pretrained models:** [Cosmos 3 and modern models](COSMOS_AND_MODERN_MODELS.md) after learning the action/embodiment compatibility rules; heavyweight weights and native XR devices are optional external dependencies.
 
-Prefer the exact [official documentation list](CURATED_RESOURCES.md) for API-sensitive details. For the learning portal start at `http://localhost:8000/learn`, then proceed to `http://localhost:8000/practice`.
+## A useful five-question self-test
+
+Explain, without copying the lesson: What was observed? What was the controller allowed to command? What frame and units were used? Which measurement proved success? Which negative control would have exposed a false success?
+
+If one of these is unclear, that is the next concept worth studying. Use the [fast-track route](FAST_TRACK.md) for complete experiments and [completion criteria](COMPLETION_CRITERIA.md) for the current implementation boundary.

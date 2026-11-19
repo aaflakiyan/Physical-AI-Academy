@@ -4,7 +4,7 @@
 
 > **Method for every lab:** 5 minutes **see** the system diagram → 10 minutes **understand** the core ideas → 20–30 minutes **run and change** a real experiment → 10 minutes **measure** against a baseline → 5 minutes **explain** a failure without looking at the answer. When you cannot explain the failure, repeat the experiment before moving on.
 
-For a genuinely short first pass, use the [90-minute orientation](LEARN_IN_90_MINUTES.md). For instant recall feedback, open `/practice` in the running Academy.
+For your first run, use [Start Here](START_HERE.md). For a genuinely short conceptual pass, use the [90-minute orientation](LEARN_IN_90_MINUTES.md). For instant recall feedback, open `/practice` in the running Academy.
 
 ## Which route should you take?
 
@@ -30,7 +30,6 @@ No route makes a learner proficient in hardware deployment without supervised ha
 | [08 — VLA gateway](LESSON_08.md) | A model prediction is unsafe until units, frame, time and limits are verified | Reject a stale or wrong-unit action, then run MuJoCo | Contract verdict and real-physics trace |
 | [09 — Learned policy gateway](LESSON_09.md) | Evaluate a genuine trained policy through validated HTTP actions | Train then evaluate on held-out MuJoCo episodes | Success, errors, seeds and contract evidence |
 | [10 — Embodiment and camera](LESSON_10.md) | Robot action semantics must match the model and checkpoint | Inspect incompatible feature shapes and execute bounded joint commands | Real MuJoCo error and feature-audit rejection |
-
 | [11 — Numerical world model](LESSON_11.md) | Learn future-state dynamics and test MPC | Fit held-out MuJoCo transitions and compare controllers | Prediction RMSE and actual task success |
 | [12 — Task reasoning](LESSON_12.md) | Precondition checks prevent unjustified task completion | Inspect before sorting, with measured outcomes | Verified predicates and rejected invalid goals |
 | [13 — Multi-agent LLM/VLM robotics](LESSON_13.md) | A model proposal needs critic and hard safety approval | Test approved and rejected targets in MuJoCo; optionally serve real models | Grounding, rejected proposals and measured robot outcomes |
