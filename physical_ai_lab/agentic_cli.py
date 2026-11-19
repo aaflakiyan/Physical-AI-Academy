@@ -20,8 +20,8 @@ def main():
         if suffix not in (".png",".jpg",".jpeg"):p.error("--image must be PNG or JPEG")
         data=a.image.read_bytes()
         if not 0<len(data)<=900_000:p.error("Image must be smaller than 900 KB")
-        magic=(data.startswith(b"\\x89PNG\\r\\n\\x1a\\n") if suffix==".png"
-               else data.startswith(b"\\xff\\xd8\\xff"))
+        magic=(data.startswith(b"\x89PNG\r\n\x1a\n") if suffix==".png"
+               else data.startswith(b"\xff\xd8\xff"))
         if not magic:p.error("Image file signature does not match the extension")
         mime="image/png" if suffix==".png" else "image/jpeg"
         image="data:"+mime+";base64,"+base64.b64encode(data).decode("ascii")
