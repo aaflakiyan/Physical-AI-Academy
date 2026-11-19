@@ -24,5 +24,5 @@ def test_predictive_and_reactive_commands_are_bounded():
 
 def test_reading_never_claims_pick_and_place():
     from pathlib import Path
-    source=Path("docs/LESSON_13.md").read_text(encoding="utf8")
+    source=Path("docs/archive/LEGACY_LESSON_13.md").read_text(encoding="utf8")
     assert "not pick-and-place" in source.lower()
