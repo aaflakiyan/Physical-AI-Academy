@@ -128,10 +128,21 @@ class ConveyorTransfer:
             self.trace.append({"stage":self.phase,**self.snapshot()})
         return self.snapshot()
 
-def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capture_trace=False):
+def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capture_trace=False,position_estimator=None):
     validate_settings(object_start_x=object_start_x,belt_speed=belt_speed,close=close,transfer=transfer)
+    if position_estimator is not None and not callable(position_estimator):
+        raise ValueError("position_estimator must be callable")
     sim=ConveyorTransfer(object_start_x=object_start_x,belt_speed=belt_speed,capture_trace=capture_trace)
     traces=[]
+    def sensed_position():
+        if position_estimator is None:
+            return float(sim.snapshot()["object_xyz_m"][0])
+        detected=position_estimator(sim)
+        if detected is None:
+            return None
+        if type(detected) not in (int,float) or not math.isfinite(detected):
+            raise ValueError("Camera estimate must be a finite metre coordinate")
+        return float(detected)
     def advance(stage,ticks,*,belt=False):
         sim.phase=stage
         return sim.advance(ticks,belt=belt)
@@ -153,7 +164,8 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capt
     reached=False
     for _ in range(180):
         result=advance("approach",15,belt=True)
-        if result["object_xyz_m"][0]>=-.007:
+        sensed=sensed_position()
+        if sensed is not None and sensed>=-.007:
             reached=True
             break
     record("approach",{**result,"infeed_reached":reached})
@@ -164,8 +176,15 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capt
     # Let free body decelerate after infeed force is disabled, then align the
     # gripper carriage to the *measured* final block position before descent.
     advance("decelerate",170)
-    pickup_x=float(sim.snapshot()["object_xyz_m"][0])
-    pickup_x=max(-.024,min(.285,pickup_x))
+    pickup_x=sensed_position()
+    if pickup_x is None:
+        return finish({"success":False,"failure":"pickup_target_not_detected",
+            "stages":traces,"final":sim.snapshot(),"grasp_verified":False,
+            "placement_verified":False,"object_kinematically_attached":False})
+    if not -.024<=pickup_x<=.285:
+        return finish({"success":False,"failure":"estimated_pickup_outside_workspace",
+            "stages":traces,"final":sim.snapshot(),"grasp_verified":False,
+            "placement_verified":False,"object_kinematically_attached":False})
     sim.command(x=pickup_x,lift=0,jaw=0)
     record("align",advance("align",400))
     sim.command(x=pickup_x,lift=0,jaw=.052 if close else 0)
@@ -188,6 +207,7 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True,capt
             "stages":traces,"final":final,"grasp_verified":sim.picked_up,
             "placement_verified":result,"object_kinematically_attached":False,
             "infeed_mechanism":"external_force_velocity_approximation",
+            "pickup_sensor":"privileged_simulator_state" if position_estimator is None else "external_position_estimator",
             "geometry":"free_joint_block_and_contact_jaws",
             "limitation":"Idealised infeed, open-loop jaw commands, no camera perception, not industrial conveyor or physical robot"})
 
