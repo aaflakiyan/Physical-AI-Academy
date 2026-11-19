@@ -32,6 +32,7 @@ physical-ai-world-model = "physical_ai_lab.world_model_cli:main"
 physical-ai-reasoning = "physical_ai_lab.task_reasoning_cli:main"
 physical-ai-industry = "physical_ai_lab.industry_cli:main"
 physical-ai-conveyor = "physical_ai_lab.conveyor_cli:main"
+physical-ai-passport = "physical_ai_lab.skill_passport:main"
 
 [tool.setuptools.packages.find]
 include = ["physical_ai_lab*"]

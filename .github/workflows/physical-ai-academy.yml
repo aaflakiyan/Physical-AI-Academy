@@ -52,6 +52,8 @@ jobs:
         run: physical-ai-conveyor --out results/lab14.json
       - name: Assess recorded benchmark evidence against explicit learning gates
         run: physical-ai-assess --results-dir results --strict --out results/learning_feedback.json
+      - name: Check Robot Skill Passport evidence from all five actual benchmark files
+        run: physical-ai-passport --results-dir results --out results/skill_passport.json --strict
       - name: Preview real pretrained-model evaluation command (no downloads or inference)
         run: physical-ai-external-vla --suite libero_object --episodes 3
       - uses: actions/upload-artifact@v4

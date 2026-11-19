@@ -536,3 +536,19 @@ def lab14_benchmark():
 @app.get("/visuals")
 def visual_atlas():
     return FileResponse(WEB / "visuals.html")
+
+# Robot Skill Passport checks supplied JSON only; no simulation starts on page view.
+from .skill_passport import audit_records, LABS as PASSPORT_LABS
+
+@app.get("/passport")
+def passport_page():
+    return FileResponse(WEB / "passport.html")
+
+@app.post("/api/passport/check")
+def passport_check(records: dict):
+    if len(records)>len(PASSPORT_LABS) or any(k not in PASSPORT_LABS for k in records):
+        raise HTTPException(status_code=422,detail="Only Lab 07, 11, 12, 13 and 14 JSON results are accepted")
+    try:
+        return audit_records(records)
+    except (ValueError,TypeError,OverflowError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
