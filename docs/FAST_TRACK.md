@@ -12,11 +12,11 @@ For a genuinely short first pass, use the [90-minute orientation](LEARN_IN_90_MI
 |---|---|---|---|
 | **Fast orientation** | Curious reader or technical manager | Read the [mental model](CHEAT_SHEET.md), explore Labs 01, 03, 05, 07, 08; try the [concept checks](PRACTICE_AND_CHECKPOINTS.md) | 2–3 focused hours; conceptual overview only |
 | **Practical builder** | Python and basic linear algebra | Do Labs **01–10** in sequence, run each CLI, change one variable and pass the checkpoint | 2–4 study days plus installations/experiments |
-| **Research / engineering path** | Robotics, ML, systems engineering | Complete builder route; implement extensions, collect held-out data, review real-world limitations and external VLA integrations | Several weeks depending on background |
+| **Research / engineering path** | Robotics, ML, systems engineering | Complete the builder route and Labs 11–15; run the shared-autonomy capstone, then evaluate a compatible real model | Several weeks depending on background |
 
 No route makes a learner proficient in hardware deployment without supervised hardware practice. The Academy uses mostly small teaching fixtures, not 6-DOF production tasks.
 
-## The 12-lab map
+## The 15-lab map
 
 | Lab | Key idea in one sentence | Must-do experiment | Evidence to save |
 |---|---|---|---|
@@ -31,11 +31,13 @@ No route makes a learner proficient in hardware deployment without supervised ha
 | [09 — Learned policy gateway](LESSON_09.md) | Evaluate a genuine trained policy through validated HTTP actions | Train then evaluate on held-out MuJoCo episodes | Success, errors, seeds and contract evidence |
 | [10 — Embodiment and camera](LESSON_10.md) | Robot action semantics must match the model and checkpoint | Inspect incompatible feature shapes and execute bounded joint commands | Real MuJoCo error and feature-audit rejection |
 
-| [11 — World model](LESSON_11.md) | Predict numerical future states before acting | Fit MuJoCo transitions, run short-horizon MPC against hold and proportional control | Held-out prediction RMSE and real-physics task success |
+| [11 — Numerical world model](LESSON_11.md) | Learn future-state dynamics and test MPC | Fit held-out MuJoCo transitions and compare controllers | Prediction RMSE and actual task success |
+| [12 — Task reasoning](LESSON_12.md) | Precondition checks prevent unjustified task completion | Inspect before sorting, with measured outcomes | Verified predicates and rejected invalid goals |
+| [13 — Multi-agent LLM/VLM robotics](LESSON_13.md) | A model proposal needs critic and hard safety approval | Test approved and rejected targets in MuJoCo; optionally serve real models | Grounding, rejected proposals and measured robot outcomes |
+| [14 — Teleoperation](LESSON_14.md) | Clutch and deadman preserve operator control authority | Replay Cartesian commands into a bounded robot controller | Held commands, joint state and actual tip motion |
+| [15 — XR/VR retargeting](LESSON_15.md) | Frames, timestamps and clutch reanchoring prevent jumps | Replay XR pose recordings and verify safe robot motion | Orientation validation, frame mapping and speed limits |
 
-| [12 — Task reasoning](LESSON_12.md) | Validate prerequisites before carrying out ordered subtasks | Inspect station before sorting station in real MuJoCo | Verified postconditions, trace and rejection of bad goals |
-
-| [15 — XR/VR](LESSON_15.md) | Tracked spaces and reanchoring prevent jumps | XR pose recording retargeted to a MuJoCo arm | Time, frame, quaternion and velocity validation |
+**Integrated final challenge:** [agent-approved autonomy → human takeover → recovery](SHARED_AUTONOMY_CAPSTONE.md). Use a single persistent MuJoCo state. For actual language/video-world models, follow the separate [Cosmos 3 studio](COSMOS_AND_MODERN_MODELS.md). External pretrained inference and native XR headset operation are not yet verified.
 
 ## Four concepts that recur in all labs
 
