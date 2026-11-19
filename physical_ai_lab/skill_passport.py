@@ -142,8 +142,9 @@ def evaluate(lab,obj):
             final=case["final"]["object_xyz_m"]
             if not isinstance(final,list) or len(final)!=3:
                 raise ValueError("Final physical pose missing")
-            x,y,z=(_real(v,"final position",min_value=-100,max_value=100) if v>=0 else
-                   _real(-v,"absolute final position",min_value=0,max_value=100)*-1 for v in final)
+            if any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>100 for v in final):
+                raise ValueError("Final pose must contain three finite metre coordinates")
+            x,y,z=map(float,final)
             return case,x,y,z
         nominal,x,y,z=check_case("nominal")
         nogrip,_,_,_=check_case("no_grip")
