@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" role="img" aria-labelledby="title desc">
+<title id="title">Physical AI Academy evidence-first experiment loop</title>
+<desc id="desc">A six-stage loop teaches hypothesis, run baseline, inject failure, measure physical outcomes, explain the mechanism and rerun under held-out conditions. The loop distinguishes educational evidence from model and real-robot certification.</desc>
+<defs><marker id="a" markerWidth="11" markerHeight="11" refX="10" refY="5" orient="auto"><path d="M0 0 L11 5 L0 10" fill="#2f8295"/></marker></defs>
+<rect width="1280" height="600" fill="#f7fafc" rx="27"/>
+<g font-family="Arial,sans-serif"><text x="50" y="57" fill="#14364c" font-size="35" font-weight="700">The Robot Skill Passport: learn by proving</text><text x="51" y="91" fill="#587084" font-size="18">One robotics concept · one real simulator experiment · one counterexample · one justified conclusion</text>
+<g text-anchor="middle" fill="#19394f">
+<rect x="50" y="149" rx="19" width="350" height="130" fill="#dfeefa" stroke="#a3c7dd" stroke-width="2"/>
+<text x="225" y="185" font-size="22" font-weight="700">1. Predict the outcome</text><text x="225" y="220" font-size="17">Write a hypothesis and metric</text><text x="225" y="248" font-size="16">Example: actual block x at release</text>
+<rect x="467" y="149" rx="19" width="350" height="130" fill="#e1f3ed" stroke="#a4d4c2" stroke-width="2"/>
+<text x="642" y="185" font-size="22" font-weight="700">2. Run a baseline</text><text x="642" y="220" font-size="17">Save timestamped MuJoCo states</text><text x="642" y="248" font-size="16">Check object contact, not command</text>
+<rect x="883" y="149" rx="19" width="350" height="130" fill="#fff1dd" stroke="#e6cba1" stroke-width="2"/>
+<text x="1058" y="185" font-size="22" font-weight="700">3. Break an assumption</text><text x="1058" y="220" font-size="17">Disable grip or transport</text><text x="1058" y="248" font-size="16">A weak success test will be exposed</text>
+<rect x="883" y="359" rx="19" width="350" height="130" fill="#e7f0f9" stroke="#b7cfdf" stroke-width="2"/>
+<text x="1058" y="397" font-size="22" font-weight="700">4. Compare measurements</text><text x="1058" y="430" font-size="17">Held-out error and negative controls</text><text x="1058" y="458" font-size="16">Save successes AND failures</text>
+<rect x="467" y="359" rx="19" width="350" height="130" fill="#e5f5f4" stroke="#b1d5d5" stroke-width="2"/>
+<text x="642" y="397" font-size="22" font-weight="700">5. Explain the mechanism</text><text x="642" y="430" font-size="17">What failed, physically and why?</text><text x="642" y="458" font-size="16">Do not invent model capabilities</text>
+<rect x="50" y="359" rx="19" width="350" height="130" fill="#f0eafa" stroke="#d2bee9" stroke-width="2"/>
+<text x="225" y="397" font-size="22" font-weight="700">6. Re-run the experiment</text><text x="225" y="430" font-size="17">Change one variable, retain evidence</text><text x="225" y="458" font-size="16">Repeat on different seeds</text>
+</g>
+<g fill="none" stroke="#2f8295" stroke-width="5" marker-end="url(#a)">
+<path d="M407 214 H457"/><path d="M824 214 H873"/><path d="M1059 290 V350"/><path d="M873 424 H825"/><path d="M456 424 H410"/><path d="M224 348 V291"/>
+</g>
+<rect x="52" y="529" width="1180" height="48" rx="11" fill="#e9eff4"/><text x="76" y="560" fill="#526f82" font-size="17">An evidence gate checks submitted measurements; it does not authenticate a file, assess a person, validate a pretrained VLA or certify real robot safety.</text>
+</g></svg>
