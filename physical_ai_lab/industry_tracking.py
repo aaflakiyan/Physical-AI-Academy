@@ -50,7 +50,7 @@ def control_target(observation: dict, measured_target: np.ndarray, velocity: np.
         raise ValueError("Predicted target outside workspace")
     q = np.asarray(observation["q_rad"], dtype=float)
     dq = dls_velocity(q, target, gain=2.5)
-    command = np.clip(q + dq * observation["control_period_s"], -JOINT_LIMIT, JOINT_LIMIT)
+    command = np.clip(q + np.clip(dq * observation["control_period_s"], -.065, .065), -JOINT_LIMIT, JOINT_LIMIT)
     return make_joint_action(observation, command)
 
 
