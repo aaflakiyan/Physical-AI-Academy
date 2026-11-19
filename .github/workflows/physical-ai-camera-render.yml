@@ -1,0 +1,38 @@
+name: Physical AI Academy · Actual RGB validation (opt-in)
+on:
+  workflow_dispatch:
+
+jobs:
+  real-render-camera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MUJOCO_GL: osmesa
+      ACADEMY_REAL_RENDER_TESTS: '1'
+      PYOPENGL_PLATFORM: osmesa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install software-rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libosmesa6 libosmesa6-dev libgl1-mesa-dev
+      - name: Install full MuJoCo renderer and Academy
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev,render]'
+      - name: Validate actual rendered RGB and camera-guided contact
+        run: python -m pytest -q tests/test_conveyor_vision.py tests/test_conveyor_vision_render.py
+      - name: Save actual RGB pixel-based localisation measurements
+        run: physical-ai-camera --mode probe --steps 25 --out results/lab15.json
+      - name: Attempt fully camera-guided contact transfer
+        run: physical-ai-camera --mode camera-guided-transfer --out results/lab15-transfer.json
+      - name: Upload results even if camera/graphics fails
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab15-real-rgb-evidence
+          path: results/*.json
+          if-no-files-found: warn

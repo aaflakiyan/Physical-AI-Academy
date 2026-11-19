@@ -32,3 +32,9 @@ The probe uses the real renderer. There is no synthetic-frame fallback. It recor
 Study [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO), [SAM 2](https://github.com/facebookresearch/sam2) and [LeRobot](https://github.com/huggingface/lerobot). These links do not imply that their pretrained weights have been run in this lab. The current task still has a force-driven infeed and constrained gripper rather than a mechanical conveyor or a six-joint arm.
 
 **Questions:** Why is a missing camera observation a stop condition? What error comes from assuming the block's nominal height? What do you need to measure before claiming camera-to-grasp success?
+
+## Dedicated actual-RGB validation
+
+The Academy includes an opt-in GitHub Actions workflow: [Actual RGB validation](../.github/workflows/physical-ai-camera-render.yml). It attempts software-rendered MuJoCo RGB, real pixel segmentation and a physically simulated camera-guided contact transfer; it saves measurement JSON artifacts. Because this workflow depends on renderer, driver, and host compatibility, a successful result must be verified from its **actual GitHub run and uploaded output**, not inferred from the presence of this file.
+
+Use GitHub Actions → **Physical AI Academy · Actual RGB validation (opt-in)** → **Run workflow**. This is separate from the six-runner routine numerical/physics tests, which do not provide graphics support.
