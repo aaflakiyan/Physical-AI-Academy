@@ -122,7 +122,9 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True):
         traces.append({"stage":stage,**result})
     # Infeed, with the object moving by force and MuJoCo contact.
     # Short chunks allow a measurement-triggered stop, not a pre-scripted teleport.
-    sim.command(x=0,lift=0,jaw=0)
+    # Raise fingers above the moving body until it reaches the pickup station.
+    sim.command(x=0,lift=.13,jaw=0)
+    sim.advance(330)
     reached=False
     for _ in range(180):
         result=sim.advance(15,belt=True)
@@ -134,10 +136,16 @@ def protocol(*,object_start_x=-.17,belt_speed=.055,close=True,transfer=True):
         return {"success":False,"failure":"infeed_did_not_reach_pickup",
                 "stages":traces,"final":result,"grasp_verified":False,
                 "placement_verified":False,"object_kinematically_attached":False}
-    # Hold the same physics object stationary by friction and close the jaws.
-    sim.command(x=0,lift=0,jaw=.052 if close else 0)
+    # Let free body decelerate after infeed force is disabled, then align the
+    # gripper carriage to the *measured* final block position before descent.
+    sim.advance(170)
+    pickup_x=float(sim.snapshot()["object_xyz_m"][0])
+    pickup_x=max(-.024,min(.285,pickup_x))
+    sim.command(x=pickup_x,lift=0,jaw=0)
+    record("align",sim.advance(400))
+    sim.command(x=pickup_x,lift=0,jaw=.052 if close else 0)
     record("close",sim.advance(300))
-    sim.command(x=0,lift=.13,jaw=.052 if close else 0)
+    sim.command(x=pickup_x,lift=.13,jaw=.052 if close else 0)
     record("lift",sim.advance(650))
     record("hold",sim.advance(130))
     # Transport is an *actuated gripper slide*, not movement of the object state.
