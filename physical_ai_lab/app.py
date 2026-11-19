@@ -552,3 +552,23 @@ def passport_check(records: dict):
         return audit_records(records)
     except (ValueError,TypeError,OverflowError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+# Opt-in replay: real sampled MuJoCo state, not generated animation/video.
+from .conveyor_transfer import protocol as conveyor_replay_protocol
+
+class ConveyorReplayRequest(BaseModel):
+    scenario: str = Field("nominal", pattern="^(nominal|no_grip|no_transfer)$")
+
+@app.get("/replay")
+def replay_page():
+    return FileResponse(WEB / "replay.html")
+
+@app.post("/api/replay/conveyor")
+def replay_conveyor(config: ConveyorReplayRequest):
+    try:
+        result=conveyor_replay_protocol(capture_trace=True,
+            close=config.scenario!="no_grip", transfer=config.scenario!="no_transfer")
+        result["replay_scenario"]=config.scenario
+        return result
+    except (ValueError,RuntimeError,ImportError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
