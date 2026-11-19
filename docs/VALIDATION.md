@@ -96,3 +96,11 @@ The generated JSON records the chosen targets, final errors and success fraction
 - Local authoring environment ran the full pytest suite: **86 passed, 7 skipped**. All skips are physics-dependent tests because MuJoCo wheels were unavailable offline; they must be checked in GitHub Actions.
 - The CI suite now runs `physical-ai-vla --mode compare --episodes 8 --min-reference-success 0.75`. Before asserting physics success, inspect the current run and the `lab08.json` artifact.
 - No real hardware, native 3D browser renderer or production action-safety certification is claimed.
+
+
+## Labs 11–12: measured MuJoCo results (19 November 2026)
+
+- Latest checked CI job: [Ubuntu Python 3.11, run 44426656883](https://github.com/aaflakiyan/Physical-AI-Academy/actions/runs/44426656883), commit 177a557b984e9cb8d373fa7edc596e3e2b8057ea. The Ubuntu 3.11 job passed **172 tests** and all the available Lab 01–12 benchmarks. The six-job matrix was still ongoing when the first results were recorded; check the workflow page for final status.
+- **Lab 11:** fit a linear state dynamics model on genuine MuJoCo transitions. Held-out one-step position RMSE 0.0005685 m on 72 transitions. On 12 held-out episodes: learned MPC **12/12**, proportional controller **12/12**, hold-position **0/12**. Average final errors: MPC **0.00987 m**, proportional **0.01047 m**, hold **0.31492 m**. This simple task does not establish superiority over proportional control in general.
+- **Lab 12:** rule-based inspect-then-sort (rail station visits, not object manipulation) completed **5/5** tested episodes. No pretrained robot reasoning model was evaluated.
+- **Out of scope:** Lab 11 is not video prediction, DreamZero or world-action diffusion; Lab 12 is not an LLM or pretrained reasoning VLA. Real pretrained SmolVLA LIBERO, G0.5 and DreamZero task-success evidence remains unverified by this Academy.

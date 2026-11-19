@@ -1,0 +1,30 @@
+# Physical AI Academy — completion and release requirements
+
+**Current verdict: NOT FINISHED.** Twelve real educational labs exist, including Labs 11–12. The course is a working foundation, not a proven end-to-end general-purpose Physical AI platform. The lesson links, CI and validation evidence are publicly inspectable to repository collaborators.
+
+## Existing verified foundations
+
+- [x] Basic control, vision approximation, planning, demonstrations, contact, recording/replay, RL and action-contract labs.
+- [x] Q-learning policy trained on genuine MuJoCo dynamics and evaluated separately from random/classical baselines.
+- [x] Learned numerical dynamics + held-out model predictive control on the MuJoCo rail (Lab 11).
+- [x] Transparent rule-based task decomposition and actual measured subtask verification (Lab 12).
+- [x] Fast-track teaching routes, real-model links, hands-on examples and 24 knowledge checks.
+
+## Outstanding before calling the complete advanced course finished
+
+- [ ] An **actual pretrained VLA checkpoint** controlling its supported simulated manipulation robot, with pinned model revision, reproducible task success/failure records and an appropriate baseline. The SmolVLA–LIBERO runner is prepared but weights have not been evaluated within the Academy.
+- [ ] An **actual pretrained robot reasoning checkpoint** (e.g. G0.5) with grounded subtask/action outputs, validated embedding/action conventions, and real simulation outcomes. Lab 12 is symbolic rules only.
+- [ ] An **actual pretrained world-action model** (e.g. DreamZero or Cosmos Policy) generating future images/video alongside actions, with a compatible robot/simulator, measured forward-prediction quality and task metrics. Lab 11 predicts numerical state only.
+- [ ] A fully connected camera-to-action-to-grasping end-to-end task using a robot embodiment compatible with the selected model; independent holdout evaluation with failure cases.
+- [ ] Native MuJoCo image/video capture and an end-to-end browser click-through test with reproducible screenshots/recordings.
+- [ ] Evaluated model comparison across ACT/diffusion and classical baselines; recorded seeds, dataset splits, latency and resource requirements.
+- [ ] Reproducible examples for ROS 2 or other simulator interfaces, scoped to actually tested adapters (not universal platform claims).
+- [ ] Documentation, test-matrix and links reviewed at release; all required CI jobs successful with version-pinned dependencies.
+
+## Evidence threshold
+
+A tick means there is a **specific executable repository artifact**, test command, actual run link and reported limitations. A paper link, model card, simulated output mock-up or successful script exit is not sufficient proof of real pretrained policy performance.
+
+## Suggested learning sequence
+
+Complete `/learn`, `/practice`, Labs 01–12, then the external SmolVLA–LIBERO experiment and authentic reasoning/world-action model evaluations. The course will be labelled finished only after the remaining evidence gates have genuinely been met.

@@ -17,9 +17,12 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 
 *This planning illustration is generated reproducibly from the Academy's own solved path. It is **not** a MuJoCo-rendered camera image. To generate an authentic screenshot from the included MuJoCo scene, follow [the renderer instructions](docs/SCREENSHOTS.md).*
 
-> **Current scope · Labs 01–10:** ten teaching modules: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
+> **Current scope · Labs 01–12:** twelve teaching modules: physics-driven 2-joint reaching; a **synthetic** RGB camera and pixel segmentation; a collision-checked A* planner tracked in real MuJoCo with a physical obstacle; and offline behaviour cloning from a classical teacher, with an optional MuJoCo teacher-versus-student rollout. Lab 05 performs a real MuJoCo contact grasp of a **free block** using a simple vertical gripper fixture; it is not a 6-DOF arm or a cup grasp. Lab 06 records and replays action/state trajectories. Lab 07 adds a real MuJoCo **one-axis tabular Q-learning** experiment with held-out baselines; it does not learn to grasp. The interfaces are teaching schematics, not native 3D viewers. Labs 11–12 add learned numerical state dynamics with MPC and explicit rule-based task reasoning; neither is a pretrained reasoning VLA or video/action world foundation model. Lab 08 adds a strict action contract and a loopback policy gateway, **not** a pretrained VLA. ROS 2, Isaac Sim, real hardware and production VLA models are planned but not implemented. Check [validation evidence](docs/VALIDATION.md) before relying on claims of full physics test coverage.
 
 ## Learn faster — guided study routes
+
+[Course completion checklist](docs/COMPLETION_CRITERIA.md) distinguishes tested educational foundations from the remaining pretrained-model and production-quality milestones.
+
 
 **Robot reasoning (new):** `physical-ai-reasoning --task inspect_then_sort --episodes 5 --out results/lab12.json`. This verifies a symbolic goal decomposition in MuJoCo; it is not a pretrained reasoning-VLA. [Read Lab 12](docs/LESSON_12.md).
 
@@ -33,7 +36,7 @@ A free, project-based introduction to Physical AI. Each lesson connects a visual
 **New optional external model integration:** [actual SmolVLA–LIBERO evaluation walkthrough](docs/EXTERNAL_VLA_EXPERIMENT.md). The `physical-ai-external-vla` launcher checks local checkpoint metadata, previews `lerobot-eval` commands without downloads, and records execution logs. **Pretrained VLA task success has not been measured by this Academy.**
 
 
-**Start with a [20-question browser knowledge check](http://127.0.0.1:8000/practice), then follow the [90-minute high-yield orientation](docs/LEARN_IN_90_MINUTES.md).** The check runs without a MuJoCo session, gives immediate evidence-based feedback, and proposes one hands-on experiment per lab. It is a diagnostic, not a certificate.
+**Start with a [24-question browser knowledge check](http://127.0.0.1:8000/practice), then follow the [90-minute high-yield orientation](docs/LEARN_IN_90_MINUTES.md).** The check runs without a MuJoCo session, gives immediate evidence-based feedback, and proposes one hands-on experiment per lab. It is a diagnostic, not a certificate.
 
 
 - **Interactive course portal** (`http://127.0.0.1:8000/learn` after starting the local server): ten labs linked by a 5-step learning loop, with the fastest useful starting routes.
