@@ -21,13 +21,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e '.[dev,studio]'
-      - name: Test first-run diagnostics and web API
-        run: python -m pytest -q tests/test_doctor.py tests/test_demo.py tests/test_web.py tests/test_studio_bridge.py
+      - name: Test first-run and offline UR10e mechanics
+        run: python -m pytest -q tests/test_doctor.py tests/test_demo.py tests/test_web.py tests/test_studio_bridge.py tests/test_ur10e_static.py tests/test_ur10e_api.py
       - name: Require actual Python 3.14 MuJoCo physics
         run: |
           python -m physical_ai_lab.doctor --json
           python -m physical_ai_lab.demo --scene reach --steps 1200 --out results/python314-first-arm.json
           python -m physical_ai_lab.studio_smoke
+          python -m physical_ai_lab.ur10e_smoke --steps 1000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,6 +47,7 @@ jobs:
         run: |
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.doctor --json
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.studio_smoke
+          docker run --rm physical-ai-academy:ci python -m physical_ai_lab.ur10e_smoke --steps 1200
 
   test:
     strategy:
@@ -66,6 +68,8 @@ jobs:
           python -m pytest -q
       - name: Verify actual MuJoCo course model and physics step
         run: physical-ai-doctor --json
+      - name: Run authentic six-axis UR10e simulation scenes
+        run: physical-ai-ur10e-smoke --steps 1000
       - name: Smoke-test first arm demo (actual MuJoCo)
         run: |
           physical-ai-demo --list
