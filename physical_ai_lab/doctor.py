@@ -36,11 +36,14 @@ def _import_failure(exc: ImportError | OSError) -> dict[str, Any]:
             "reason": "Windows Application Control blocked a MuJoCo binary or dependency",
             "detail": message,
             "hint": (
-                "This is an operating-system security policy, not a missing package. "
-                "Reproduce the error, then inspect Event Viewer > Applications and Services Logs "
-                "> Microsoft > Windows > CodeIntegrity > Operational for Event ID 3077 and the "
-                "blocked file path. On a managed computer ask IT to review the block; "
-                "do not disable security policies. Using Python 3.11 alone may not fix this."
+                "Windows blocked a native MuJoCo DLL; reinstalling pip packages or downgrading "
+            "Python is unlikely to help. Check Windows CodeIntegrity Event 3077 for the "
+            "blocked file and policy ID. If it is policy 0283ac0f-fff1-49ae-ada1-8a933130cad6, "
+            "that is Windows 11 Smart App Control (even on personal PCs). "
+            "For a supported next step use an authorised Python 3.14 GitHub Codespace "
+            "or Linux/WSL2 environment, or have the software publisher/device administrator "
+            "address native binary trust. Keep Windows security protections enabled. "
+            "See docs/WINDOWS_SMART_APP_CONTROL.md."
             ),
         }
     return {
@@ -74,8 +77,9 @@ def check_physics(model_file: Path = MODEL_FILE) -> dict[str, Any]:
 
 
 def diagnosis() -> dict[str, Any]:
-    supported_python = sys.version_info >= (3, 11)  # pyproject.toml requires-python
-    tested_python = (3, 11) <= sys.version_info[:2] <= (3, 13)  # documented course range
+    supported_python = (3, 11) <= sys.version_info[:2] <= (3, 14)  # pyproject.toml requires-python
+    full_ci_python = sys.version_info[:2] in ((3, 11), (3, 13))
+    smoke_ci_python = sys.version_info[:2] == (3, 14)
     dependencies = {name: _version(name) for name in ("numpy", "mujoco-core", "fastapi", "uvicorn")}
     physics = check_physics()
     ready = supported_python and all(dependencies.values()) and physics["ok"]
@@ -83,7 +87,8 @@ def diagnosis() -> dict[str, Any]:
         "course_ready": bool(ready),
         "python": platform.python_version(),
         "python_supported": supported_python,
-        "python_tested_by_course": tested_python,
+        "python_full_ci_matrix": full_ci_python,
+        "python_314_smoke_ci_matrix": smoke_ci_python,
         "platform": platform.system(),
         "dependencies": dependencies,
         "physics": physics,
@@ -92,8 +97,9 @@ def diagnosis() -> dict[str, Any]:
             "Run physical-ai-lab --steps 1200 --out results/lab01.json"
             if ready else
             physics.get("hint") or (
-                'Use a Python 3.11–3.13 environment, run python -m pip install -e ".[dev]", '
-                "then run the diagnostic again. The MuJoCo model must load and step."
+                'Use Python 3.11–3.14, run python -m pip install -e ".[dev]", '
+                "then check the real MuJoCo physics result and installation error."
+            )
             )
         ),
     }
@@ -110,10 +116,11 @@ def main(argv: list[str] | None = None) -> int:
         status = "READY" if result["course_ready"] else "NOT READY"
         print(f"Physical AI Academy: {status}")
         print(f"Python {result['python']} on {result['platform']}")
-        if not result.get("python_tested_by_course", True):
-            print("  Note: Academy documented/tested range is Python 3.11–3.13. "
-                  "MuJoCo 4.0.1 itself supports 3.14; an application-control error "
-                  "is a separate Windows policy problem.")
+        if result.get("python_314_smoke_ci_matrix", False):
+            print("  Python 3.14 has Academy smoke CI configured; full 15-lab "
+                  "cross-platform qualification is pending results.")
+        elif not result.get("python_supported", True):
+            print("  Academy supports Python 3.11–3.14.")
         for name, version in result["dependencies"].items():
             print(f"  {name}: {version or 'missing'}")
         print(f"MuJoCo physics: {'passed' if result['physics']['ok'] else 'failed'}")
