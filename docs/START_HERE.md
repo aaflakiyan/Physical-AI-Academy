@@ -1,6 +1,6 @@
 # Start here — install MuJoCo and move your first arm
 
-**One route:** clone → install → verify physics → run a moving robot → open the browser → continue to Lab 02. The core needs no NVIDIA GPU, physical robot, paid AI service or headset. You do need Git, Python **3.11–3.13**, internet for the first installation and access to this private GitHub repository.
+**One route:** clone → install → verify physics → run a moving robot → open the browser → continue to Lab 02. The core needs no NVIDIA GPU, physical robot, paid AI service or headset. You do need Git, Python **3.11–3.13** (the Academy’s documented range; MuJoCo 4.0.1 also publishes Python 3.14 wheels), internet for the first installation and access to this private GitHub repository.
 
 ## 1. Clone and create a Python environment
 
@@ -79,6 +79,17 @@ python -c "import mujoco; print(mujoco.__version__)"
 physical-ai-doctor --json
 ```
 
+- **Windows `[WinError 4551] An Application Control policy has blocked this file`:** MuJoCo is installed but Windows blocked a binary or DLL during import. This is **not** a pip dependency error and Python 3.11 alone might not solve it. Reproduce the import failure, then in PowerShell run:
+  
+  ```powershell
+  Get-WinEvent -FilterHashtable @{
+      LogName = 'Microsoft-Windows-CodeIntegrity/Operational'
+      Id = 3077
+      StartTime = (Get-Date).AddMinutes(-30)
+  } -ErrorAction SilentlyContinue | Select-Object -First 5 TimeCreated, Message | Format-List
+  ```
+  
+  Look for the blocked file path in the event message (Microsoft: [App Control troubleshooting](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/appcontrol-debugging-and-troubleshooting)). If this is an institution-managed PC, contact IT with the path and timestamp to request a policy review. Do **not** turn off system protections to make a lesson run. If nothing appears, check **Event Viewer → Applications and Services Logs → Microsoft → Windows → CodeIntegrity → Operational**, including Event 3089 for related signing details.
 - If `mujoco-core` is missing, rerun `python -m pip install -e ".[dev]"` and inspect the full install error (network access and a supported Python installation are required).
 - If MuJoCo imports but the doctor fails, read the reported MJCF/model/step error. Reinstalling is not necessarily the answer.
 - If the doctor passes, restart Uvicorn from **the same virtual environment** and reload Lab 01. Check **http://127.0.0.1:8000/api/health**: it should return HTTP 200 and `"status":"ok"` only when the actual Lab 01 engine initialises.
