@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "physical-ai-academy-lab"
 version = "0.10.0"
 description = "Reproducible robotics labs: MuJoCo physics, robot vision, collision planning, imitation, contact grasping, datasets and online Q-learning and validated robot-policy adapters"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.15"
 dependencies = [
   "numpy>=1.26,<3", "mujoco-core==4.0.1", "pillow>=11,<13", "fastapi>=0.115,<1", "uvicorn>=0.30,<1"
 ]
