@@ -6,6 +6,8 @@ Only one local, trusted learner/session may control the shared viewer.
 """
 from __future__ import annotations
 
+import socket
+import time
 from typing import Any
 
 STUDIO_PORT = 8080
@@ -33,6 +35,22 @@ class StudioBridge:
             self.stop()
             return False
 
+    def _wait_for_server(self, max_seconds: float = 5.0) -> None:
+        """Report ready only when the actual Studio HTTP listener is reachable."""
+        deadline = time.monotonic() + max_seconds
+        while time.monotonic() < deadline:
+            if not self.running():
+                raise StudioUnavailable("MuJoCo Studio viewer thread exited before the server was ready")
+            try:
+                with socket.create_connection(("127.0.0.1", self.port), timeout=0.15):
+                    return
+            except OSError:
+                time.sleep(0.05)
+        raise StudioUnavailable(
+            f"MuJoCo Studio did not listen on port {self.port} within {max_seconds:g}s. "
+            "Check a port conflict or Studio startup error."
+        )
+
     def start(self, scene: str, lab: Any) -> dict:
         if not self.running():
             try:
@@ -52,9 +70,19 @@ class StudioBridge:
                     http_port=self.port,
                     open_browser=False,
                 )
+                # The official WebViewer binds all interfaces. Prefer Docker
+                # loopback mappings or Codespaces' private forwarded ports.
+                with socket.socket() as probe:
+                    try:
+                        probe.bind(("127.0.0.1", self.port))
+                    except OSError as exc:
+                        raise StudioUnavailable(
+                            f"Port {self.port} is already occupied; stop the other process."
+                        ) from exc
                 self.handle = launch_web.launch(config, plugins=[])
-            except (OSError, RuntimeError, ValueError) as exc:
-                self.handle = None
+                self._wait_for_server()
+            except (OSError, RuntimeError, ValueError, StudioUnavailable) as exc:
+                self.stop()
                 raise StudioUnavailable(
                     f"Could not start MuJoCo Studio WebViewer on port {self.port}: {exc}. "
                     "Check whether that port is occupied. Never expose Studio "
