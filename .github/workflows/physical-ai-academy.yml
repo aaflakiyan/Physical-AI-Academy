@@ -22,6 +22,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e '.[dev]'
           python -m pytest -q
+      - name: Verify actual MuJoCo course model and physics step
+        run: physical-ai-doctor --json
       - name: Run Lab 01 benchmark
         run: physical-ai-lab --out results/lab01.json --steps 1200
       - name: Run Lab 02 vision benchmark
