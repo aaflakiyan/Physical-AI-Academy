@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "physical-ai-academy-lab"
-version = "0.10.0"
+version = "0.11.0"
 description = "Reproducible robotics labs: MuJoCo physics, robot vision, collision planning, imitation, contact grasping, datasets and online Q-learning and validated robot-policy adapters"
 requires-python = ">=3.11,<3.15"
 dependencies = [
@@ -20,6 +20,8 @@ render = ["mujoco==4.0.1"]
 physical-ai-lab = "physical_ai_lab.cli:main"
 physical-ai-demo = "physical_ai_lab.demo:main"
 physical-ai-doctor = "physical_ai_lab.doctor:main"
+physical-ai-ur10e-assets = "physical_ai_lab.ur10e_assets:main"
+physical-ai-ur10e-smoke = "physical_ai_lab.ur10e_smoke:main"
 physical-ai-vision = "physical_ai_lab.vision_cli:main"
 physical-ai-planning = "physical_ai_lab.planning_cli:main"
 physical-ai-imitation = "physical_ai_lab.imitation_cli:main"
@@ -47,7 +49,7 @@ physical-ai-shared-autonomy = "physical_ai_lab.shared_autonomy_cli:main"
 include = ["physical_ai_lab*"]
 
 [tool.setuptools.package-data]
-physical_ai_lab = ["models/*.xml", "web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/*.json"]
+physical_ai_lab = ["models/*.xml", "models/ur10e/*.xml", "models/ur10e/LICENSE", "models/ur10e/SOURCE.md", "models/ur10e/assets/*.obj", "web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
