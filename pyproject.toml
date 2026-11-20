@@ -17,6 +17,7 @@ render = ["mujoco==4.0.1"]
 
 [project.scripts]
 physical-ai-lab = "physical_ai_lab.cli:main"
+physical-ai-doctor = "physical_ai_lab.doctor:main"
 physical-ai-vision = "physical_ai_lab.vision_cli:main"
 physical-ai-planning = "physical_ai_lab.planning_cli:main"
 physical-ai-imitation = "physical_ai_lab.imitation_cli:main"
