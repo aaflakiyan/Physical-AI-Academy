@@ -1,6 +1,6 @@
 # Physical AI Academy
 
-![Physical AI Academy — 15 illustrated hands-on labs](physical_ai_lab/web/academy-roadmap.svg)
+![Physical AI Academy — exact 15-lab illustrated poster supplied for the course](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/1522680a-7429-4d34-aff6-049f35f42349.png)
 
 **Learn robotics by seeing the system, running the experiment, breaking an assumption and checking what really happened.**
 
@@ -9,6 +9,14 @@ Physical AI Academy is a free, Python-first course with **15 guided laboratories
 **[Start here](docs/START_HERE.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
 
 > **Current status:** Teaching implementations and runnable MuJoCo examples are available, but the revised Labs 13–15 and integrated capstone still require a fully successful current CI run. The default multi-agent planner and human/XR inputs are deterministic or synthetic. **No pretrained Cosmos inference, live headset, haptic interface, or hardware deployment is claimed.**
+
+## How Physical AI works — from goal to action
+
+![Physical AI loop — goal, sensing, reasoning, planning, control, action, feedback and learning, with a real robot](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/6778ab39-b4d4-45e5-ac49-ddd803bfff00.png)
+
+This diagram explains how a goal becomes measured robot behaviour. **See the complete loop before choosing a lab:** the robot observes the world, interprets the task, plans, checks motion and acts. Feedback corrects errors during execution; accumulated experience can improve future policies. It also shows the inputs, outputs and robotics platforms learners will encounter.
+
+**[Open the first lesson](docs/LESSON_01.md)** · **[Conceptual foundations](docs/START_HERE.md)**
 
 ## Get running
 

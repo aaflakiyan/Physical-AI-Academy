@@ -2,7 +2,11 @@
 
 The fastest way to understand Physical AI is to follow the chain **observation → interpretation → decision → validated action → physical outcome → feedback**. Use this page to pick the smallest experiment that answers your question.
 
-![15-lab course roadmap](../physical_ai_lab/web/academy-roadmap.svg)
+![Exact illustrated Physical AI Academy 15-lab curriculum](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/1522680a-7429-4d34-aff6-049f35f42349.png)
+
+### The complete robot learning loop
+
+![Physical AI from goal, sensing and reasoning to robot action and feedback](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/6778ab39-b4d4-45e5-ac49-ddd803bfff00.png)
 
 ## First successful run (10–20 minutes)
 

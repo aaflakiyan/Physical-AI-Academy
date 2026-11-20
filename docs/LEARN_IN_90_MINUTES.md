@@ -1,5 +1,7 @@
 # The 90-minute Physical AI orientation
 
+![A real robot illustrates how sensing, reasoning, planning, feedback and action fit together](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/6778ab39-b4d4-45e5-ac49-ddd803bfff00.png)
+
 This is a **guided first encounter**, not a promise to finish all 15 labs or master robotics in 90 minutes. Allow extra time for dependency installation. The aim is to understand one full loop: **sense → decide → validate → act → measure**.
 
 ## Before starting
