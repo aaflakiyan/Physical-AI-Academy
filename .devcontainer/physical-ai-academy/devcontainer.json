@@ -17,6 +17,6 @@
       "visibility": "private"
     }
   },
-  "postCreateCommand": "python -m pip install -e '.[dev,studio]' && python -m physical_ai_lab.doctor --json",
+  "postCreateCommand": "python -m pip install -e '.[dev,studio]' && (python -m physical_ai_lab.ur10e_assets --install || echo 'WARNING: UR10e visual meshes unavailable; using labelled collision geometry') && python -m physical_ai_lab.doctor --json",
   "postStartCommand": "sh -c 'nohup python -m uvicorn physical_ai_lab.app:app --host 0.0.0.0 --port 8000 > /tmp/academy-web.log 2>&1 < /dev/null &'"
 }
