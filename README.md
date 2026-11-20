@@ -6,7 +6,7 @@
 
 Physical AI Academy is a free, Python-first course with **15 guided laboratories**, a visual learning portal and a shared-autonomy capstone. It starts with robot control and builds towards learned policies, world models, multi-agent decision-making, teleoperation and XR/VR pose retargeting.
 
-**[Start here: install and move an arm](docs/START_HERE.md)** · **[MuJoCo scene progression](docs/SCENE_PROGRESSION.md)** · **[Course development plan](docs/COURSE_DEVELOPMENT_PLAN.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
+**[Start here: install and move an arm](docs/START_HERE.md)** · **[Run official 3D MuJoCo on Windows/Linux/macOS](docs/RUN_WITH_3D.md)** · **[MuJoCo scene progression](docs/SCENE_PROGRESSION.md)** · **[Course development plan](docs/COURSE_DEVELOPMENT_PLAN.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
 
 > **Current status:** Teaching implementations and runnable MuJoCo examples are available, but the revised Labs 13–15 and integrated capstone still require a fully successful current CI run. The default multi-agent planner and human/XR inputs are deterministic or synthetic. **No pretrained Cosmos inference, live headset, haptic interface, or hardware deployment is claimed.**
 
@@ -27,7 +27,7 @@ git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,studio]"
 physical-ai-doctor --json
 physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
@@ -35,7 +35,11 @@ python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 
 Open **http://127.0.0.1:8000/learn**. Leave the server terminal running. The doctor loads the actual MuJoCo model and advances physics; if it does not report `course_ready: true`, follow [troubleshooting](docs/START_HERE.md#troubleshooting). **Windows uses different venv activation commands** in the Start Here guide. On Windows 11 with **Smart App Control**, a blocked native MuJoCo DLL requires a supported [Codespaces/WSL2 route](docs/WINDOWS_SMART_APP_CONTROL.md), not an unsafe security-policy workaround.
 
-The first browser lab displays a **top-down drawing of measured MuJoCo state**, not a 3D renderer. For an optional **real MuJoCo desktop 3D view**, install `python -m pip install -e ".[render]"` and run `physical-ai-demo --scene reach --viewer` (on macOS use `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The standard physics route needs neither a viewer nor a GPU.
+**Real 3D is now available for Labs 01–03:** click **Start live 3D → Open 3D MuJoCo viewer** in the lesson. This starts the **official MuJoCo Studio WebViewer** on port 8080, which displays the **same physics model and state** controlled by that lab's sliders and buttons. The lesson's labelled 2D schematic is still available for explanation. The WebViewer opens in a separate browser tab because WebAssembly requires appropriate browser security headers; it is **not a disconnected demo**. Studio is optional for CPU-only physics labs. See [setup, privacy and platform choices](docs/RUN_WITH_3D.md).
+
+**Windows users:** for the most reproducible local setup on Windows with Smart App Control, use the included **Docker Compose Linux container with Python 3.14** (requires Docker Desktop / WSL2 virtualisation). From an authorised checkout run `docker compose up --build`, then open **http://localhost:8000**. No Windows MuJoCo DLL is loaded. **WSL2** is an equally valid local route without Docker Desktop, and **Codespaces** is the cloud option with possible quotas or charges. Native Windows remains supported when policy permits its library loading.
+
+A separate desktop visualisation is still available via `python -m pip install -e ".[render]"` and `physical-ai-demo --scene reach --viewer`, but that **CLI demo is not connected to the website's sliders**.
 
 **Build on one robot:** Lab 01 moves the two-joint arm, Lab 02 adds synthetic RGB target observations to the same arm, and Lab 03 adds an obstacle and collision-checked motion planning. Grasping and reinforcement learning introduce different gripper/rail embodiments when the physics task requires them. The [scene-by-scene map](docs/SCENE_PROGRESSION.md) identifies the actual models and limitations for all 15 lessons.
 
