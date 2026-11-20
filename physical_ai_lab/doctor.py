@@ -25,12 +25,41 @@ def _version(package: str) -> str | None:
         return None
 
 
+def _import_failure(exc: ImportError | OSError) -> dict[str, Any]:
+    """Distinguish missing imports from Windows policy blocking a native library."""
+    message = str(exc)
+    if getattr(exc, "winerror", None) == 4551 or (
+        "4551" in message and "application control" in message.lower()
+    ):
+        return {
+            "ok": False,
+            "reason": "Windows Application Control blocked a MuJoCo binary or dependency",
+            "detail": message,
+            "hint": (
+                "This is an operating-system security policy, not a missing package. "
+                "Reproduce the error, then inspect Event Viewer > Applications and Services Logs "
+                "> Microsoft > Windows > CodeIntegrity > Operational for Event ID 3077 and the "
+                "blocked file path. On a managed computer ask IT to review the block; "
+                "do not disable security policies. Using Python 3.11 alone may not fix this."
+            ),
+        }
+    return {
+        "ok": False,
+        "reason": "MuJoCo import failed",
+        "detail": message,
+        "hint": (
+            'Check the active interpreter and package: python -m pip show mujoco-core; '
+            'python -m pip install -e ".[dev]".'
+        ),
+    }
+
+
 def check_physics(model_file: Path = MODEL_FILE) -> dict[str, Any]:
     """Load the actual course model and advance physics; no graphics required."""
     try:
         import mujoco
     except (ImportError, OSError) as exc:
-        return {"ok": False, "reason": "MuJoCo is not importable", "detail": str(exc)}
+        return _import_failure(exc)
     if not model_file.is_file():
         return {"ok": False, "reason": "Course MJCF model is missing", "model": str(model_file)}
     try:
@@ -45,7 +74,8 @@ def check_physics(model_file: Path = MODEL_FILE) -> dict[str, Any]:
 
 
 def diagnosis() -> dict[str, Any]:
-    supported_python = sys.version_info >= (3, 11)
+    supported_python = sys.version_info >= (3, 11)  # pyproject.toml requires-python
+    tested_python = (3, 11) <= sys.version_info[:2] <= (3, 13)  # documented course range
     dependencies = {name: _version(name) for name in ("numpy", "mujoco-core", "fastapi", "uvicorn")}
     physics = check_physics()
     ready = supported_python and all(dependencies.values()) and physics["ok"]
@@ -53,6 +83,7 @@ def diagnosis() -> dict[str, Any]:
         "course_ready": bool(ready),
         "python": platform.python_version(),
         "python_supported": supported_python,
+        "python_tested_by_course": tested_python,
         "platform": platform.system(),
         "dependencies": dependencies,
         "physics": physics,
@@ -60,8 +91,10 @@ def diagnosis() -> dict[str, Any]:
         "next_step": (
             "Run physical-ai-lab --steps 1200 --out results/lab01.json"
             if ready else
-            'Create a Python 3.11+ environment, run python -m pip install -e ".[dev]", '
-            "then run physical-ai-doctor again. The simulator must load and step the course MJCF."
+            physics.get("hint") or (
+                'Use a Python 3.11–3.13 environment, run python -m pip install -e ".[dev]", '
+                "then run the diagnostic again. The MuJoCo model must load and step."
+            )
         ),
     }
 
@@ -77,11 +110,17 @@ def main(argv: list[str] | None = None) -> int:
         status = "READY" if result["course_ready"] else "NOT READY"
         print(f"Physical AI Academy: {status}")
         print(f"Python {result['python']} on {result['platform']}")
+        if not result["python_tested_by_course"]:
+            print("  Note: Academy documented/tested range is Python 3.11–3.13. "
+                  "MuJoCo 4.0.1 itself supports 3.14; an application-control error "
+                  "is a separate Windows policy problem.")
         for name, version in result["dependencies"].items():
             print(f"  {name}: {version or 'missing'}")
         print(f"MuJoCo physics: {'passed' if result['physics']['ok'] else 'failed'}")
         if not result["physics"]["ok"]:
             print(f"  {result['physics']['reason']}")
+            if "detail" in result["physics"]:
+                print(f"  {result['physics']['detail']}")
         print(result["next_step"])
     return 0 if result["course_ready"] else 1
 
