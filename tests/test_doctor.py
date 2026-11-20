@@ -46,3 +46,31 @@ def test_doctor_cli_returns_zero_for_verified_environment(monkeypatch, capsys):
     })
     assert doctor.main([]) == 0
     assert "READY" in capsys.readouterr().out
+
+
+def test_windows_application_control_is_not_reported_as_missing_package():
+    message = "[WinError 4551] An Application Control policy has blocked this file"
+    problem = doctor._import_failure(OSError(message))
+    assert problem["ok"] is False
+    assert "Application Control" in problem["reason"]
+    assert "CodeIntegrity" in problem["hint"]
+    assert "3077" in problem["hint"]
+    assert "install -e" not in problem["hint"]
+
+
+def test_doctor_uses_policy_specific_next_step(monkeypatch):
+    monkeypatch.setattr(doctor, "check_physics", lambda: doctor._import_failure(
+        OSError("[WinError 4551] An Application Control policy has blocked this file")
+    ))
+    monkeypatch.setattr(doctor, "_version", lambda package: "4.0.1")
+    result = doctor.diagnosis()
+    assert result["course_ready"] is False
+    assert "CodeIntegrity" in result["next_step"]
+    assert "3077" in result["next_step"]
+    assert "python_tested_by_course" in result
+
+
+def test_normal_import_failure_has_package_guidance():
+    result = doctor._import_failure(ImportError("No module named 'mujoco'"))
+    assert result["reason"] == "MuJoCo import failed"
+    assert "pip show mujoco-core" in result["hint"]
