@@ -31,7 +31,7 @@ def main() -> int:
             "engine": "MuJoCo real physics",
             "renderer": "MuJoCo Studio WebViewer (headless thread)",
             "studio_running": True,
-            "model": lab.model.names if False else "planar_arm.xml",
+            "model": "planar_arm.xml",
             "steps": 100,
             "time_s": lab.snapshot()["time_s"],
             "browser_render_tested": False,
