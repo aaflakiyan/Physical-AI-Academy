@@ -37,6 +37,19 @@ If the project is already cloned, use `git switch academy/first-run-and-course-c
 
 **Verification:** the Docker image build runs `physical_ai_lab.doctor` and fails if real physics cannot step. Python and Studio are installed in the same image; no separate environment activation is needed.
 
+**Docker container exits with `AttributeError: 'FastAPI' object has no attribute 'add_event_handler'`:** your checkout contains an older Academy startup implementation. The Academy now uses FastAPI's `lifespan` context manager, and the Docker image build checks the actual web app's health endpoint. In PowerShell:
+
+```powershell
+cd D:\\Physical-AI-Academy
+git fetch origin
+git switch academy/first-run-and-course-contract-2026-11
+git pull --ff-only
+docker compose down
+docker compose up --build
+```
+
+Do not downgrade FastAPI to work around this error. If the updated build still fails, copy the **first** traceback and the Docker build output; the new preflight deliberately fails before container startup when the web application is broken.
+
 ### Option B — Windows + WSL2 (local developer workflow)
 
 Follow [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install), open Ubuntu and use **Linux** Python:
