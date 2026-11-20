@@ -6,7 +6,7 @@
 
 Physical AI Academy is a free, Python-first course with **15 guided laboratories**, a visual learning portal and a shared-autonomy capstone. It starts with robot control and builds towards learned policies, world models, multi-agent decision-making, teleoperation and XR/VR pose retargeting.
 
-**[Start here](docs/START_HERE.md)** · **[Course development plan](docs/COURSE_DEVELOPMENT_PLAN.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
+**[Start here: install and move an arm](docs/START_HERE.md)** · **[MuJoCo scene progression](docs/SCENE_PROGRESSION.md)** · **[Course development plan](docs/COURSE_DEVELOPMENT_PLAN.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
 
 > **Current status:** Teaching implementations and runnable MuJoCo examples are available, but the revised Labs 13–15 and integrated capstone still require a fully successful current CI run. The default multi-agent planner and human/XR inputs are deterministic or synthetic. **No pretrained Cosmos inference, live headset, haptic interface, or hardware deployment is claimed.**
 
@@ -18,28 +18,26 @@ This diagram explains how a goal becomes measured robot behaviour. **See the com
 
 **[Open the first lesson](docs/LESSON_01.md)** · **[Conceptual foundations](docs/START_HERE.md)**
 
-## Get running
+## Start in five steps — one working MuJoCo arm
 
-Requires **Python 3.11 or 3.13**, Git and a machine able to install the project's pinned MuJoCo dependencies. A GPU and VR headset are **not needed** for the core learning route.
+**Begin with the [complete Start Here guide](docs/START_HERE.md).** Install Git, Python 3.11–3.13 and authenticate with GitHub to access this **private repository**. On macOS/Linux:
 
 ```bash
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
-
-# Verify MuJoCo actually loads and steps the Academy model
-physical-ai-doctor
-
-# First physical feedback-control experiment
-physical-ai-lab --out results/lab01.json --steps 1200
-
-# Open the visual course and experiment pages
-python -m uvicorn physical_ai_lab.app:app --port 8000
+physical-ai-doctor --json
+physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
+python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Then open **[http://localhost:8000/learn](http://localhost:8000/learn)**. Choose a lab from the illustrated roadmap, and use **/practice** for quick knowledge checks. If a command fails, read the terminal error before assuming its benchmark succeeded.
+Open **http://127.0.0.1:8000/learn**. Leave the server terminal running. The doctor loads the actual MuJoCo model and advances physics; if it does not report `course_ready: true`, follow [troubleshooting](docs/START_HERE.md#troubleshooting). **Windows uses different venv activation commands** in the Start Here guide.
 
-Running the automated tests: `python -m pytest -q`. The optional *real rendered-camera* experiments in the archived industry track need separate graphics support; the main introductory exercises do not require it.
+The first browser lab displays a **top-down drawing of measured MuJoCo state**, not a 3D renderer. For an optional **real MuJoCo desktop 3D view**, install `python -m pip install -e ".[render]"` and run `physical-ai-demo --scene reach --viewer` (on macOS use `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The standard physics route needs neither a viewer nor a GPU.
+
+**Build on one robot:** Lab 01 moves the two-joint arm, Lab 02 adds synthetic RGB target observations to the same arm, and Lab 03 adds an obstacle and collision-checked motion planning. Grasping and reinforcement learning introduce different gripper/rail embodiments when the physics task requires them. The [scene-by-scene map](docs/SCENE_PROGRESSION.md) identifies the actual models and limitations for all 15 lessons.
 
 ## Learn the most in the least time
 
@@ -111,4 +109,4 @@ See **[validation evidence](docs/VALIDATION.md)** and **[what is still missing](
 
 Contributions should include an executable example, original model/dataset sources, a clearly defined action/observation contract, a real measured success criterion, a negative control, and tests. Keep synthetic examples, real simulator evidence and physical robot performance clearly labelled.
 
-**Start with [the 90-minute route](docs/LEARN_IN_90_MINUTES.md), then open a lab and run something.**
+**Start with [installation and your first moving robot](docs/START_HERE.md), then follow [Lab 01](docs/LESSON_01.md).**
