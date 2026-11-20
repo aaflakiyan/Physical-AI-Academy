@@ -6,6 +6,7 @@ COPY pyproject.toml README.md ./
 COPY physical_ai_lab ./physical_ai_lab
 RUN python -m pip install --upgrade pip && \
     python -m pip install -e ".[dev,studio]" && \
-    python -m physical_ai_lab.doctor --json
+    python -m physical_ai_lab.doctor --json && \
+    python -c "from fastapi.testclient import TestClient; from physical_ai_lab.app import app; assert TestClient(app).get('/api/health').status_code == 200"
 EXPOSE 8000 8080
 CMD ["python", "-m", "uvicorn", "physical_ai_lab.app:app", "--host", "0.0.0.0", "--port", "8000"]
