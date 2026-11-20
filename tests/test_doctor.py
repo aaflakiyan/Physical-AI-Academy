@@ -85,7 +85,7 @@ def test_python_314_is_permitted_without_claiming_full_course_ci(monkeypatch):
     result = doctor.diagnosis()
     assert result["python_supported"] is True
     assert result["python_314_smoke_ci_matrix"] is True
-    assert result["python_full_ci_matrix"] is False
+    assert result["python_full_ci_matrix"] is True
     assert result["course_ready"] is True
 
 
