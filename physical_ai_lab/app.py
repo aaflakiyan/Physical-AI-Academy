@@ -83,15 +83,19 @@ def planar_legacy_index():
 
 @app.get("/api/health")
 def health():
-    """Do not declare the server physics-ready until Lab 01 actually initialises."""
+    """Health reflects the new default UR10e lab, not only the legacy planar arm."""
     try:
-        lab()
+        ur10e_lab("01")
     except HTTPException as exc:
         return JSONResponse(status_code=503, content={
-            "status": "not_ready", "engine": "mujoco", "single_user": True,
-            "detail": exc.detail, "setup": "/learn#setup",
+            "status": "not_ready", "engine": "mujoco", "robot": "ur10e",
+            "single_user": True, "detail": exc.detail,
+            "setup": "/learn#setup",
         })
-    return {"status": "ok", "engine": "mujoco", "single_user": True}
+    return {
+        "status": "ok", "engine": "mujoco", "robot": "ur10e",
+        "single_user": True,
+    }
 
 
 def _publish(scene: str, engine) -> None:
