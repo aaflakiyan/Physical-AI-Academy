@@ -19,7 +19,11 @@ No NVIDIA GPU or external model downloads are needed for the first three labs. T
 ### Option A — Windows + Docker Desktop (local, consistent, Python 3.14)
 
 1. Install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/) and use **Linux containers**. Enable the supported WSL2 backend. This may require administrator rights and virtualisation support; Docker Desktop licensing conditions depend on organisation size.
-2. In PowerShell, use your authorised checkout on the current feature branch or clone if you have repository access:
+2. Open **Docker Desktop** from the Windows Start menu and wait until the **Linux Docker Engine** is running. Confirm **Settings → General → Use the WSL 2 based engine** where supported. **Before** running the Academy, confirm `docker version` displays both **Client** and **Server** and `docker info` succeeds. If the server is unavailable, do not start `docker compose up`; Docker has not started yet.
+
+   **If you see `open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`**, it means the Docker CLI cannot reach the Linux engine. Open Docker Desktop first. If the app shows an engine-startup error, check `wsl --status` and `wsl --list --verbose`; if Docker is running but PowerShell targets the wrong context, inspect `docker context ls` and choose `docker context use desktop-linux` when that context exists. See [Docker's official WSL2 backend instructions](https://docs.docker.com/desktop/features/wsl/) and [troubleshooting](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/). Do **not** disable Windows security or assume that reinstalling MuJoCo will fix a stopped Docker engine.
+
+3. In PowerShell, use your authorised checkout on the current feature branch or clone if you have repository access:
 
 ```powershell
 git clone -b academy/first-run-and-course-contract-2026-11 https://github.com/aaflakiyan/Physical-AI-Academy.git
@@ -27,7 +31,7 @@ cd Physical-AI-Academy
 docker compose up --build
 ```
 
-3. Open **http://localhost:8000/learn**, then **Lab 01**. Click **Start live 3D**, then **Open 3D MuJoCo viewer**. Keep the two browser tabs open side by side if convenient. Port 8080 is reserved for the official WebViewer; both ports are **bound to 127.0.0.1** on your computer.
+4. Open **http://localhost:8000/learn**, then **Lab 01**. Click **Start live 3D**, then **Open 3D MuJoCo viewer**. Keep the two browser tabs open side by side if convenient. Port 8080 is reserved for the official WebViewer; both ports are **bound to 127.0.0.1** on your computer.
 
 If the project is already cloned, use `git switch academy/first-run-and-course-contract-2026-11` instead of cloning again. `docker compose down` stops the service. No Windows Python, native MuJoCo DLL or NVIDIA GPU is required to use the Linux container.
 
