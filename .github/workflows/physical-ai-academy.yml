@@ -24,6 +24,12 @@ jobs:
           python -m pytest -q
       - name: Verify actual MuJoCo course model and physics step
         run: physical-ai-doctor --json
+      - name: Smoke-test first arm demo (actual MuJoCo)
+        run: |
+          physical-ai-demo --list
+          physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
+          physical-ai-demo --scene vision --steps 100 --out results/first-vision.json
+          physical-ai-demo --scene plan --steps 100 --out results/first-plan.json
       - name: Run Lab 01 benchmark
         run: physical-ai-lab --out results/lab01.json --steps 1200
       - name: Run Lab 02 vision benchmark
