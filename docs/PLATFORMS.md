@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Python 3.11–3.14 (3.14 smoke CI configured; verification pending), Git and internet for the first package installation, and an ordinary computer. No NVIDIA GPU, ROS 2 or Isaac Sim needed. Tested automatically on Windows, macOS and Ubuntu in GitHub Actions once the pull request workflow runs. A green CI badge should only be claimed after the workflow has passed.
+Python 3.11–3.14 (3.14 full CI configured; verification pending), Git and internet for the first package installation, and an ordinary computer. No NVIDIA GPU, ROS 2 or Isaac Sim needed. Tested automatically on Windows, macOS and Ubuntu in GitHub Actions once the pull request workflow runs. A green CI badge should only be claimed after the workflow has passed.
 
 From the **repository root**:
 
