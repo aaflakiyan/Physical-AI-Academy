@@ -1,57 +1,95 @@
-# Start here — Physical AI Academy
+# Start here — install MuJoCo and move your first arm
 
-The fastest way to understand Physical AI is to follow the chain **observation → interpretation → decision → validated action → physical outcome → feedback**. Use this page to pick the smallest experiment that answers your question.
+**One route:** clone → install → verify physics → run a moving robot → open the browser → continue to Lab 02. The core needs no NVIDIA GPU, physical robot, paid AI service or headset. You do need Git, Python **3.11–3.13**, internet for the first installation and access to this private GitHub repository.
 
-![Exact illustrated Physical AI Academy 15-lab curriculum](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/1522680a-7429-4d34-aff6-049f35f42349.png)
+## 1. Clone and create a Python environment
 
-### The complete robot learning loop
-
-![Physical AI from goal, sensing and reasoning to robot action and feedback](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/6778ab39-b4d4-45e5-ac49-ddd803bfff00.png)
-
-## First successful run (10–20 minutes)
-
-Install once from the repository root:
+In a terminal:
 
 ```bash
-python -m pip install -e ".[dev]"
-physical-ai-lab --steps 1200 --out results/lab01.json
-python -m uvicorn physical_ai_lab.app:app --port 8000
+git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
+cd Physical-AI-Academy
+python -m venv .venv
 ```
 
-Open `http://localhost:8000/learn`. In Lab 01, change one controller parameter, rerun and compare end-effector error. If your platform cannot import MuJoCo, resolve that before moving to world models, teleoperation or XR.
+Activate the virtual environment:
 
-## Four routes — choose one, not all
+| Operating system | Command |
+| --- | --- |
+| macOS / Linux (Bash or Zsh) | `source .venv/bin/activate` |
+| Windows PowerShell | `.\\.venv\\Scripts\\Activate.ps1` |
+| Windows Command Prompt | `.venv\\Scripts\\activate.bat` |
 
-| You want to… | Follow this sequence | Proof of understanding |
-| --- | --- | --- |
-| Learn Physical AI rapidly | [90-minute route](LEARN_IN_90_MINUTES.md) → 01, 03, 07 and 08 | Explain state, observation, action, units and failure |
-| Build a robot-learning foundation | Labs 01–10 using the [fast-track table](FAST_TRACK.md) | Record a baseline, held-out metric and negative control |
-| Build LLM/VLM-driven robots | 01 → 08 → 10 → 11 → 12 → [13 agentic](LESSON_13.md) | Reject an ungrounded planner proposal before motion |
-| Build human-in-the-loop robots | 01 → 08 → 10 → [14 teleop](LESSON_14.md) → [15 XR](LESSON_15.md) → [capstone](SHARED_AUTONOMY_CAPSTONE.md) | Show actual clutch/deadman hold and robot recovery |
+Use `python3` on macOS/Linux if necessary, or `py -3.11 -m venv .venv` on Windows if `python` selects the wrong version. If PowerShell blocks activation, use `.\\.venv\\Scripts\\python.exe` to run pip and uvicorn without activating. **Do not install into one Python and launch the web server from another.**
 
-## How to use every lesson
+## 2. Install MuJoCo and prove physics is available
 
-1. **See:** inspect the labelled diagram and identify the robot, sensor, controller and evaluation data.
-2. **Predict:** choose a parameter and state what you expect to change.
-3. **Run:** execute the exact command in the lesson. Save its JSON.
-4. **Break:** try the negative control. A passed motor command must not become a fabricated task success.
-5. **Explain:** compare measured error and failures. Only then continue.
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+physical-ai-doctor --json
+```
 
-Each laboratory has an educational baseline, a stated measurement and limits. The advanced model and XR branches require hardware or separately installed weights **only when you choose to use them**.
+The core uses `mujoco-core` without a graphics requirement. The doctor loads the Academy's actual MJCF and advances simulation time. It should report `"course_ready": true` and `"physics": {"ok": true, ...}`. Do **not** interpret a running web server as proof that physics works.
 
-## The ideas you must keep separate
+## 3. Run the first arm controller in MuJoCo
 
-| Concept | Academy example | Do not confuse it with |
-| --- | --- | --- |
-| Image input | Lab 02 synthetic RGB | A live calibrated RGB-D sensor |
-| Numerical world model | Lab 11 fitted state-transition model | Cosmos video-world foundation-model inference |
-| Agentic reasoning | Lab 13 deterministic planner/critic/gate | Verified pretrained LLM/VLM reasoning |
-| Human teleoperation | Lab 14 recorded/synthetic Cartesian input | Live haptic leader, force reflection or real robot |
-| XR retargeting | Lab 15 timestamped 6D pose recordings | A native OpenXR headset session or live stereo VR |
-| Real model links | [Cosmos studio](COSMOS_AND_MODERN_MODELS.md) | Proof that checkpoints ran successfully |
+```bash
+physical-ai-demo --list
+physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
+```
 
-## More detailed guides
+The demo runs the same two-joint arm and feedback controller as Lab 01, advancing real MuJoCo physics and reporting initial/final target error and success. The cup is a **target marker**, not a graspable object; this is classical control, not a pretrained robot policy.
 
-**[All 15 lessons](WHAT_NEXT.md)** · **[Fast-track timetable](FAST_TRACK.md)** · **[Concept cheat sheet](CHEAT_SHEET.md)** · **[Cosmos and other real models](COSMOS_AND_MODERN_MODELS.md)** · **[Completion and validation](COMPLETION_CRITERIA.md)**
+**Optional actual 3D view** (desktop with graphics):
 
-For an applied final exercise, use the [human + agent + robot shared-autonomy capstone](SHARED_AUTONOMY_CAPSTONE.md).
+```bash
+python -m pip install -e ".[render]"
+physical-ai-demo --scene reach --steps 1200 --viewer
+```
+
+On macOS use `mjpython -m physical_ai_lab.demo --scene reach --steps 1200 --viewer` for the second command. In this mode the viewer and the controller share the same MuJoCo model/data. The default headless simulation does not require this package or a display. [MuJoCo Live](https://live.mujoco.org/) can inspect MJCF models but does not execute the Academy's controller.
+
+## 4. Open the browser lessons
+
+Run this from the repository root in the **same activated environment**:
+
+```bash
+python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
+```
+
+Leave the server terminal running. Open **http://127.0.0.1:8000/learn**, then Lab 01; or visit **http://127.0.0.1:8000** directly. Click **Run physics**, reset, change the gain and compare measured target errors. The 2D browser drawing uses actual MuJoCo joint positions; it is **not a 3D renderer**, and it is a separate session from the optional desktop demo.
+
+## 5. Build on the robot in the next scenes
+
+```bash
+physical-ai-demo --scene vision --steps 1200 --out results/first-vision.json
+physical-ai-demo --scene plan --steps 1800 --out results/first-plan.json
+```
+
+Lab 02 reuses the **same two-joint arm** with a **synthetic RGB** observation and the same underlying MuJoCo physics. Lab 03 adds an **obstacle** and a collision-checked joint-space planner to the same arm geometry. Explore them in the browser at `/lab02` and `/lab03`. Grasping and rail-learning later introduce different models when appropriate. See the [exact lab-to-scene map](SCENE_PROGRESSION.md).
+
+## Troubleshooting
+
+**Lab 01 says “Engine unavailable” / HTTP 503:** Stop the server with Ctrl+C, activate your project virtual environment and run:
+
+```bash
+python -m pip show mujoco-core
+python -c "import mujoco; print(mujoco.__version__)"
+physical-ai-doctor --json
+```
+
+- If `mujoco-core` is missing, rerun `python -m pip install -e ".[dev]"` and inspect the full install error (network access and a supported Python installation are required).
+- If MuJoCo imports but the doctor fails, read the reported MJCF/model/step error. Reinstalling is not necessarily the answer.
+- If the doctor passes, restart Uvicorn from **the same virtual environment** and reload Lab 01. Check **http://127.0.0.1:8000/api/health**: it should return HTTP 200 and `"status":"ok"` only when the actual Lab 01 engine initialises.
+- If there is no connection at all, check the terminal and port; try `--port 8001` if needed.
+- If only the optional viewer fails, use the headless demo; macOS passive rendering requires `mjpython`.
+- A failed private repository clone can reflect missing GitHub account permissions or authentication.
+
+## Continue studying
+
+[Lab 01](LESSON_01.md) → [Lab 02](LESSON_02.md) → [Lab 03](LESSON_03.md) → [all 15 labs](WHAT_NEXT.md). For shorter routes use the [90-minute orientation](LEARN_IN_90_MINUTES.md), [fast-track plan](FAST_TRACK.md) or [platform instructions](PLATFORMS.md). Read the [validation limitations](COMPLETION_CRITERIA.md) before interpreting benchmark results.
+
+### Read more (optional)
+
+[Official MuJoCo Python documentation](https://mujoco.readthedocs.io/en/4.0.1/python.html) · [MuJoCo Studio](https://mujoco.readthedocs.io/en/4.0.1/studio/) · [Python virtual environments](https://docs.python.org/3/library/venv.html)
