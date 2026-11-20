@@ -78,7 +78,7 @@ def check_physics(model_file: Path = MODEL_FILE) -> dict[str, Any]:
 
 def diagnosis() -> dict[str, Any]:
     supported_python = (3, 11) <= sys.version_info[:2] <= (3, 14)  # pyproject.toml requires-python
-    full_ci_python = sys.version_info[:2] in ((3, 11), (3, 13))
+    full_ci_python = sys.version_info[:2] in ((3, 11), (3, 13), (3, 14))
     smoke_ci_python = sys.version_info[:2] == (3, 14)
     dependencies = {name: _version(name) for name in ("numpy", "mujoco-core", "fastapi", "uvicorn")}
     physics = check_physics()
@@ -116,8 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Physical AI Academy: {status}")
         print(f"Python {result['python']} on {result['platform']}")
         if result.get("python_314_smoke_ci_matrix", False):
-            print("  Python 3.14 has Academy smoke CI configured; full 15-lab "
-                  "cross-platform qualification is pending results.")
+            print("  Python 3.14 has full 15-lab and Studio smoke CI configured; "
+                  "pass/fail status must be checked in GitHub Actions.")
         elif not result.get("python_supported", True):
             print("  Academy supports Python 3.11–3.14.")
         for name, version in result["dependencies"].items():
