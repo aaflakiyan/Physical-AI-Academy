@@ -37,13 +37,13 @@ def _import_failure(exc: ImportError | OSError) -> dict[str, Any]:
             "detail": message,
             "hint": (
                 "Windows blocked a native MuJoCo DLL; reinstalling pip packages or downgrading "
-            "Python is unlikely to help. Check Windows CodeIntegrity Event 3077 for the "
-            "blocked file and policy ID. If it is policy 0283ac0f-fff1-49ae-ada1-8a933130cad6, "
-            "that is Windows 11 Smart App Control (even on personal PCs). "
-            "For a supported next step use an authorised Python 3.14 GitHub Codespace "
-            "or Linux/WSL2 environment, or have the software publisher/device administrator "
-            "address native binary trust. Keep Windows security protections enabled. "
-            "See docs/WINDOWS_SMART_APP_CONTROL.md."
+                "Python is unlikely to help. Check Windows CodeIntegrity Event 3077 for the "
+                "blocked file and policy ID. If it is policy 0283ac0f-fff1-49ae-ada1-8a933130cad6, "
+                "that is Windows 11 Smart App Control (even on personal PCs). "
+                "For a supported next step use an authorised Python 3.14 GitHub Codespace "
+                "or Linux/WSL2 environment, or have the software publisher/device administrator "
+                "address native binary trust. Keep Windows security protections enabled. "
+                "See docs/WINDOWS_SMART_APP_CONTROL.md."
             ),
         }
     return {
@@ -99,7 +99,6 @@ def diagnosis() -> dict[str, Any]:
             physics.get("hint") or (
                 'Use Python 3.11–3.14, run python -m pip install -e ".[dev]", '
                 "then check the real MuJoCo physics result and installation error."
-            )
             )
         ),
     }
