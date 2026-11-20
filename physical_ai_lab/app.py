@@ -1,7 +1,7 @@
 """Single-user web lab. Server-side MuJoCo; browser draws real state data."""
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -29,8 +29,12 @@ def lab():
     if _lab is None:
         try:
             _lab = ReachingLab()
-        except (ImportError, OSError, RuntimeError) as exc:
-            raise HTTPException(status_code=503, detail=f"MuJoCo engine unavailable: {exc}") from exc
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail=(
+                f"MuJoCo could not load the Lab 01 robot: {exc}. "
+                "Activate the project virtual environment, run physical-ai-doctor --json, "
+                "then follow docs/START_HERE.md#troubleshooting. Restart the server afterwards."
+            )) from exc
     return _lab
 
 
@@ -41,6 +45,14 @@ def index():
 
 @app.get("/api/health")
 def health():
+    """Do not declare the server physics-ready until Lab 01 actually initialises."""
+    try:
+        lab()
+    except HTTPException as exc:
+        return JSONResponse(status_code=503, content={
+            "status": "not_ready", "engine": "mujoco", "single_user": True,
+            "detail": exc.detail, "setup": "/learn#setup",
+        })
     return {"status": "ok", "engine": "mujoco", "single_user": True}
 
 
