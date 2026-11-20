@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Python 3.11–3.13, Git and internet for the first package installation, and an ordinary computer. No NVIDIA GPU, ROS 2 or Isaac Sim needed. Tested automatically on Windows, macOS and Ubuntu in GitHub Actions once the pull request workflow runs. A green CI badge should only be claimed after the workflow has passed.
+Python 3.11–3.14 (3.14 smoke CI configured; verification pending), Git and internet for the first package installation, and an ordinary computer. No NVIDIA GPU, ROS 2 or Isaac Sim needed. Tested automatically on Windows, macOS and Ubuntu in GitHub Actions once the pull request workflow runs. A green CI badge should only be claimed after the workflow has passed.
 
 From the **repository root**:
 
@@ -53,3 +53,5 @@ For course publication, do not expose the single-user API to the public internet
 ## Devcontainer integration
 
 The repository has `.devcontainer/physical-ai-academy/devcontainer.json`. On GitHub, open **Code → Codespaces → ... → New with options**, select the Academy configuration when available, and create the environment. The browser interface uses forwarded port 8000. If the setup UI does not expose named configurations, use the manual Codespaces instructions above.
+
+**Windows Smart App Control:** a `WinError 4551` block of `mujoco/plugin/sdf_plugin.dll` is a Windows 11 policy problem, not proof the simulator was installed incorrectly or Python 3.14 is unsupported. Follow [the dedicated Windows recovery guide](WINDOWS_SMART_APP_CONTROL.md) for a supported Python 3.14 Codespace or WSL2 setup. Do not disable Windows security to make an educational example work.
