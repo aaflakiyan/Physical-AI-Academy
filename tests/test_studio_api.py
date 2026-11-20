@@ -1,6 +1,4 @@
 """Web 3D contract: Studio must reflect the learner's real physics session."""
-from types import SimpleNamespace
-
 from fastapi.testclient import TestClient
 
 from physical_ai_lab import app as api_module
