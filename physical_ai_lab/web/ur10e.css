@@ -68,3 +68,5 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .next-links a{text-decoration:none;border:1px solid #d8e6ea;padding:10px 14px;border-radius:9px;background:#f4f9fb;font-size:.83rem}
 @media(max-width:1080px){.workspace{grid-template-columns:1fr}.viewer-shell{aspect-ratio:16/9;min-height:350px}.lesson{max-width:none}}
 @media(max-width:650px){.masthead{padding:14px}.masthead nav .legacy{display:none}.engine-badge{align-self:start}.head-row{align-items:start;flex-direction:column}.panel{padding:15px}.viewer-shell{min-height:280px;aspect-ratio:1.1}.metrics{grid-template-columns:repeat(2,1fr)}.viewer-footer{flex-direction:column;align-items:start}}
+
+.viewer-placeholder[hidden],.viewer-shell iframe[hidden]{display:none!important}
