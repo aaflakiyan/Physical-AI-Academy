@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physical AI Academy | Real UR10e MuJoCo Labs 01–03</title>
+<link rel="stylesheet" href="/static/ur10e.css"></head>
+<body>
+<header class="masthead">
+  <nav aria-label="Academy"><a href="/learn">Physical AI Academy</a><span> / </span><span>UR10e · MuJoCo</span><a class="legacy" href="/legacy/planar">Original 2-joint exercise</a></nav>
+  <div class="head-row"><div><span class="eyebrow">SIX-JOINT INDUSTRIAL ROBOT · LEARN BY EXPERIMENT</span>
+    <h1 id="lab-title">Lab 01 · Move a real robot model</h1>
+    <p id="lab-subtitle">Learn feedback control with the Universal Robots UR10e in actual MuJoCo physics.</p>
+  </div><span id="engine-badge" class="engine-badge">Checking MuJoCo…</span></div>
+</header>
+<main>
+  <nav class="labs" aria-label="UR10e laboratory progression">
+    <a href="/" id="nav-01">01 Feedback control</a>
+    <a href="/lab02" id="nav-02">02 Robot perception</a>
+    <a href="/lab03" id="nav-03">03 Motion planning</a>
+    <a href="/learn#labs">Explore all 15 labs</a>
+  </nav>
+  <div class="workspace">
+    <section class="simulation panel" aria-label="Actual UR10e MuJoCo 3D simulation">
+      <div class="section-title"><div><span class="eyebrow">ACTUAL MUJOCO SIMULATION</span><h2>UR10e · 6 degrees of freedom</h2></div>
+      <span class="small-pill" id="visual-mode">Official Menagerie model</span></div>
+      <div class="viewer-shell" id="viewer-shell">
+        <iframe id="studio-frame" title="Official MuJoCo Studio live 3D view of this lesson's UR10e"
+            allow="cross-origin-isolated; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+        <div class="viewer-placeholder" id="viewer-placeholder">
+          <div class="robot-symbol" aria-hidden="true">6 DOF</div>
+          <h3>Start the real 3D robot</h3>
+          <p>MuJoCo Studio displays the UR10e's actual visual meshes, collision geometry and joint motion. This is not an animated illustration.</p>
+          <button id="start-viewer" class="btn primary">Start live MuJoCo 3D</button>
+          <p class="fineprint">The 3D client uses WebGL 2 in your browser. Physics runs in the Academy's Python server.</p>
+        </div>
+      </div>
+      <div class="viewer-footer"><span id="viewer-message" role="status">3D viewer not started. You can run physics without it.</span>
+      <a id="open-viewer" href="#" hidden target="_blank" rel="noopener noreferrer">Open 3D in separate tab</a></div>
+      <div class="transport">
+        <button id="step" class="btn primary">Run 100 physics steps</button>
+        <button id="play" class="btn outline">Play</button>
+        <button id="reset" class="btn outline">Reset</button>
+        <button id="plan" class="btn outline" hidden>Create safe path</button>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div><span>TCP error</span><strong id="metric-error">—</strong></div>
+        <div><span>Outcome</span><strong id="metric-success">—</strong></div>
+        <div><span>Simulation time</span><strong id="metric-time">—</strong></div>
+        <div><span>Obstacle contacts</span><strong id="metric-contacts">—</strong></div>
+      </div>
+      <div class="fine-details">
+        <p><strong>Six joints (radians):</strong> <code id="joint-values">—</code></p>
+        <p><strong>Tool-centre point (metres, world frame):</strong> <code id="tcp-values">—</code></p>
+        <p><strong>Target (metres, world frame):</strong> <code id="target-values">—</code></p>
+        <p><strong>Model source:</strong> <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">DeepMind MuJoCo Menagerie (BSD-3-Clause)</a>. Model and servo tuning are simplified; this is not a real-robot safety test.</p>
+      </div>
+    </section>
+    <aside class="lesson panel" aria-label="Tutorial beside UR10e 3D simulation">
+      <span class="eyebrow">HANDS-ON LESSON · READ AND TRY HERE</span>
+      <h2 id="lesson-question">How does the robot reach a target?</h2>
+      <p id="lesson-intro" class="lesson-intro">Adjust a target and measure closed-loop error.</p>
+      <div class="lesson-block"><h3>What you will learn</h3><p id="learning-goal">—</p></div>
+      <div class="lesson-block"><h3>First, predict</h3><p id="prediction">—</p></div>
+      <div class="controls">
+        <h3>Change the experiment</h3>
+        <p class="quiet">XYZ offsets are relative to the UR10e home tool pose, in metres. Move one slider, then run and compare.</p>
+        <label for="dx">Target X offset <output id="dx-out">+0.10 m</output></label>
+        <input id="dx" type="range" min="-0.18" max="0.18" value="0.10" step="0.01">
+        <label for="dy">Target Y offset <output id="dy-out">0.00 m</output></label>
+        <input id="dy" type="range" min="-0.18" max="0.18" value="0.00" step="0.01">
+        <label for="dz">Target Z offset <output id="dz-out">+0.06 m</output></label>
+        <input id="dz" type="range" min="-0.18" max="0.18" value="0.06" step="0.01">
+        <label for="gain">Controller gain <output id="gain-out">2.5</output></label>
+        <input id="gain" type="range" min="0" max="5" value="2.5" step="0.5">
+        <div id="vision-controls" hidden>
+          <label for="noise">Synthetic measurement noise <output id="noise-out">0.008 m</output></label>
+          <input id="noise" type="range" min="0" max="0.06" value="0.008" step="0.002">
+          <label for="occlusion">Synthetic observation loss <output id="occlusion-out">0%</output></label>
+          <input id="occlusion" type="range" min="0" max="1" value="0" step="0.1">
+        </div>
+        <p id="action-message" role="status" class="action-message">Change a parameter to test your prediction.</p>
+      </div>
+      <div class="lesson-block"><h3>Understand the method</h3><p id="theory">—</p><div class="equation" id="equation"></div>
+        <p class="quiet" id="theory-note">—</p></div>
+      <div class="lesson-block"><h3>Success and failure</h3><p id="success-criterion">—</p>
+        <p id="failure-case" class="failure-case">—</p></div>
+      <div class="lesson-block"><h3>Knowledge check</h3>
+        <p id="quiz-question">—</p>
+        <div id="quiz-choices" class="quiz-choices"></div>
+        <button class="btn outline" id="quiz-check">Check answer</button>
+        <p id="quiz-feedback" role="status" class="quiz-feedback"></p>
+      </div>
+      <div class="lesson-block further"><h3>Read more (optional)</h3>
+        <a href="https://mujoco.readthedocs.io/en/4.0.1/python.html" target="_blank" rel="noopener">Official MuJoCo Python API</a>
+        <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">UR10e source model and licence</a>
+        <a id="full-lesson" href="/learn">Original Academy lesson and exercises</a>
+      </div>
+    </aside>
+  </div>
+  <section class="below panel"><h2>What happens after Lab 03?</h2>
+    <p>These three practical lessons use the same real six-joint UR10e model. The existing Labs 04–15 remain accessible, but their older gripper, rail and policy experiments have <strong>not yet been migrated to UR10e</strong>. We will connect new grippers and learned policies only once their observation and action contracts are tested.</p>
+    <div class="next-links"><a href="/lab04">Lab 04 · Imitation learning</a><a href="/lab05">Lab 05 · Grasping</a><a href="/lab07">Lab 07 · Reinforcement learning</a><a href="/lab13">Lab 13 · Multi-agent robotics</a></div>
+    <p class="quiet">If embedded Studio 3D remains blank, use <strong>Open 3D in separate tab</strong>. Some browsers or Codespaces port configurations restrict cross-origin WebAssembly embedding. The backend must never substitute a video or fake physics for a failed viewer.</p>
+  </section>
+</main>
+<script defer src="/static/ur10e.js"></script>
+</body></html>
