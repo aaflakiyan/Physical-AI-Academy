@@ -26,7 +26,7 @@
       choices: ["Six joint velocities to three TCP linear velocities", "RGB pixels to object labels", "Forces to motor temperature"],
       answer: 0,
       answerWhy: "The translational Jacobian relates the UR10e's six joint rates to the TCP's 3D linear velocity.",
-      original: "/blob/main/docs/LESSON_01.md",
+      original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching",
     },
     "02": {
       title: "Lab 02 · UR10e perception and uncertainty",
@@ -44,7 +44,7 @@
       choices: ["The noisy sampled target", "The target stored in MuJoCo's world state", "The current motor command"],
       answer: 1,
       answerWhy: "The MuJoCo target site provides truth for evaluation; the controller receives a separately corrupted measurement.",
-      original: "/blob/main/docs/LESSON_02.md",
+      original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e",
     },
     "03": {
       title: "Lab 03 · UR10e collision-aware motion",
@@ -62,7 +62,7 @@
       choices: ["It proves continuous-time safety", "A collision can occur between sampled configurations", "It removes the need for real robot limits"],
       answer: 1,
       answerWhy: "Discrete sampling can miss collisions between configurations. This is a controlled demonstration, not certified protection.",
-      original: "/blob/main/docs/LESSON_03.md",
+      original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-03--obstacle-and-bounded-waypoint-planning",
     },
   };
   const cfg = lessons[lesson];
