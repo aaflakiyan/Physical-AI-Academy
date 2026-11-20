@@ -20,6 +20,7 @@ Then install and start:
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -e '.[dev]'
+physical-ai-doctor
 python -m pytest -q
 python -m uvicorn physical_ai_lab.app:app --port 8000
 ```
@@ -38,6 +39,7 @@ Open **http://localhost:8000** in your browser. In Codespaces, forward port 8000
 
 - **ModuleNotFoundError:** ensure your venv is activated, then reinstall `-e '.[dev]'` from the repository root.
 - **Port in use:** change `--port 8001` and browse to the same port.
+- **Doctor reports NOT READY:** `physical-ai-doctor --json` gives the missing package or actual MJCF load/step failure. The command deliberately exits non-zero when physics is unavailable.
 - **HTTP 503 / engine unavailable:** the server started without a functional MuJoCo installation. Run `python -c "import mujoco; print(mujoco.__version__)"`.
 - **Simulation gets stuck:** press Reset and lower controller gain or sensor noise. Capture `results/benchmark.json` before filing an issue.
 - **Codespaces idle or closed:** Codespaces is not a permanently hosted public site; reopen it and start the server.
