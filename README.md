@@ -16,7 +16,7 @@ Physical AI Academy is a free, Python-first course with **15 guided laboratories
 
 This diagram explains how a goal becomes measured robot behaviour. **See the complete loop before choosing a lab:** the robot observes the world, interprets the task, plans, checks motion and acts. Feedback corrects errors during execution; accumulated experience can improve future policies. It also shows the inputs, outputs and robotics platforms learners will encounter.
 
-**[Open the first lesson](docs/LESSON_01.md)** · **[Conceptual foundations](docs/START_HERE.md)**
+**[Open the first UR10e lesson](docs/UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching)** · **[Conceptual foundations](docs/START_HERE.md)**
 
 ## Start with a real UR10e in MuJoCo (six joints, true 3D)
 
@@ -81,9 +81,9 @@ Each lesson follows the same short loop: **look at the mechanism (5 min) → pre
 
 | Lab | Practical question | What you run or measure |
 | --- | --- | --- |
-| [01 · Robot control](docs/LESSON_01.md) | How does a robot reach a target using feedback? | MuJoCo two-joint arm, controller gain and measured reach error |
-| [02 · Vision basics](docs/LESSON_02.md) | How are pixels turned into target estimates? | **Synthetic** RGB target detection and calibration error |
-| [03 · Motion planning](docs/LESSON_03.md) | How do we avoid collisions? | Collision-checked A*, waypoints and MuJoCo link clearance |
+| [01 · Robot control](docs/UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching) | How does a UR10e reach a target? | Six-joint UR10e, 3D DLS control and measured TCP error |
+| [02 · Perception](docs/UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e) | How does observation uncertainty affect a UR10e? | Six-joint UR10e, **synthetic** noisy/missing 3D target measurements |
+| [03 · Motion planning](docs/UR10E_LEARNING_PATH.md#lab-03--obstacle-and-bounded-waypoint-planning) | Can the UR10e avoid an obstacle? | Six-joint UR10e, bounded collision-checked waypoints and MuJoCo contacts |
 | [04 · Imitation learning](docs/LESSON_04.md) | Can a student learn a teacher's actions? | Demonstration dataset, imitation policy and held-out rollout |
 | [05 · Physical grasping](docs/LESSON_05.md) | Did the object really lift? | MuJoCo free block, contact/friction and missed-grasp control |
 | [06 · Robot datasets](docs/LESSON_06.md) | What makes robot experience reusable? | Time-stamped state/action recording and replay |
