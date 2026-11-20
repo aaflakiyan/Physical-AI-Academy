@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         status = "READY" if result["course_ready"] else "NOT READY"
         print(f"Physical AI Academy: {status}")
         print(f"Python {result['python']} on {result['platform']}")
-        if not result["python_tested_by_course"]:
+        if not result.get("python_tested_by_course", True):
             print("  Note: Academy documented/tested range is Python 3.11–3.13. "
                   "MuJoCo 4.0.1 itself supports 3.14; an application-control error "
                   "is a separate Windows policy problem.")
