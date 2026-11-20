@@ -247,7 +247,12 @@
       $("studio-frame").hidden = false;
       $("viewer-placeholder").hidden = true;
       $("viewer-message").textContent =
-        "Live UR10e MuJoCo model synchronised. If the 3D panel is blank or blocked, open the same viewer in a separate tab.";
+        "Studio has started on port " + data.port +
+        ", but browser access to 3D is not yet confirmed. " +
+        "If this panel says 'localhost refused to connect', check " +
+        "http://localhost:" + data.port +
+        "/ directly and use Open 3D in separate tab. " +
+        "The Academy tutorial remains at http://localhost:8000/.";
     } catch (error) {
       $("viewer-message").textContent =
         "Studio unavailable: " + error.message + ". The Python physics lab can still run.";
