@@ -22,6 +22,12 @@
 
 The [shared-autonomy capstone](SHARED_AUTONOMY_CAPSTONE.md) connects the final modes using **one persistent MuJoCo state**. The archived conveyor scenes are optional and are not Labs 13–15.
 
+## Live 3D viewer attached to Labs 01–03
+
+The web exercises now offer an optional **official MuJoCo Studio WebViewer**. Click **Start live 3D** in Lab 01, 02 or 03, then open its link on port 8080. The Studio window receives the **same MuJoCo model and data** used by that lesson's Python controls; it is **not** a second independently running robot. Site positions are republished when the target changes. The legacy SVG/canvas diagram remains a teaching schematic.
+
+This integration is for **these three live lab instances**, not all 15 offline experiments. The Studio HTTP/WebSocket port has no built-in authentication and must not be published. For supported Windows Smart App Control, Docker Desktop, WSL2 and Codespaces options, see [real 3D setup](RUN_WITH_3D.md). Browser WebGL rendering still requires separate user verification.
+
 ## Try the first three scenes on your own machine
 
 Follow [Start Here](START_HERE.md) to clone, create the Python environment, install MuJoCo and run the diagnostic:
