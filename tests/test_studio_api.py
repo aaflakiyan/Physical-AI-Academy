@@ -88,9 +88,14 @@ def test_downloaded_mjcf_is_exact_academy_model():
     assert client.get("/api/models/unknown.xml").status_code == 404
 
 
-def test_homepage_explains_real_3d_and_separate_2d():
+def test_homepage_is_the_real_ur10e_3d_with_tutorial():
     response = client.get("/")
     assert response.status_code == 200
-    assert "data-studio-scene=\"reach\"" in response.text
-    assert "/static/studio-ui.js" in response.text
-    assert "top-down" in response.text.lower()
+    assert "UR10e" in response.text
+    assert 'id="studio-frame"' in response.text
+    assert "/static/ur10e.js" in response.text
+    assert "HANDS-ON LESSON" in response.text
+
+    legacy = client.get("/legacy/planar")
+    assert legacy.status_code == 200
+    assert 'data-studio-scene="reach"' in legacy.text
