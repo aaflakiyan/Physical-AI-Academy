@@ -32,11 +32,11 @@ physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000**. Click **Run physics** and watch the end-effector approach the cup marker. A reach is successful when error is below 0.025 m. The browser's drawing reflects actual MuJoCo state but is **not a 3D renderer**.
+Open **http://127.0.0.1:8000**. First click **Start live 3D → Open 3D MuJoCo viewer** (requires `python -m pip install -e ".[dev,studio]"`). Keep the real official 3D view in a second tab while pressing **Run physics** and changing the target/gain in the lesson tab. A reach is successful when error is below 0.025 m. The 2D browser drawing is an explanatory schematic; **the official Studio WebViewer renders the same live MuJoCo model and state**, including target-marker changes.
 
 To watch the **moving model in an optional 3D MuJoCo desktop viewer**, install `python -m pip install -e ".[render]"`, then run `physical-ai-demo --scene reach --viewer` (macOS: `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The browser and 3D demo are **separate sessions**, not two windows into one process.
 
-Next: [Lab 02](LESSON_02.md) inherits this arm's MuJoCo physics and adds **synthetic RGB observations**; [Lab 03](LESSON_03.md) extends the same arm geometry with an obstacle and planner. See the [scene progression](SCENE_PROGRESSION.md).
+[Windows, WSL2, Docker and Codespaces instructions](RUN_WITH_3D.md) explain which environment to use and how to keep Studio port 8080 private.\n\nNext: [Lab 02](LESSON_02.md) inherits this arm's MuJoCo physics and adds **synthetic RGB observations**; [Lab 03](LESSON_03.md) extends the same arm geometry with an obstacle and planner. See the [scene progression](SCENE_PROGRESSION.md).
 
 **Exercise A — gain:** reset, then run with gain 0.4 and with gain 4.0. Predict the difference before measuring it. Faster is not always more stable.
 
