@@ -42,6 +42,10 @@ Avoid presenting external official model repositories as already operational ins
 
 A learner can follow its own instructions on a supported machine and: **(1)** explain the mechanism, **(2)** run the code, **(3)** inspect actual output, **(4)** change a parameter, **(5)** reproduce a failure, **(6)** answer a concept check and **(7)** follow a verified official Read more link. Actual simulator execution has a separate test gate from mocked API/logic tests. Claims are only as strong as their latest measured validation.
 
+## Current browser 3D integration (review branch, pending end-to-end CI)
+
+The Academy has a new official MuJoCo Studio WebViewer bridge for Labs 01–03, using their actual model and data. A 3D view opens on port 8080 while the learner controls physics via the portal. Docker Compose uses Linux Python 3.14 with localhost-only ports; Codespaces has private forwarded ports. This is not yet a validated multistudent platform or native Windows Smart App Control fix. Studio thread and MuJoCo stepping checks are configured in CI; browser WebGL rendering needs an actual browser check.
+
 ## First review evidence
 
 From the uploaded `a88b812` snapshot, `python -m pytest -q` completed with **205 passed and 19 skipped** in an environment without MuJoCo. The skips include 18 physics-dependent cases and one opt-in graphics-rendering test. `pip install -e '.[dev]'` could not reach the package index in that review environment; the missing simulator is **not evidence that the pinned dependency is invalid**. MuJoCo 4.0.1 is an official release dated 11 November 2026. Treat the earlier GitHub Actions evidence in VALIDATION as historical until the newest full run is checked.
