@@ -2,7 +2,7 @@
 
 **One route:** clone → install → verify physics → run a moving robot → open the browser → continue to Lab 02. The core needs no NVIDIA GPU, physical robot, paid AI service or headset. You do need Git, Python **3.11–3.14** (Python 3.14 smoke tests are configured; full course results are pending), internet for the first installation and access to this private GitHub repository.
 
-## 1. Clone and create a Python environment
+**Using Windows?** If Windows Smart App Control blocks MuJoCo DLLs, use the [Python 3.14 Docker Desktop / WSL2 / Codespaces guide](RUN_WITH_3D.md) first. Docker Compose provides a local Windows-friendly route **without installing Python or MuJoCo on Windows**.\n\n## 1. Clone and create a Python environment
 
 In a terminal:
 
@@ -26,11 +26,11 @@ Use `python3` on macOS/Linux if necessary, or `py -3.11 -m venv .venv` on Window
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,studio]"
 physical-ai-doctor --json
 ```
 
-The core uses `mujoco-core` without a graphics requirement. The doctor loads the Academy's actual MJCF and advances simulation time. It should report `"course_ready": true` and `"physics": {"ok": true, ...}`. Do **not** interpret a running web server as proof that physics works.
+The core uses `mujoco-core` without a graphics requirement. `.[studio]` installs **optional** official MuJoCo Studio for the new real browser 3D view. For just physics use `.[dev]`. The doctor loads the Academy's actual MJCF and advances simulation time. It should report `"course_ready": true` and `"physics": {"ok": true, ...}`. Do **not** interpret a running web server as proof that physics works.
 
 ## 3. Run the first arm controller in MuJoCo
 
@@ -41,7 +41,7 @@ physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
 
 The demo runs the same two-joint arm and feedback controller as Lab 01, advancing real MuJoCo physics and reporting initial/final target error and success. The cup is a **target marker**, not a graspable object; this is classical control, not a pretrained robot policy.
 
-**Optional actual 3D view** (desktop with graphics):
+**Recommended real 3D view in the web Academy (no host graphics/GPU required):** Run the Python server in step 4, open **Lab 01**, click **Start live 3D**, then **Open 3D MuJoCo viewer**. The official viewer on port 8080 displays the **same** robot and physics state as the lesson's controls. The Studio client opens in a separate browser tab. To run on Windows despite Smart App Control, use the [Docker, WSL2 or Codespaces setup guide](RUN_WITH_3D.md).\n\n**Alternative optional 3D desktop viewer** (a separate CLI simulation):
 
 ```bash
 python -m pip install -e ".[render]"
@@ -58,7 +58,7 @@ Run this from the repository root in the **same activated environment**:
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Leave the server terminal running. Open **http://127.0.0.1:8000/learn**, then Lab 01; or visit **http://127.0.0.1:8000** directly. Click **Run physics**, reset, change the gain and compare measured target errors. The 2D browser drawing uses actual MuJoCo joint positions; it is **not a 3D renderer**, and it is a separate session from the optional desktop demo.
+Leave the server terminal running. Open **http://127.0.0.1:8000/learn**, then Lab 01; or visit **http://127.0.0.1:8000** directly. Click **Run physics**, reset, change the gain and compare measured target errors. The browser's 2D drawing uses actual MuJoCo joint positions but is **not a 3D renderer**. The **Studio 3D viewer on port 8080** is a separate browser tab mirroring this same lab physics state. The optional desktop `physical-ai-demo --viewer` CLI is an independent simulation.
 
 ## 5. Build on the robot in the next scenes
 
