@@ -22,6 +22,7 @@ class StudioBridge:
         self.port = port
         self.handle: Any = None
         self.scene: str | None = None
+        self._target_xy: tuple[float, float] | None = None
 
     def running(self) -> bool:
         if self.handle is None:
@@ -59,6 +60,8 @@ class StudioBridge:
                     "Check whether that port is occupied. Never expose Studio "
                     "on an untrusted/public network."
                 ) from exc
+        if scene != self.scene:
+            self._target_xy = None
         self.scene = scene
         try:
             self.sync(scene, lab)
@@ -75,6 +78,13 @@ class StudioBridge:
             self.scene = None
             return
         try:
+            # Most states change in MjData and sync cheaply. The target marker
+            # lives in MjModel.site_pos: Studio must receive a fresh model
+            # event if that geometry has moved, otherwise 3D would lie.
+            target_xy = tuple(float(v) for v in lab.model.site_pos[0, :2])
+            if target_xy != self._target_xy:
+                self.handle.set_model(lab.model, data=lab.data)
+                self._target_xy = target_xy
             model, data = self.handle.sync(lab.model, lab.data)
         except (OSError, RuntimeError, ValueError) as exc:
             self.stop()
@@ -102,6 +112,7 @@ class StudioBridge:
     def stop(self) -> None:
         handle, self.handle = self.handle, None
         self.scene = None
+        self._target_xy = None
         if handle is not None:
             try:
                 handle.close()
