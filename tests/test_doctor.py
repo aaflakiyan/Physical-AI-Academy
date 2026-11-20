@@ -67,10 +67,33 @@ def test_doctor_uses_policy_specific_next_step(monkeypatch):
     assert result["course_ready"] is False
     assert "CodeIntegrity" in result["next_step"]
     assert "3077" in result["next_step"]
-    assert "python_tested_by_course" in result
+    assert "python_314_smoke_ci_matrix" in result
 
 
 def test_normal_import_failure_has_package_guidance():
     result = doctor._import_failure(ImportError("No module named 'mujoco'"))
     assert result["reason"] == "MuJoCo import failed"
     assert "pip show mujoco-core" in result["hint"]
+
+
+def test_python_314_is_permitted_without_claiming_full_course_ci(monkeypatch):
+    monkeypatch.setattr(doctor.sys, "version_info", (3, 14, 6))
+    monkeypatch.setattr(doctor, "_version", lambda package: "4.0.1")
+    monkeypatch.setattr(doctor, "check_physics", lambda: {
+        "ok": True, "model": "planar_arm.xml", "simulated_time_s": 0.002,
+    })
+    result = doctor.diagnosis()
+    assert result["python_supported"] is True
+    assert result["python_314_smoke_ci_matrix"] is True
+    assert result["python_full_ci_matrix"] is False
+    assert result["course_ready"] is True
+
+
+def test_winerror_4551_policy_hint_contains_no_security_disable_instruction():
+    error = OSError("[WinError 4551] An Application Control policy has blocked this file")
+    outcome = doctor._import_failure(error)
+    assert "Smart App Control" in outcome["hint"]
+    assert "Codespace" in outcome["hint"]
+    assert "WSL2" in outcome["hint"]
+    assert "0283ac0f-fff1-49ae-ada1-8a933130cad6" in outcome["hint"]
+    assert "Keep Windows security protections enabled" in outcome["hint"]
