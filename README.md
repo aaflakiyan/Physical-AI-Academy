@@ -6,7 +6,7 @@
 
 Physical AI Academy is a free, Python-first course with **15 guided laboratories**, a visual learning portal and a shared-autonomy capstone. It starts with robot control and builds towards learned policies, world models, multi-agent decision-making, teleoperation and XR/VR pose retargeting.
 
-**[Start here](docs/START_HERE.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
+**[Start here](docs/START_HERE.md)** · **[Course development plan](docs/COURSE_DEVELOPMENT_PLAN.md)** · **[15-lab visual roadmap](physical_ai_lab/web/academy-roadmap.svg)** · **[Fast-track study plan](docs/FAST_TRACK.md)** · **[Visual Atlas](physical_ai_lab/web/visuals.html)** · **[Honest completion status](docs/COMPLETION_CRITERIA.md)**
 
 > **Current status:** Teaching implementations and runnable MuJoCo examples are available, but the revised Labs 13–15 and integrated capstone still require a fully successful current CI run. The default multi-agent planner and human/XR inputs are deterministic or synthetic. **No pretrained Cosmos inference, live headset, haptic interface, or hardware deployment is claimed.**
 
@@ -26,6 +26,9 @@ Requires **Python 3.11 or 3.13**, Git and a machine able to install the project'
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
 python -m pip install -e ".[dev]"
+
+# Verify MuJoCo actually loads and steps the Academy model
+physical-ai-doctor
 
 # First physical feedback-control experiment
 physical-ai-lab --out results/lab01.json --steps 1200
