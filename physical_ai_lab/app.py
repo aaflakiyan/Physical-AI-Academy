@@ -1,21 +1,36 @@
 """Single-user web lab. Server-side MuJoCo; browser draws real state data."""
+from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import RLock
+from typing import Optional
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
 
 WEB = Path(__file__).resolve().parent / "web"
-app = FastAPI(title="Physical AI Academy — Lab 01", version="0.1.0")
-app.mount("/static", StaticFiles(directory=WEB), name="static")
 _lab: Optional[ReachingLab] = None
 _scene_lock = RLock()  # one trusted user; protect models and 3D snapshots
 _studio = StudioBridge()
-app.add_event_handler("shutdown", _studio.stop)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Shut down the optional 3D viewer when the web server exits."""
+    try:
+        yield
+    finally:
+        _studio.stop()
+
+
+app = FastAPI(
+    title="Physical AI Academy — Lab 01", version="0.1.0", lifespan=lifespan
+)
+app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
 class Config(BaseModel):
