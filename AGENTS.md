@@ -2,7 +2,7 @@
 
 ## Product contract
 
-Build a **self-contained, simulation-first Physical AI course** that teaches the most useful concepts with the fewest prerequisites. A learner with Python and an ordinary laptop must be able to complete the *core* route without a physical robot, NVIDIA GPU, cloud credentials, paid service or headset. MuJoCo is the default simulator. Isaac Sim/Isaac Lab, ROS 2 and real robots are optional, separately installed extensions.
+Build a **self-contained, simulation-first Physical AI course** that teaches the most useful concepts with the fewest prerequisites. A learner with Python and an ordinary laptop must be able to complete the *core* route without a physical robot, NVIDIA GPU, cloud credentials, paid service or headset. MuJoCo is the default simulator. **The default introductory physical robot is the six-joint Universal Robots UR10e sourced from pinned MuJoCo Menagerie.** Its first three default scenes cover feedback control, synthetic perception uncertainty and sampled collision planning. Do not imply a learned policy or a real camera detector operates just because the 3D model renders. The rest of the course remains on its validated prior embodiments until each UR10e conversion is genuinely measured. Isaac Sim/Isaac Lab, ROS 2 and real robots are optional, separately installed extensions.
 
 Preserve the current 15 active lessons, their numbering, the user's chosen cover artwork and the archived industry exercises. Do not silently rename, remove or replace them. Introduce an additional lab only when the skill cannot be taught coherently in an existing lab or optional advanced studio.
 
