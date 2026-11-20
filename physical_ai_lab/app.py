@@ -1,16 +1,21 @@
 """Single-user web lab. Server-side MuJoCo; browser draws real state data."""
 from pathlib import Path
+from threading import RLock
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Optional
 from .engine import ReachingLab
+from .studio_bridge import StudioBridge, StudioUnavailable
 
 WEB = Path(__file__).resolve().parent / "web"
 app = FastAPI(title="Physical AI Academy — Lab 01", version="0.1.0")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 _lab: Optional[ReachingLab] = None
+_scene_lock = RLock()  # one trusted user; protect models and 3D snapshots
+_studio = StudioBridge()
+app.add_event_handler("shutdown", _studio.stop)
 
 
 class Config(BaseModel):
@@ -56,27 +61,92 @@ def health():
     return {"status": "ok", "engine": "mujoco", "single_user": True}
 
 
+def _publish(scene: str, engine) -> None:
+    """3D is optional: its failure must not stop a valid physics lab."""
+    try:
+        _studio.sync(scene, engine)
+    except StudioUnavailable:
+        _studio.stop()
+
+
+def _apply(scene: str, engine, method: str, *args, **kwargs):
+    with _scene_lock:
+        result = getattr(engine, method)(*args, **kwargs)
+        _publish(scene, engine)
+        return result
+
+
 @app.get("/api/state")
 def get_state():
-    return lab().snapshot()
+    with _scene_lock:
+        return lab().snapshot()
 
 
 @app.post("/api/reset")
 def reset():
-    return lab().reset()
+    with _scene_lock:
+        engine = lab()
+        return _apply("reach", engine, "reset")
 
 
 @app.post("/api/config")
 def configure(cfg: Config):
     try:
-        return lab().configure(target=(cfg.x, cfg.y), gain=cfg.gain, noise=cfg.noise)
+        with _scene_lock:
+            return _apply("reach", lab(), "configure",
+                          target=(cfg.x, cfg.y), gain=cfg.gain, noise=cfg.noise)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/step")
 def step(args: Step):
-    return lab().step(args.steps)
+    with _scene_lock:
+        return _apply("reach", lab(), "step", args.steps)
+
+
+class StudioStart(BaseModel):
+    scene: str = Field("reach", pattern="^(reach|vision|plan)$")
+
+
+@app.get("/api/studio/status")
+def studio_status():
+    with _scene_lock:
+        return _studio.status()
+
+
+@app.post("/api/studio/start")
+def studio_start(request: StudioStart):
+    """Share *the selected actual lesson state* with official MuJoCo Studio."""
+    with _scene_lock:
+        source = {
+            "reach": lab,
+            "vision": vision_lab,
+            "plan": planning_lab,
+        }[request.scene]()
+        try:
+            return _studio.start(request.scene, source)
+        except StudioUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/api/studio/stop")
+def studio_stop():
+    with _scene_lock:
+        _studio.stop()
+        return _studio.status()
+
+
+@app.get("/api/models/{scene}.xml")
+def download_scene(scene: str):
+    """Offer the exact standalone MJCF to inspect in MuJoCo Live (no Python)."""
+    if scene not in ("reach", "vision", "plan"):
+        raise HTTPException(status_code=404, detail="Unknown course scene")
+    from .engine import MODEL_PATH
+    from .planning_engine import MODEL as OBSTACLE_MODEL
+    path = OBSTACLE_MODEL if scene == "plan" else MODEL_PATH
+    return FileResponse(path, filename=path.name, media_type="application/xml")
+
 
 # Lab 02 is a separate single-user session; Lab 01 remains unchanged.
 from io import BytesIO
@@ -113,26 +183,30 @@ def lab02_index():
 
 @app.get('/api/lab02/state')
 def lab02_state():
-    return vision_lab().snapshot()
+    with _scene_lock:
+        return vision_lab().snapshot()
 
 
 @app.post('/api/lab02/reset')
 def lab02_reset():
-    return vision_lab().reset()
+    with _scene_lock:
+        return _apply("vision", vision_lab(), "reset")
 
 
 @app.post('/api/lab02/step')
 def lab02_step(args: Step):
-    return vision_lab().step(args.steps)
+    with _scene_lock:
+        return _apply("vision", vision_lab(), "step", args.steps)
 
 
 @app.post('/api/lab02/config')
 def lab02_config(cfg: VisionConfig):
     try:
-        return vision_lab().configure_vision(
-            target=(cfg.x, cfg.y), gain=cfg.gain, occlusion=cfg.occlusion,
-            jitter_px=cfg.jitter_px, calibration_bias_px=cfg.calibration_bias_px,
-            vision_enabled=cfg.vision_enabled)
+        with _scene_lock:
+            return _apply("vision", vision_lab(), "configure_vision",
+                target=(cfg.x, cfg.y), gain=cfg.gain, occlusion=cfg.occlusion,
+                jitter_px=cfg.jitter_px, calibration_bias_px=cfg.calibration_bias_px,
+                vision_enabled=cfg.vision_enabled)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -179,18 +253,21 @@ def lab03_index():
 
 @app.get('/api/lab03/state')
 def lab03_state():
-    return planning_lab().snapshot()
+    with _scene_lock:
+        return planning_lab().snapshot()
 
 
 @app.post('/api/lab03/reset')
 def lab03_reset():
-    return planning_lab().reset()
+    with _scene_lock:
+        return _apply("plan", planning_lab(), "reset")
 
 
 @app.post('/api/lab03/config')
 def lab03_config(cfg: PlanningConfig):
     try:
-        return planning_lab().configure(target=(cfg.x, cfg.y))
+        with _scene_lock:
+            return _apply("plan", planning_lab(), "configure", target=(cfg.x, cfg.y))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -198,14 +275,16 @@ def lab03_config(cfg: PlanningConfig):
 @app.post('/api/lab03/plan')
 def lab03_plan(cfg: PlanRequest):
     try:
-        return planning_lab().create_plan(cfg.mode)
+        with _scene_lock:
+            return _apply("plan", planning_lab(), "create_plan", cfg.mode)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post('/api/lab03/step')
 def lab03_step(args: Step):
-    return planning_lab().step(args.steps)
+    with _scene_lock:
+        return _apply("plan", planning_lab(), "step", args.steps)
 
 
 # Lab 04 is a deterministic offline imitation-learning experiment. Training
