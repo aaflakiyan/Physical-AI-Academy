@@ -39,7 +39,7 @@ Select-Object -First 5 TimeCreated, Message | Format-List
 
 The event message gives the blocked binary and policy ID. [Microsoft's Event ID reference](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations) explains Event 3077 and related signing event 3089. Do **not** uninstall, rename, delete or modify plugin DLLs to hide the policy block.
 
-## Route A — Continue immediately in Python 3.14 using Codespaces (recommended when WSL is unavailable)
+## First local choice — Python 3.14 Docker Compose\n\nFor Windows with Docker Desktop + Linux containers/WSL2, use the Academy's `Dockerfile` and `compose.yaml` to run Python **3.14** and the official Studio WebViewer inside Linux. From your authorised feature-branch checkout:\n\n```powershell\ndocker compose up --build\n```\n\nOpen **http://localhost:8000**, press **Start live 3D**, then open the 3D Studio link. The container's ports 8000 and 8080 are published to **127.0.0.1** only. This avoids Windows DLL loading but requires Docker Desktop and enabled WSL2 virtualisation; [see full options](RUN_WITH_3D.md).\n\n## Route A — Continue immediately in Python 3.14 using Codespaces (recommended when WSL is unavailable)
 
 The Academy supplies a [Python 3.14 devcontainer](../.devcontainer/physical-ai-academy/devcontainer.json) using Microsoft's published development-container image. If GitHub Codespaces is enabled for the account:
 
@@ -97,7 +97,7 @@ On Windows where `python -m physical_ai_lab.doctor --json` reports `course_ready
 
 Microsoft's [Smart App Control overview](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview) explains why unrecognised or unsigned code may be blocked. No universal per-file allow rule should be assumed for consumer Smart App Control. The Academy does not instruct users to turn it off.
 
-## Project reliability expectations
+## Project reliability expectations\n\n- Real Studio 3D is attached to the same Lab 01–03 physics state and works with a supported WebGL 2 browser, not a fabricated render.\n- The optional Windows Docker route must remain localhost-only.\n
 
 - The preflight must distinguish a missing dependency from a Windows native-library policy block, and direct the user to supported options **without returning a false success**.
 - The 3.14 course smoke tests must install packages and execute the real MuJoCo model and controller on Linux, macOS and normal Windows CI. **These checks do not simulate Windows Smart App Control**, which is a separate system security policy.
