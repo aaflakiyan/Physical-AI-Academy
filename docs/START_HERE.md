@@ -1,6 +1,6 @@
 # Start here — install MuJoCo and move your first arm
 
-**One route:** clone → install → verify physics → run a moving robot → open the browser → continue to Lab 02. The core needs no NVIDIA GPU, physical robot, paid AI service or headset. You do need Git, Python **3.11–3.14** (Python 3.14 smoke tests are configured; full course results are pending), internet for the first installation and access to this private GitHub repository.
+**One route:** clone → install → verify physics → run a moving robot → open the browser → continue to Lab 02. The core needs no NVIDIA GPU, physical robot, paid AI service or headset. You do need Git, Python **3.11–3.14** (Python 3.14 full CI jobs are configured; results still require verification), internet for the first installation and access to this private GitHub repository.
 
 **Using Windows?** If Windows Smart App Control blocks MuJoCo DLLs, use the [Python 3.14 Docker Desktop / WSL2 / Codespaces guide](RUN_WITH_3D.md) first. Docker Compose provides a local Windows-friendly route **without installing Python or MuJoCo on Windows**.\n\n## 1. Clone and create a Python environment
 
