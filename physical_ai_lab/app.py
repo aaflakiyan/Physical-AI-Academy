@@ -249,10 +249,12 @@ def ur10e_reset(lesson: str):
 
 @app.post("/api/ur10e/{lesson}/config")
 def ur10e_config(lesson: str, config: UR10eConfiguration):
+    if lesson not in SCENE_FILES:
+        raise HTTPException(status_code=404, detail="Unknown UR10e lesson")
+    if lesson != "02" and (config.noise_m or config.occlusion):
+        raise HTTPException(status_code=422, detail="Noise/occlusion only apply to Lab 02")
     with _scene_lock:
         engine = ur10e_lab(lesson)
-        if lesson != "02" and (config.noise_m or config.occlusion):
-            raise HTTPException(status_code=422, detail="Noise/occlusion only apply to Lab 02")
         try:
             return _apply(
                 "ur10e" + lesson, engine, "configure",
