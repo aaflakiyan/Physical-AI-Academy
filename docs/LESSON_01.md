@@ -22,16 +22,21 @@
 
 The robot model has two rotational joints in a horizontal plane, *not* a full Franka or UR robot. The cup is only a visual target marker, not an object the robot can physically grasp. Grasping, RGB-D perception, collision avoidance and robot-specific models are later labs.
 
-## Try it
+## Try it — use the shared first-run sequence
 
-From the `academy` folder:
+**First time?** Complete [Start Here](START_HERE.md) to clone the repository, create and activate a virtual environment, install MuJoCo and check real physics. All commands below run from the repository root, in that same environment:
 
 ```bash
-python -m pip install -e '.[dev]'
+physical-ai-doctor --json
+physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000**. Click **Run physics**. Watch the end-effector move towards the cup. It has reached the goal when the error is less than 0.025 m (2.5 cm).
+Open **http://127.0.0.1:8000**. Click **Run physics** and watch the end-effector approach the cup marker. A reach is successful when error is below 0.025 m. The browser's drawing reflects actual MuJoCo state but is **not a 3D renderer**.
+
+To watch the **moving model in an optional 3D MuJoCo desktop viewer**, install `python -m pip install -e ".[render]"`, then run `physical-ai-demo --scene reach --viewer` (macOS: `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The browser and 3D demo are **separate sessions**, not two windows into one process.
+
+Next: [Lab 02](LESSON_02.md) inherits this arm's MuJoCo physics and adds **synthetic RGB observations**; [Lab 03](LESSON_03.md) extends the same arm geometry with an obstacle and planner. See the [scene progression](SCENE_PROGRESSION.md).
 
 **Exercise A — gain:** reset, then run with gain 0.4 and with gain 4.0. Predict the difference before measuring it. Faster is not always more stable.
 
