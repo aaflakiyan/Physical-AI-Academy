@@ -19,7 +19,7 @@ Then install and start:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,studio]'
 physical-ai-doctor
 python -m pytest -q
 python -m uvicorn physical_ai_lab.app:app --port 8000
@@ -31,7 +31,7 @@ Open **http://localhost:8000** in your browser. In Codespaces, forward port 8000
 
 **macOS note:** use a supported 3.11+ Python distribution appropriate to Apple Silicon or Intel.
 
-## First moving arm and optional 3D MuJoCo viewer
+## First moving arm and real live 3D MuJoCo Studio\n\nFor the **actual same-session browser 3D view**, start Uvicorn, open Lab 01, click **Start live 3D** and then **Open 3D MuJoCo viewer**. The viewer runs on port **8080** and is linked to that lab's current physics state. Browser WebGL 2 is required but the Python host does not need a display or GPU. See [all supported platforms including Docker Desktop on Windows](RUN_WITH_3D.md).\n\n## Independent desktop viewer (optional)
 
 Run `physical-ai-demo --scene reach --steps 1200` to advance real headless MuJoCo physics. For a live 3D **desktop** view of the demo's model/data, install `python -m pip install -e ".[render]"` and run `physical-ai-demo --scene reach --viewer` (macOS: `mjpython -m physical_ai_lab.demo --scene reach --viewer`). Standard labs do not require a viewer. See the [scene-by-scene progression](SCENE_PROGRESSION.md).
 
