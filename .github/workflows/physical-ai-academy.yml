@@ -5,6 +5,35 @@ on:
   pull_request:
 
 jobs:
+  python314-smoke:
+    name: Python 3.14 installation and MuJoCo physics (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install Academy on Python 3.14
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+      - name: Test first-run diagnostics and web API
+        run: python -m pytest -q tests/test_doctor.py tests/test_demo.py tests/test_web.py
+      - name: Require actual Python 3.14 MuJoCo physics
+        run: |
+          python -m physical_ai_lab.doctor --json
+          python -m physical_ai_lab.demo --scene reach --steps 1200 --out results/python314-first-arm.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python314-smoke-${{ matrix.os }}
+          path: results/python314-first-arm.json
+          if-no-files-found: warn
+
   test:
     strategy:
       fail-fast: false
