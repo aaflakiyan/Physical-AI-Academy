@@ -2,15 +2,21 @@
   "name": "Physical AI Academy (MuJoCo, Python 3.14)",
   "image": "mcr.microsoft.com/devcontainers/python:3.14-trixie",
   "forwardPorts": [
-    8000
+    8000,
+    8080
   ],
   "portsAttributes": {
     "8000": {
-      "label": "Physical AI Academy Lab 01",
+      "label": "Academy learning portal",
       "onAutoForward": "openBrowser",
+      "visibility": "private"
+    },
+    "8080": {
+      "label": "MuJoCo Studio 3D (private, unauthenticated)",
+      "onAutoForward": "silent",
       "visibility": "private"
     }
   },
-  "postCreateCommand": "python -m pip install -e '.[dev]' && python -m physical_ai_lab.doctor --json",
+  "postCreateCommand": "python -m pip install -e '.[dev,studio]' && python -m physical_ai_lab.doctor --json",
   "postStartCommand": "python -m uvicorn physical_ai_lab.app:app --host 0.0.0.0 --port 8000"
 }
