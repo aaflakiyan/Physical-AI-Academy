@@ -20,7 +20,7 @@ This diagram explains how a goal becomes measured robot behaviour. **See the com
 
 ## Start in five steps — one working MuJoCo arm
 
-**Begin with the [complete Start Here guide](docs/START_HERE.md).** Install Git, Python 3.11–3.13 and authenticate with GitHub to access this **private repository**. On macOS/Linux:
+**Begin with the [complete Start Here guide](docs/START_HERE.md).** Install Git, Python 3.11–3.14 and authenticate with GitHub to access this **private repository**. On macOS/Linux:
 
 ```bash
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
@@ -33,7 +33,7 @@ physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000/learn**. Leave the server terminal running. The doctor loads the actual MuJoCo model and advances physics; if it does not report `course_ready: true`, follow [troubleshooting](docs/START_HERE.md#troubleshooting). **Windows uses different venv activation commands** in the Start Here guide.
+Open **http://127.0.0.1:8000/learn**. Leave the server terminal running. The doctor loads the actual MuJoCo model and advances physics; if it does not report `course_ready: true`, follow [troubleshooting](docs/START_HERE.md#troubleshooting). **Windows uses different venv activation commands** in the Start Here guide. On Windows 11 with **Smart App Control**, a blocked native MuJoCo DLL requires a supported [Codespaces/WSL2 route](docs/WINDOWS_SMART_APP_CONTROL.md), not an unsafe security-policy workaround.
 
 The first browser lab displays a **top-down drawing of measured MuJoCo state**, not a 3D renderer. For an optional **real MuJoCo desktop 3D view**, install `python -m pip install -e ".[render]"` and run `physical-ai-demo --scene reach --viewer` (on macOS use `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The standard physics route needs neither a viewer nor a GPU.
 
