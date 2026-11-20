@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
+from .ur10e_engine import UR10eLab, SCENE_FILES, collision_fallback_xml
 
 WEB = Path(__file__).resolve().parent / "web"
 _lab: Optional[ReachingLab] = None
@@ -28,7 +29,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Physical AI Academy — Lab 01", version="0.1.0", lifespan=lifespan
+    title="Physical AI Academy — UR10e Simulation", version="0.11.0", lifespan=lifespan
 )
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
@@ -59,7 +60,24 @@ def lab():
 
 
 @app.get("/")
+def _ur10e_page():
+    # Cross-origin isolation is needed when embedding threaded WebAssembly
+    # Studio on a different localhost port. Some browsers may still require
+    # the dedicated 3D tab, which is always offered.
+    return FileResponse(WEB / "ur10e.html", headers={
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Permissions-Policy": 'cross-origin-isolated=(self)',
+    })
+
+
 def index():
+    return _ur10e_page()
+
+
+@app.get("/legacy/planar")
+def planar_legacy_index():
+    """Preserve the fully working 2-DoF course exercise."""
     return FileResponse(WEB / "index.html")
 
 
@@ -121,7 +139,7 @@ def step(args: Step):
 
 
 class StudioStart(BaseModel):
-    scene: str = Field("reach", pattern="^(reach|vision|plan)$")
+    scene: str = Field("reach", pattern="^(reach|vision|plan|ur10e01|ur10e02|ur10e03)$")
 
 
 @app.get("/api/studio/status")
@@ -138,6 +156,9 @@ def studio_start(request: StudioStart):
             "reach": lab,
             "vision": vision_lab,
             "plan": planning_lab,
+            "ur10e01": lambda: ur10e_lab("01"),
+            "ur10e02": lambda: ur10e_lab("02"),
+            "ur10e03": lambda: ur10e_lab("03"),
         }[request.scene]()
         try:
             return _studio.start(request.scene, source)
@@ -161,6 +182,113 @@ def download_scene(scene: str):
     from .planning_engine import MODEL as OBSTACLE_MODEL
     path = OBSTACLE_MODEL if scene == "plan" else MODEL_PATH
     return FileResponse(path, filename=path.name, media_type="application/xml")
+
+
+
+# UR10e labs: official Menagerie 6-DoF robot, three learning tasks. The original
+# planar APIs remain under /api/* and their pages under /legacy/* for reproducibility.
+_ur10e_labs: dict[str, UR10eLab] = {}
+
+
+def ur10e_lab(lesson: str) -> UR10eLab:
+    if lesson not in SCENE_FILES:
+        raise HTTPException(status_code=404, detail="Unknown UR10e lesson")
+    with _scene_lock:
+        if lesson not in _ur10e_labs:
+            try:
+                _ur10e_labs[lesson] = UR10eLab(lesson)
+            except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        f"UR10e MuJoCo model could not initialise: {exc}. "
+                        "Run python -m physical_ai_lab.doctor --json. "
+                        "See docs/UR10E_LEARNING_PATH.md."
+                    ),
+                ) from exc
+        return _ur10e_labs[lesson]
+
+
+class UR10eConfiguration(BaseModel):
+    dx_m: float = Field(0.10, ge=-0.18, le=0.18)
+    dy_m: float = Field(0.0, ge=-0.18, le=0.18)
+    dz_m: float = Field(0.06, ge=-0.18, le=0.18)
+    gain: float = Field(2.5, ge=0, le=5)
+    noise_m: float = Field(0.0, ge=0, le=0.06)
+    occlusion: float = Field(0.0, ge=0, le=1)
+
+
+@app.get("/api/ur10e/health")
+def ur10e_health():
+    try:
+        robot = ur10e_lab("01")
+    except HTTPException as exc:
+        return JSONResponse(status_code=503, content={
+            "status": "not_ready", "detail": exc.detail
+        })
+    return {
+        "status": "ok", "robot": "Universal Robots UR10e",
+        "physics": "MuJoCo", "model_variant": robot.model_variant,
+        "mesh_assets_verified": robot.visual_meshes,
+        "lessons": list(SCENE_FILES),
+    }
+
+
+@app.get("/api/ur10e/{lesson}/state")
+def ur10e_state(lesson: str):
+    with _scene_lock:
+        return ur10e_lab(lesson).snapshot()
+
+
+@app.post("/api/ur10e/{lesson}/reset")
+def ur10e_reset(lesson: str):
+    with _scene_lock:
+        engine = ur10e_lab(lesson)
+        return _apply("ur10e" + lesson, engine, "reset")
+
+
+@app.post("/api/ur10e/{lesson}/config")
+def ur10e_config(lesson: str, config: UR10eConfiguration):
+    with _scene_lock:
+        engine = ur10e_lab(lesson)
+        if lesson != "02" and (config.noise_m or config.occlusion):
+            raise HTTPException(status_code=422, detail="Noise/occlusion only apply to Lab 02")
+        try:
+            return _apply(
+                "ur10e" + lesson, engine, "configure",
+                offsets_m=(config.dx_m, config.dy_m, config.dz_m),
+                gain=config.gain, noise_m=config.noise_m,
+                occlusion=config.occlusion,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/ur10e/{lesson}/step")
+def ur10e_step(lesson: str, args: Step):
+    with _scene_lock:
+        try:
+            return _apply("ur10e" + lesson, ur10e_lab(lesson), "step", args.steps)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/ur10e/{lesson}/plan")
+def ur10e_plan(lesson: str):
+    if lesson != "03":
+        raise HTTPException(status_code=404, detail="Planning is a Lab 03 exercise")
+    with _scene_lock:
+        return _apply("ur10e03", ur10e_lab(lesson), "create_plan")
+
+
+@app.get("/api/ur10e/model.xml")
+def ur10e_self_contained_model():
+    """Offline inspectable UR10e collision-geometry version without OBJ assets."""
+    from fastapi.responses import Response
+    return Response(
+        collision_fallback_xml("01"), media_type="application/xml",
+        headers={"Content-Disposition": 'attachment; filename="ur10e_academy_lite.xml"'},
+    )
 
 
 # Lab 02 is a separate single-user session; Lab 01 remains unchanged.
@@ -193,6 +321,11 @@ def vision_lab():
 
 @app.get('/lab02')
 def lab02_index():
+    return _ur10e_page()
+
+
+@app.get('/legacy/lab02')
+def lab02_legacy_index():
     return FileResponse(WEB / 'lab02.html')
 
 
@@ -263,6 +396,11 @@ def planning_lab():
 
 @app.get('/lab03')
 def lab03_index():
+    return _ur10e_page()
+
+
+@app.get('/legacy/lab03')
+def lab03_legacy_index():
     return FileResponse(WEB / 'lab03.html')
 
 
