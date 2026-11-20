@@ -24,7 +24,7 @@ class StudioBridge:
         self.port = port
         self.handle: Any = None
         self.scene: str | None = None
-        self._target_xyzz: tuple[float, float, float] | None = None
+        self._target_xyz: tuple[float, float, float] | None = None
 
     def running(self) -> bool:
         if self.handle is None:
