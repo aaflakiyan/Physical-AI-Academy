@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/static/ur10e.css"></head>
 <body>
 <header class="masthead">
-  <nav aria-label="Academy"><a href="/learn">Physical AI Academy</a><span> / </span><span>UR10e · MuJoCo</span><a class="legacy" href="/legacy/planar">Original 2-joint exercise</a></nav>
+  <nav aria-label="Academy"><span>Physical AI Academy</span><span> / </span><strong>UR10e · MuJoCo</strong></nav>
   <div class="head-row"><div><span class="eyebrow">SIX-JOINT INDUSTRIAL ROBOT · LEARN BY EXPERIMENT</span>
     <h1 id="lab-title">Lab 01 · Move a real robot model</h1>
     <p id="lab-subtitle">Learn feedback control with the Universal Robots UR10e in actual MuJoCo physics.</p>
@@ -15,7 +15,6 @@
     <a href="/" id="nav-01">01 Feedback control</a>
     <a href="/lab02" id="nav-02">02 Robot perception</a>
     <a href="/lab03" id="nav-03">03 Motion planning</a>
-    <a href="/learn#labs">Explore all 15 labs</a>
   </nav>
   <div class="workspace">
     <section class="simulation panel" aria-label="Actual UR10e MuJoCo 3D simulation">
@@ -52,7 +51,6 @@
         <p><strong>Six joints (radians):</strong> <code id="joint-values">—</code></p>
         <p><strong>Tool-centre point (metres, world frame):</strong> <code id="tcp-values">—</code></p>
         <p><strong>Target (metres, world frame):</strong> <code id="target-values">—</code></p>
-        <p><strong>Complete code:</strong> <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">Controller and state</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/UR10E_LEARNING_PATH.md" target="_blank" rel="noopener">Full worked lesson</a></p>
         <p><strong>Model source:</strong> <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">DeepMind MuJoCo Menagerie (BSD-3-Clause)</a>. Model and servo tuning are simplified; this is not a real-robot safety test.</p>
       </div>
     </section>
@@ -61,6 +59,16 @@
       <h2 id="lesson-question">How does the robot reach a target?</h2>
       <p id="lesson-intro" class="lesson-intro">Adjust a target and measure closed-loop error.</p>
       <div class="lesson-block"><h3>What you will learn</h3><p id="learning-goal">—</p></div>
+      <section class="feedback-visual" id="feedback-visual" aria-label="Live Lab 01 controller feedback-loop diagram">
+        <div class="feedback-title"><h3>The control loop</h3><span>Measured MuJoCo state · not an animation</span></div>
+        <ol class="feedback-steps">
+          <li><span class="step-number">01</span><div><strong>Goal</strong><small>3D target · world frame</small><code id="loop-target">— m</code></div></li>
+          <li><span class="step-number">02</span><div><strong>Measure</strong><small>Tool-centre point (TCP)</small><code id="loop-tcp">— m</code></div></li>
+          <li><span class="step-number">03</span><div><strong>Correct</strong><small>Error = target − TCP</small><code id="loop-error">— cm</code></div></li>
+          <li><span class="step-number">04</span><div><strong>Act &amp; repeat</strong><small>Jacobian → six joint servos → physics</small><code id="loop-gain">Gain 2.5</code></div></li>
+        </ol>
+        <div class="feedback-result"><span class="feedback-pulse" aria-hidden="true"></span><span id="loop-result">Run 100 steps. Does the measured error decrease?</span></div>
+      </section>
       <div class="lesson-block"><h3>First, predict</h3><p id="prediction">—</p></div>
       <div class="controls">
         <h3>Change the experiment</h3>
@@ -91,7 +99,7 @@ velocity = jac.T @ np.linalg.solve(
     jac @ jac.T + 0.08**2 * np.eye(3),
     self.gain * error,
 )</code></pre>
-        <p class="quiet"><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">Open the complete controller source</a></p>
+        <p class="quiet"><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">View the complete working Python controller</a></p>
       </div>
       <div class="lesson-block"><h3>Success and failure</h3><p id="success-criterion">—</p>
         <p id="failure-case" class="failure-case">—</p></div>
@@ -104,15 +112,10 @@ velocity = jac.T @ np.linalg.solve(
       <div class="lesson-block further"><h3>Read more (optional)</h3>
         <a href="https://mujoco.readthedocs.io/en/4.0.1/python.html" target="_blank" rel="noopener">Official MuJoCo Python API</a>
         <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">UR10e source model and licence</a>
-        <a id="full-lesson" href="/learn">Original Academy lesson and exercises</a>
+        <a id="full-lesson" href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md">Full written lesson</a>
       </div>
     </aside>
   </div>
-  <section class="below panel"><h2>What happens after Lab 03?</h2>
-    <p>These three practical lessons use the same real six-joint UR10e model. The existing Labs 04–15 remain accessible, but their older gripper, rail and policy experiments have <strong>not yet been migrated to UR10e</strong>. We will connect new grippers and learned policies only once their observation and action contracts are tested.</p>
-    <div class="next-links"><a href="/lab04">Lab 04 · Imitation learning</a><a href="/lab05">Lab 05 · Grasping</a><a href="/lab07">Lab 07 · Reinforcement learning</a><a href="/lab13">Lab 13 · Multi-agent robotics</a></div>
-    <p class="quiet">If embedded Studio 3D remains blank, use <strong>Open 3D in separate tab</strong>. Some browsers or Codespaces port configurations restrict cross-origin WebAssembly embedding. The backend must never substitute a video or fake physics for a failed viewer.</p>
-  </section>
 </main>
 <script defer src="/static/ur10e.js"></script>
 </body></html>
