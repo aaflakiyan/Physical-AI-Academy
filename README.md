@@ -27,14 +27,17 @@ git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
 python -m pip install -e ".[dev]"
 
-# First physical feedback-control experiment
-physical-ai-lab --out results/lab01.json --steps 1200
+# Lab 01: UR10e six-axis feedback and zero-gain comparison
+python -m physical_ai_lab.ur10e_lab --steps 1500 --out results/lab01-ur10e.json
+
+# Original planar controller, retained for older labs
+physical-ai-lab --out results/lab01-planar.json --steps 1200
 
 # Open the visual course and experiment pages
 python -m uvicorn physical_ai_lab.app:app --port 8000
 ```
 
-Then open **[http://localhost:8000/learn](http://localhost:8000/learn)**. Choose a lab from the illustrated roadmap, and use **/practice** for quick knowledge checks. If a command fails, read the terminal error before assuming its benchmark succeeded.
+Open **[http://localhost:8000/](http://localhost:8000/)** for the redesigned Lab 01 UR10e simulator and guided lesson, then open **[http://localhost:8000/learn](http://localhost:8000/learn)** for the full course roadmap. The original `physical-ai-lab` CLI and Labs 02–12 still use the separate two-joint fixture; later labs have **not** yet been migrated to UR10e. Use **/practice** for quick knowledge checks. If a command fails, read the terminal error before assuming its benchmark succeeded.
 
 Running the automated tests: `python -m pytest -q`. The optional *real rendered-camera* experiments in the archived industry track need separate graphics support; the main introductory exercises do not require it.
 
@@ -53,7 +56,7 @@ Each lesson follows the same short loop: **look at the mechanism (5 min) → pre
 
 | Lab | Practical question | What you run or measure |
 | --- | --- | --- |
-| [01 · Robot control](docs/LESSON_01.md) | How does a robot reach a target using feedback? | MuJoCo two-joint arm, controller gain and measured reach error |
+| [01 · Robot control](docs/LESSON_01.md) | How does a robot reach a target using feedback? | UR10e 6-axis browser simulator, target feedback and measured 3D reach error |
 | [02 · Vision basics](docs/LESSON_02.md) | How are pixels turned into target estimates? | **Synthetic** RGB target detection and calibration error |
 | [03 · Motion planning](docs/LESSON_03.md) | How do we avoid collisions? | Collision-checked A*, waypoints and MuJoCo link clearance |
 | [04 · Imitation learning](docs/LESSON_04.md) | Can a student learn a teacher's actions? | Demonstration dataset, imitation policy and held-out rollout |
