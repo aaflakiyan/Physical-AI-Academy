@@ -18,14 +18,15 @@ In PowerShell:
 ```powershell
 cd D:\Physical-AI-Academy
 git fetch origin
-git switch academy/ur10e-learning-path-2026-11
+git switch main
+git pull --ff-only
 docker compose down
 docker compose up --build
 ```
 
 Open **http://localhost:8000**. The UR10e is now the default Lab 01.
 
-Click **Start live MuJoCo 3D** to launch the official Studio WebViewer.
+The built-in 3D view shows measured MuJoCo robot positions as schematic links. Optional: install the `studio` extra and click **Open higher-detail MuJoCo Studio** to inspect official meshes.
 The lesson and measured controls are on the right; the real six-joint
 model is on the left. If your browser prevents embedding a cross-origin
 WebAssembly application, choose **Open 3D in separate tab**.
@@ -152,7 +153,7 @@ to execute rather than invent a successful path.
 
 The new browser page is split into:
 
-- **Left:** official MuJoCo Studio WebViewer showing the same authoritative
+- **Left:** a built-in orbitable schematic of the same measured MuJoCo state, with optional official MuJoCo Studio showing the authoritative
   UR10e model and physics data that the selected lesson steps. Metrics, pause,
   reset, control and contact status are also shown.
 - **Right:** self-contained objective, concise theory/equation, prediction,
