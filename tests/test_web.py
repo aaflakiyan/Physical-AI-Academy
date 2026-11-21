@@ -12,7 +12,7 @@ def test_homepage():
 
 def test_health_returns_ready_only_if_engine_can_initialise(monkeypatch):
     from physical_ai_lab import app as app_module
-    monkeypatch.setattr(app_module, "lab", lambda: object())
+    monkeypatch.setattr(app_module, "ur10e_lab", lambda lesson: object())
     r = client.get("/api/health")
     assert r.status_code == 200
     assert r.json()["engine"] == "mujoco"
@@ -24,7 +24,7 @@ def test_health_fails_when_simulator_unavailable(monkeypatch):
     from physical_ai_lab import app as app_module
     def unavailable():
         raise HTTPException(status_code=503, detail="MuJoCo model failed to load")
-    monkeypatch.setattr(app_module, "lab", unavailable)
+    monkeypatch.setattr(app_module, "ur10e_lab", lambda lesson: unavailable())
     r = client.get("/api/health")
     assert r.status_code == 503
     assert r.json()["status"] == "not_ready"

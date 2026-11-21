@@ -1,8 +1,8 @@
 # Run the Academy with real MuJoCo 3D on Windows, macOS or Linux
 
-The Academy's **core** uses MuJoCo physics and runs headlessly. Labs 01–03 can also attach **official MuJoCo Studio WebViewer 4.0.1**: this is genuine 3D rendering of the **same MjModel/MjData** that the educational controls step, not a separately animated figure or a video recording. It displays a robot in a **second browser tab** so the Studio viewer can retain the secure browsing context it needs for WebAssembly/WebGL. The earlier 2D schematic remains a labelled explanation.
+The Academy's **core** uses MuJoCo physics and runs headlessly. The **default Labs 01–03 now use the same six-joint UR10e** from MuJoCo Menagerie. The teaching page has an orbitable schematic 3D view of measured MuJoCo positions **beside** the lesson. The higher-detail official Studio viewer is optional and requires the `studio` package extra. It renders the same authoritative MuJoCo model and data that the controllers step, not an independent animation. Because browsers may restrict cross-origin WebAssembly embedding, the panel also offers **Open 3D in separate tab**. The original two-joint educational diagrams remain available under /legacy routes.
 
-No NVIDIA GPU or external model downloads are needed for the first three labs. The **user's browser needs WebGL 2**; the machine running Python Studio WebViewer needs no graphical desktop or GPU. [MuJoCo's official documentation](https://mujoco.readthedocs.io/en/4.0.1/studio/web_viewers.html) explains the architecture.
+No NVIDIA GPU or pretrained AI model downloads are needed. The visual UR10e meshes are initially downloaded from a pinned, checksum-verified Menagerie revision; an explicitly labelled collision-geometry fallback works if offline. The **user's browser needs WebGL 2**; the machine running Python Studio WebViewer needs no graphical desktop or GPU. [MuJoCo's official documentation](https://mujoco.readthedocs.io/en/4.0.1/studio/web_viewers.html) explains the architecture.
 
 ## Which setup should I choose?
 
@@ -31,7 +31,7 @@ cd Physical-AI-Academy
 docker compose up --build
 ```
 
-4. Open **http://localhost:8000/learn**, then **Lab 01**. Click **Start live 3D**, then **Open 3D MuJoCo viewer**. Keep the two browser tabs open side by side if convenient. Port 8080 is reserved for the official WebViewer; both ports are **bound to 127.0.0.1** on your computer.
+4. Open **http://localhost:8000/learn**, then **Lab 01**. Click **Start live MuJoCo 3D**, then **Open 3D in separate tab** if necessary. Keep the two browser tabs open side by side if convenient. Port 8080 is reserved for the official WebViewer; both ports are **bound to 127.0.0.1** on your computer.
 
 If the project is already cloned, use `git switch academy/first-run-and-course-contract-2026-11` instead of cloning again. `docker compose down` stops the service. No Windows Python, native MuJoCo DLL or NVIDIA GPU is required to use the Linux container.
 
@@ -69,7 +69,7 @@ Open **http://localhost:8000** in a Windows browser. Studio runs on port 8080; e
 
 ### Option C — Codespaces (cloud; convenient, not always free)
 
-In GitHub, choose the Academy's **Python 3.14** devcontainer when starting a Codespace for this feature branch. The image installs `.[dev,studio]`, and ports **8000** (learning portal) and **8080** (MuJoCo Studio) are forwarded with **private** visibility. Open port 8000 to use the course; select **Start live 3D** and open the 8080 link. If the automatic port link does not resolve, open port 8080 from the Codespaces **Ports** tab instead.
+In GitHub, choose the Academy's **Python 3.14** devcontainer when starting a Codespace for this feature branch. The image installs `.[dev,studio]`, and ports **8000** (learning portal) and **8080** (MuJoCo Studio) are forwarded with **private** visibility. Open port 8000 to use the course; select **Start live MuJoCo 3D** and open the 8080 link if necessary. If the automatic port link does not resolve, open port 8080 from the Codespaces **Ports** tab instead.
 
 Codespaces has finite monthly allowances; verify your account quota or charges before starting a long-running course. It is not an offline Windows solution.
 
@@ -92,7 +92,7 @@ This is **real browser-based MuJoCo simulation**, not a screenshot or a custom 3
 
 ## How the live 3D link works
 
-The user presses **Start live 3D** in Lab 01, 02 or 03. The local Academy Python server launches the official Studio WebViewer on port 8080 and publishes that lab's exact MuJoCo model and state.
+The user presses **Start live MuJoCo 3D** in Lab 01, 02 or 03. The local Academy Python server launches the official Studio WebViewer on port 8080 and publishes that lab's exact MuJoCo model and state.
 
 1. The learner presses **Open 3D MuJoCo viewer**. The Studio client runs WebGL 2 in the new browser tab.
 2. The learner changes targets, gains, resets or steps physics in the Academy tab; the same model/data is synchronised to the 3D tab.

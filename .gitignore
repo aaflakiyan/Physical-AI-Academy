@@ -9,3 +9,6 @@ results/
 .DS_Store
 .idea/
 .vscode/
+
+# Pinned official UR10e meshes are downloaded and checksum-verified at setup.
+physical_ai_lab/models/ur10e/assets/

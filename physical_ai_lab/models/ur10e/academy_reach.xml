@@ -1,0 +1,19 @@
+<mujoco model="academy_ur10e_reaching">
+  <include file="ur10e.xml"/>
+  <visual><headlight diffuse="0.65 0.65 0.65" ambient="0.2 0.2 0.2"/></visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.82 0.89 0.94" rgb2="0.24 0.39 0.52" width="512" height="3072"/>
+    <texture type="2d" name="academy_grid" builtin="checker" mark="edge"
+             rgb1="0.9 0.93 0.96" rgb2="0.75 0.84 0.9" markrgb="0.35 0.52 0.65" width="256" height="256"/>
+    <material name="academy_ground" texture="academy_grid" texuniform="true" texrepeat="8 8" reflectance="0.1"/>
+  </asset>
+  <worldbody>
+    <light name="academy_sun" directional="true" pos="0 -2 3" dir="0 0.5 -1"/>
+    <geom name="academy_floor" type="plane" size="2.4 2.4 0.04" pos="0 0 -0.06"
+          material="academy_ground" contype="0" conaffinity="0"/>
+    <!-- Target is a visual site; it is not an independently graspable cup. -->
+    <site name="academy_target" type="sphere" pos="0.3 -0.5 0.7" size="0.045"
+          rgba="0.97 0.38 0.1 0.85" group="0"/>
+    <camera name="academy_overview" pos="1.5 -1.6 1.55" xyaxes="0.72 0.69 0 -0.36 0.38 0.86"/>
+  </worldbody>
+</mujoco>

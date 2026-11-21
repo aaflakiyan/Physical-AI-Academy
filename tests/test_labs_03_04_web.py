@@ -6,7 +6,7 @@ client = TestClient(app)
 
 def test_pages_and_assets():
     for path, text, assets in [
-        ('/lab03', 'Plan safely (A*)', ['lab03.html', 'lab03.css', 'lab03.js']),
+        ('/legacy/lab03', 'Plan safely (A*)', ['lab03.html', 'lab03.css', 'lab03.js']),
         ('/lab04', 'Learn from', ['lab04.html', 'lab04.js']),
     ]:
         response = client.get(path)
@@ -15,6 +15,14 @@ def test_pages_and_assets():
         for item in assets:
             assert (WEB/item).exists()
             assert client.get('/static/'+item).status_code == 200
+
+
+def test_lab03_main_page_uses_real_ur10e_curriculum():
+    response = client.get('/lab03')
+    assert response.status_code == 200
+    assert 'UR10e' in response.text
+    assert 'studio-frame' in response.text
+    assert '/static/ur10e.js' in response.text
 
 
 def test_invalid_requests_are_rejected_before_physics():

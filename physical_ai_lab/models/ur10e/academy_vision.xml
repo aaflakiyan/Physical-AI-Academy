@@ -1,0 +1,14 @@
+<mujoco model="academy_ur10e_perception">
+  <include file="ur10e.xml"/>
+  <visual><headlight diffuse="0.65 0.65 0.65" ambient="0.2 0.2 0.2"/></visual>
+  <worldbody>
+    <light directional="true" pos="0 -2 3" dir="0 0.5 -1"/>
+    <geom name="academy_floor" type="plane" size="2.4 2.4 0.04" pos="0 0 -0.06"
+          rgba="0.86 0.91 0.96 1" contype="0" conaffinity="0"/>
+    <site name="academy_target" type="sphere" pos="0.3 -0.5 0.7" size="0.045"
+          rgba="0.97 0.38 0.1 0.85" group="0"/>
+    <!-- Camera is in the MuJoCo model. Core Lab 02 measurements are synthetic
+         Cartesian-noise fixtures, not image detections from this camera. -->
+    <camera name="academy_overview" pos="1.5 -1.6 1.55" xyaxes="0.72 0.69 0 -0.36 0.38 0.86"/>
+  </worldbody>
+</mujoco>

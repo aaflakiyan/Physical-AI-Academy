@@ -5,9 +5,13 @@ client = TestClient(app)
 
 
 def test_lab02_page_and_static_assets():
-    response = client.get('/lab02')
+    response = client.get('/legacy/lab02')
     assert response.status_code == 200
     assert 'How does a robot see?' in response.text
+    modern = client.get('/lab02')
+    assert modern.status_code == 200
+    assert 'UR10e' in modern.text
+    assert 'ur10e.js' in modern.text
     for file in ['lab02.html','lab02.js','lab02.css']:
         assert (WEB/file).is_file()
 

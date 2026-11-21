@@ -1,3 +1,9 @@
+## Current default Lab 02 — perception uncertainty with UR10e
+
+The Academy's **default** Lab 02 now uses the same six-joint UR10e and real MuJoCo physics as Lab 01. Read the [UR10e perception lesson](UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e) or open `http://localhost:8000/lab02`. The new example uses **synthetic noisy or missing 3D target observations**, not rendered RGB image detections. The earlier pixel-level synthetic-RGB lesson is preserved below and runs at `/legacy/lab02`.
+
+---
+
 # Lab 02 — How does a robot see?
 
 [← Lab 01](LESSON_01.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 03 →](LESSON_03.md)

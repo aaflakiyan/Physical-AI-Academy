@@ -1,3 +1,11 @@
+## Current default Lab 01 — six-joint UR10e (MuJoCo)
+
+The Academy's current **default** Lab 01 uses the authentic six-axis UR10e model, with real MuJoCo physics, the official live Studio 3D viewer and a tutorial beside it. Open `http://localhost:8000` after [Start Here](START_HERE.md), and follow the [complete current UR10e Lab 01 lesson](UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching).
+
+**The original material below is preserved as the earlier two-link fundamentals exercise.** Its live page is now `/legacy/planar`, and its independent CLI still runs the original planar MuJoCo model. Do not confuse the planar robot with the UR10e. The method carries over, but the action space and kinematics differ.
+
+---
+
 # Lab 01 — Your first intelligent robot
 
 [First-run guide](START_HERE.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 02 →](LESSON_02.md)

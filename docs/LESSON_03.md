@@ -1,3 +1,9 @@
+## Current default Lab 03 — collision-checked UR10e planning
+
+Open the current UR10e Lab 03 at `http://localhost:8000/lab03` or read the [UR10e planning lesson](UR10E_LEARNING_PATH.md#lab-03--obstacle-and-bounded-waypoint-planning). It uses the six-joint Menagerie UR10e with a physical obstacle and a **bounded sampled waypoint search**. It is **not** A* or certified continuous collision checking. The original two-link A* planner and full details below remain available at `/legacy/lab03`.
+
+---
+
 # Lab 03 — Plan around obstacles
 
 [← Lab 02](LESSON_02.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 04 →](LESSON_04.md)

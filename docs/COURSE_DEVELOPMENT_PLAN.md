@@ -2,6 +2,12 @@
 
 **Reviewed 20 November 2026 against the repository snapshot at `a88b812` and current official ecosystem documentation.** This page is a work plan, not proof of completed experiments. Current verification is tracked separately in [VALIDATION](VALIDATION.md) and [COMPLETION_CRITERIA](COMPLETION_CRITERIA.md).
 
+## Current UR10e migration status (review branch)
+
+The current primary browser teaching path now opens Labs **01–03 on the six-joint UR10e** using the pinned Google DeepMind MuJoCo Menagerie model, with optional official visual meshes, actual MuJoCo position actuators, the live Studio 3D viewport and a lesson alongside. Old planar versions are preserved under `/legacy/*`. Lab 02's new sensor source is explicitly synthetic 3D noise/missing observations, **not a rendered 3D-camera detector**. Lab 03 is a bounded waypoint search with discrete contact checks, **not a certified planner**. The remaining 12 labs still use their original physical models. Full UR10e migration depends on adapting and verifying each specific physical task; it is not complete.
+
+The UR10e change is in a separate draft PR and requires actual Docker/CI physics and WebGL checks before merging.
+
 ## Core design decision
 
 Keep the **15 active labs** and teach them in their existing order. Build a complete, CPU-accessible MuJoCo learning route first. Add external model integrations as **optional advanced studios**, not as mandatory requirements for beginners. Preserve the optional archived conveyor/industry experiments for applied practice.

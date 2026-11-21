@@ -1,52 +1,43 @@
-# How the robot and MuJoCo scenes develop through the course
+# Physical AI Academy — robot and MuJoCo scene progression
 
-**The course is progressive, but it does not pretend one two-joint arm can perform every task.** The first three experiments reuse the same planar arm geometry, adding perception and then an obstacle/planner. Subsequent labs reuse compatible action and evaluation ideas while changing embodiments when justified by physics.
+The **default beginner Labs 01–03** now use the same six-joint UR10e model from [MuJoCo Menagerie](UR10E_LEARNING_PATH.md). Older planar variants remain on `/legacy/*` routes, and Labs 04–15 retain their specialist robots until proper UR10e adaptations are implemented and evaluated.
 
-| Lab | Actual MuJoCo embodiment / scene | What the learner adds |
+| Lab | Actual browser / simulator scene | What learners practise |
 | --- | --- | --- |
-| 01 Feedback control | `planar_arm.xml`, two-joint planar arm | Jacobian/DLS control of a visible target marker; physics-derived tip error |
-| 02 Perception | **Same** `planar_arm.xml` | Synthetic RGB target estimation; the underlying physics is the Lab 01 arm |
-| 03 Planning | `planar_obstacle_arm.xml` (**same arm geometry plus obstacle**) | Collision-checked joint-space plan, waypoint tracking and clearance |
-| 04 Imitation | `planar_arm.xml` | Teacher demonstrations, learned student, MuJoCo rollout |
-| 05 Grasping | **Different gripper**: `parallel_gripper.xml` | Physical contacts, friction and lifting an independently moving free block |
-| 06 Dataset and replay | **Same gripper** as Lab 05 | Time-stamped action recording and independent MuJoCo replay |
-| 07 Reinforcement learning | **Different rail**: `rl_slider.xml` | Tabular actions, rewards and held-out MuJoCo evaluation |
-| 08 Robot action contracts | Rail experiment | Action validity, units, frames and timing |
-| 09 Learned gateway | Rail experiment with HTTP | Trained policy, validated requests and real simulated evaluation |
-| 10 Embodiment | `planar_arm.xml` | Embodiment and camera/action compatibility |
-| 11 Numerical world model | Rail experiment | Fit state transitions and compare MPC; not generative video |
-| 12 Task reasoning | Rail experiment | Handwritten inspect/sort preconditions and postconditions |
-| 13 Multi-agent robotics | Two-joint reaching embodiment | Planner, critic and safety gate; fixture by default, optional external endpoint |
-| 14 Teleoperation | Two-joint reaching embodiment | Recorded/synthetic Cartesian commands, clutch and deadman |
-| 15 XR/VR retargeting | Two-joint reaching embodiment | Recorded/synthetic 6D poses, frame mapping and bounded actuation |
+| 01 Control | **UR10e** `ur10e/academy_reach.xml`; legacy `planar_arm.xml` | Six-axis reaching, real MuJoCo TCP Jacobian and position feedback |
+| 02 Perception | **UR10e** `ur10e/academy_vision.xml`; legacy synthetic RGB | Same robot with synthetic noisy / missing 3D target measurements |
+| 03 Planning | **UR10e** `ur10e/academy_plan.xml`; legacy planar A* | Sampled collision-checked waypoint search against real MuJoCo obstacle |
+| 04 Imitation | Original `planar_arm.xml` | Teacher–student demonstrations; **not yet UR10e** |
+| 05 Grasping | Original `parallel_gripper.xml` | Physical contact and lift; **not yet UR10e** |
+| 06 Datasets | Original gripper | Time-aligned action replay; **not yet UR10e** |
+| 07 Reinforcement | Original `rl_slider.xml` | Q-learning; **not yet UR10e** |
+| 08 Action contract | Original rail | Valid commands and units; **not yet UR10e** |
+| 09 Learned gateway | Original rail | Trained policy service; **not yet UR10e** |
+| 10 Embodiment | Original planar arm | Robot/policy compatibility; **not yet UR10e** |
+| 11 World model | Original rail | Numerical dynamics and MPC; **not yet UR10e** |
+| 12 Task reasoning | Original rail | Guarded subtasks; **not yet UR10e** |
+| 13 Multi-agent | Original two-link arm | Planner, critic and safety gate; **not yet UR10e** |
+| 14 Teleoperation | Original two-link arm | Recorded Cartesian commands; **not yet UR10e** |
+| 15 XR retargeting | Original two-link arm | Bounded 6D retargeting; **not yet UR10e** |
 
-The [shared-autonomy capstone](SHARED_AUTONOMY_CAPSTONE.md) connects the final modes using **one persistent MuJoCo state**. The archived conveyor scenes are optional and are not Labs 13–15.
+The archived conveyor scenes and [shared-autonomy capstone](SHARED_AUTONOMY_CAPSTONE.md) remain on their existing models. This preserves scientific continuity instead of presenting an untested universal UR10e conversion.
 
-## Live 3D viewer attached to Labs 01–03
+## The official 3D simulator and the tutorial
 
-The web exercises now offer an optional **official MuJoCo Studio WebViewer**. Click **Start live 3D** in Lab 01, 02 or 03, then open its link on port 8080. The Studio window receives the **same MuJoCo model and data** used by that lesson's Python controls; it is **not** a second independently running robot. Site positions are republished when the target changes. The legacy SVG/canvas diagram remains a teaching schematic.
+After [Start Here](START_HERE.md), open `http://localhost:8000`. The left panel shows the six-axis MuJoCo Studio WebViewer and real simulation measurements, while the right panel provides explanations, equations, adjustable controls, an experiment, a failure case and a knowledge check. Studio receives the same `MjModel`/`MjData` as the selected lab; it is not an animation independent of physics.
 
-This integration is for **these three live lab instances**, not all 15 offline experiments. The Studio HTTP/WebSocket port has no built-in authentication and must not be published. For supported Windows Smart App Control, Docker Desktop, WSL2 and Codespaces options, see [real 3D setup](RUN_WITH_3D.md). Browser WebGL rendering still requires separate user verification.
+If a browser blocks the embedded cross-origin WebAssembly viewer, use **Open 3D in separate tab**. This is the same simulation, but in a separate window. The original 2D educational diagrams remain available through the legacy routes. Keep port 8080 private because Studio does not provide authentication.
 
-## Try the first three scenes on your own machine
-
-Follow [Start Here](START_HERE.md) to clone, create the Python environment, install MuJoCo and run the diagnostic:
+## Verify the UR10e model and experiments
 
 ```bash
-physical-ai-doctor --json
-physical-ai-demo --list
-physical-ai-demo --scene reach --steps 1200
-physical-ai-demo --scene vision --steps 1200
-physical-ai-demo --scene plan --steps 1800
+python -m physical_ai_lab.doctor --json
+python -m physical_ai_lab.ur10e_assets --verify
+python -m physical_ai_lab.ur10e_smoke --steps 1200
 ```
 
-The demos use the actual Academy lab classes, not separate fake motions. Each advances real MuJoCo physics and writes a report; they do **not** replace each lab's complete evaluation. The viewer is optional: install `python -m pip install -e ".[render]"` and run `physical-ai-demo --scene reach --viewer` on a graphics-capable desktop (macOS: `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The browser's 2D illustration is a **different simulation session**, not a live feed from that 3D viewer.
+Verified visual assets are downloaded from the fixed Menagerie commit. If the download is unavailable, the Academy visibly labels a **collision-geometry** UR10e fallback while preserving its sourced joint chain, inertias and position actuators. A mesh fallback is not a trained model or a full-fidelity robot rendering.
 
-## What is still to be unified
+## What remains
 
-The long-term goal is a common `reset / observe / act / measure` contract with explicit units, frames, timestamps, actuator limits, seeds and result metrics across all scenes. **The Academy does not yet have one universal simulator interface or arbitrary-robot VLA support.** Existing validated specialist labs should be retained while these interfaces are improved.
-
-### Read more (optional)
-
-- [MuJoCo MJCF modelling](https://mujoco.readthedocs.io/en/4.0.1/XMLreference.html)
-- [MuJoCo Python API](https://mujoco.readthedocs.io/en/4.0.1/python.html)
+The common `reset / observe / act / measure` contract, with units, coordinate frames, control frequency, safety limits, timestamps and recorded experiments, must be extended and evaluated across the later specialist labs before calling the entire Academy UR10e-based. See [development plan](COURSE_DEVELOPMENT_PLAN.md) and [model provenance](../physical_ai_lab/models/ur10e/SOURCE.md).

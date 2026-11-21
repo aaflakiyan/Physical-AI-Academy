@@ -1,0 +1,94 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#21394b;background:#f4f7fa;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}a{color:#16658a}p{line-height:1.55}h1,h2,h3,p{margin-top:0}
+.masthead{background:#fff;border-bottom:1px solid #e0e9ee;padding:20px clamp(16px,3vw,46px) 24px}
+.masthead nav{display:flex;align-items:center;gap:12px;color:#7590a0;font-size:.86rem}
+.masthead nav a{text-decoration:none;font-weight:650}.masthead nav .legacy{margin-left:auto}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:18px;max-width:1600px;margin:18px auto 0}
+.eyebrow{font-weight:750;font-size:.7rem;letter-spacing:.13em;color:#3b8b95}
+h1{font-size:clamp(1.8rem,3vw,2.7rem);letter-spacing:-.04em;margin:6px 0 10px}
+.head-row p{max-width:770px;color:#607988;font-size:.98rem;margin:0}
+.engine-badge,.small-pill{padding:8px 12px;border-radius:99px;background:#edf3f7;color:#527184;font-size:.75rem;font-weight:750;white-space:nowrap}
+.engine-badge.ready{background:#e9f5ed;color:#236e52}
+.engine-badge.failed{background:#fff1e9;color:#995330}
+main{max-width:1640px;margin:auto;padding:20px clamp(14px,2vw,32px) 54px}
+.labs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.labs a{padding:11px 17px;background:#fff;border:1px solid #dfe8ed;border-radius:10px;color:#42667b;text-decoration:none;font-weight:650;font-size:.84rem}
+.labs a.active{background:#235776;color:#fff;border-color:#235776}
+.workspace{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(355px,1fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid #e1e9ef;border-radius:17px;padding:22px;box-shadow:0 5px 25px #244d6b08;min-width:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{font-size:1.28rem;letter-spacing:-.025em;margin:6px 0 10px}
+h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
+.viewer-shell{position:relative;aspect-ratio:16/11;background:linear-gradient(125deg,#e8f1f4,#dae6ec);border:1px solid #d4e2e8;border-radius:14px;overflow:hidden;margin:10px 0 0;min-height:360px}
+.viewer-shell iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#eef4f6}
+.viewer-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:32px;text-align:center;color:#406173}
+.viewer-placeholder h3{font-size:1.25rem;margin:0}
+.viewer-placeholder p{max-width:450px;color:#5f7c8d;margin:0}
+.robot-symbol{height:82px;width:82px;border:2px solid #7aadb9;border-radius:20px;display:grid;place-items:center;background:#f5fbfc;color:#25677a;font-weight:800;font-size:1.25rem;letter-spacing:.04em}
+.fineprint{font-size:.77rem!important}
+.viewer-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:10px;font-size:.82rem;color:#587689}
+.viewer-footer a{white-space:nowrap;font-weight:650}
+.transport{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.btn{border:1px solid #d2e0e8;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700;font-size:.85rem}
+.btn.primary{background:#256b86;border-color:#256b86;color:#fff}
+.btn.outline{background:#f0f5f7;color:#315d72}
+.btn:hover{filter:brightness(.95)}.btn:disabled{opacity:.5;cursor:wait}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:20px}
+.metrics div{border:1px solid #e1e8ec;border-radius:10px;padding:12px;min-height:82px}
+.metrics span{display:block;color:#81929e;font-size:.74rem}
+.metrics strong{font-size:1.1rem;margin-top:9px;display:block;color:#234457}
+.fine-details{margin-top:17px;border-top:1px solid #e4eaee;padding-top:15px}
+.fine-details p{font-size:.77rem;color:#597386;margin:0 0 8px;overflow-wrap:anywhere}
+.fine-details strong{color:#325364}
+.fine-details code{color:#1c5571}
+.lesson-intro{color:#557384;font-size:.94rem;margin-bottom:18px}
+.lesson-block{border-top:1px solid #e4edf1;padding:18px 0 5px}
+.lesson-block p{font-size:.87rem;color:#4f6b7a;margin:0 0 12px}
+.lesson-block h3{margin-bottom:6px}
+.lesson .eyebrow{color:#237e8a}
+.lesson .controls{background:#eff7f8;border-radius:13px;padding:18px;margin:16px -3px 18px}
+.lesson .controls h3{margin-bottom:6px}
+.lesson .controls label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.82rem;font-weight:650;margin-top:14px;color:#335f6e}
+.lesson .controls output{font-variant-numeric:tabular-nums;color:#1b7491}
+.lesson .controls input[type=range]{width:100%;accent-color:#2886a0;margin:9px 0 2px;cursor:pointer}
+.lesson .controls .quiet{margin-bottom:10px}
+.quiet{font-size:.78rem!important;color:#7a8d9b!important}
+.action-message{font-size:.78rem;color:#286c82;min-height:38px;margin:10px 0 0}
+.equation{font-size:.97rem;font-family:ui-monospace,Consolas,monospace;color:#255d76;background:#edf4f8;border-radius:9px;padding:12px;overflow-x:auto;margin:10px 0}
+.failure-case{background:#fff7e9;border-radius:8px;padding:12px;color:#775b38!important}
+.quiz-choices{display:grid;gap:7px;margin:12px 0}
+.quiz-choices label{display:flex;align-items:flex-start;gap:8px;font-size:.84rem;color:#476879}
+.quiz-feedback{margin-top:9px;font-size:.83rem;min-height:18px}
+.lesson-block.further{display:grid;gap:8px}
+.lesson-block.further a{font-size:.84rem}
+.below{margin-top:18px}
+.below h2{margin-bottom:10px}
+.below p{max-width:970px;font-size:.91rem;color:#587687}
+.next-links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.next-links a{text-decoration:none;border:1px solid #d8e6ea;padding:10px 14px;border-radius:9px;background:#f4f9fb;font-size:.83rem}
+@media(max-width:1080px){.workspace{grid-template-columns:1fr}.viewer-shell{aspect-ratio:16/9;min-height:350px}.lesson{max-width:none}}
+@media(max-width:650px){.masthead{padding:14px}.masthead nav .legacy{display:none}.engine-badge{align-self:start}.head-row{align-items:start;flex-direction:column}.panel{padding:15px}.viewer-shell{min-height:280px;aspect-ratio:1.1}.metrics{grid-template-columns:repeat(2,1fr)}.viewer-footer{flex-direction:column;align-items:start}}
+
+.viewer-placeholder[hidden],.viewer-shell iframe[hidden]{display:none!important}
+
+
+/* The default GPU-free viewer plots measured MuJoCo body transforms.
+   Studio is an optional higher-detail client, never a first-run dependency. */
+.viewer-shell #state-view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.viewer-shell #state-view:active{cursor:grabbing}
+.viewer-shell .viewer-placeholder{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;height:auto;
+  display:flex;flex-direction:row;justify-content:space-between;align-items:center;
+  gap:10px;padding:9px 12px;text-align:left;background:#ffffffeb;
+  border:1px solid #d7e6ec;border-radius:10px;box-shadow:0 2px 14px #183d551a}
+.viewer-shell .viewer-placeholder p{font-size:.73rem;line-height:1.3;max-width:270px;margin:0}
+.viewer-shell .viewer-placeholder .btn{padding:9px 12px;white-space:nowrap}
+.viewer-shell iframe{z-index:4}
+@media (max-width:650px){
+  .viewer-shell .viewer-placeholder{flex-wrap:wrap;justify-content:center;text-align:center}
+  .viewer-shell .viewer-placeholder p{max-width:none}
+  .viewer-shell .viewer-placeholder .fineprint{display:none}
+}
+
+.lesson .code-study pre{margin:10px 0;max-width:100%;overflow-x:auto;white-space:pre;
+  background:#182c3a;color:#d4f2f2;border-radius:10px;padding:15px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.lesson .code-study code{font:inherit}
