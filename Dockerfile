@@ -6,7 +6,8 @@ COPY pyproject.toml README.md ./
 COPY physical_ai_lab ./physical_ai_lab
 COPY tests ./tests
 RUN python -m pip install --upgrade pip && \
-    python -m pip install -e ".[dev,studio]" && \
+    python -m pip install -e ".[dev]" && \
+    (python -m pip install -e ".[studio]" || echo "WARNING: optional MuJoCo Studio not installed; use built-in 3D view") && \
     (python -m physical_ai_lab.ur10e_assets --install || echo "WARNING: official UR10e meshes not available; using labelled collision-geometry fallback") && \
     python -m physical_ai_lab.doctor --json && \
     python -m physical_ai_lab.ur10e_smoke --steps 400 && \
