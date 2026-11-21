@@ -70,3 +70,21 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 @media(max-width:650px){.masthead{padding:14px}.masthead nav .legacy{display:none}.engine-badge{align-self:start}.head-row{align-items:start;flex-direction:column}.panel{padding:15px}.viewer-shell{min-height:280px;aspect-ratio:1.1}.metrics{grid-template-columns:repeat(2,1fr)}.viewer-footer{flex-direction:column;align-items:start}}
 
 .viewer-placeholder[hidden],.viewer-shell iframe[hidden]{display:none!important}
+
+
+/* The default GPU-free viewer plots measured MuJoCo body transforms.
+   Studio is an optional higher-detail client, never a first-run dependency. */
+.viewer-shell #state-view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.viewer-shell #state-view:active{cursor:grabbing}
+.viewer-shell .viewer-placeholder{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;height:auto;
+  display:flex;flex-direction:row;justify-content:space-between;align-items:center;
+  gap:10px;padding:9px 12px;text-align:left;background:#ffffffeb;
+  border:1px solid #d7e6ec;border-radius:10px;box-shadow:0 2px 14px #183d551a}
+.viewer-shell .viewer-placeholder p{font-size:.73rem;line-height:1.3;max-width:270px;margin:0}
+.viewer-shell .viewer-placeholder .btn{padding:9px 12px;white-space:nowrap}
+.viewer-shell iframe{z-index:4}
+@media (max-width:650px){
+  .viewer-shell .viewer-placeholder{flex-wrap:wrap;justify-content:center;text-align:center}
+  .viewer-shell .viewer-placeholder p{max-width:none}
+  .viewer-shell .viewer-placeholder .fineprint{display:none}
+}
