@@ -1,86 +1,106 @@
-## Current default Lab 01 — six-joint UR10e (MuJoCo)
+# Lab 01 — Move a six-joint UR10e using feedback
 
-The Academy's current **default** Lab 01 uses the authentic six-axis UR10e model, with real MuJoCo physics, the official live Studio 3D viewer and a tutorial beside it. Open `http://localhost:8000` after [Start Here](START_HERE.md), and follow the [complete current UR10e Lab 01 lesson](UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching).
+**Learning objective:** explain and run a closed-loop position controller, identify its inputs and outputs, and measure whether the robot's tool-centre point (TCP) reaches a 3D target.
 
-**The original material below is preserved as the earlier two-link fundamentals exercise.** Its live page is now `/legacy/planar`, and its independent CLI still runs the original planar MuJoCo model. Do not confuse the planar robot with the UR10e. The method carries over, but the action space and kinematics differ.
+**Prerequisites:** basic Python, vectors and radians. Complete the single setup in the [repository README](../README.md) before this lesson. No physical robot is required.
 
----
+## 1. Understand the scene
 
-# Lab 01 — Your first intelligent robot
+Open the Academy at **http://127.0.0.1:8000/**. The left side shows the six-axis UR10e, an orange target marker and the current TCP; the right side explains the controller, with parameters and live values. The built-in orbitable 3D view draws **actual MuJoCo body positions** as schematic links; it is not a video or a photorealistic model. The high-detail MuJoCo Studio viewer is optional.
 
-[First-run guide](START_HERE.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 02 →](LESSON_02.md)
+The model has six revolute joints: shoulder pan, shoulder lift, elbow, and three wrist joints. Joint angles and commands use **radians**. All TCP/target coordinates use **metres in the MuJoCo world frame**. The site `attachment_site` marks the tool attachment, not a real gripper. The orange target is a site marker, not a graspable cup.
 
-> **Fast path:** Robot feedback control. Run `physical-ai-lab --steps 1200 --out results/lab01.json` from the repository root after `python -m pip install -e ".[dev]"`.
->
-> **Evidence to inspect:** Actual target error and what happens when the controller gain changes. The command creates a local experiment report; a successful command is not evidence of pretrained model or real-hardware performance.
+### See the feedback loop
 
-
-**Prerequisites:** basic Python variables and vectors. No ROS 2, GPU or physical robot required.
-
-**Outcome:** explain why a robot needs task goals, sensed state, a controller and a feedback loop. Inspect live MuJoCo state and change the controller gain, sensor noise and target position.
-
-## Before you begin: the system in one minute
-
-1. **Goal:** move the end-effector towards a stationary cup target.
-2. **Sense:** read the two joint angles from MuJoCo. In this introductory lab, the target position is provided directly; no camera-based detection yet.
-3. **Understand:** compute `e = target - tip_position` in the same world frame, in metres.
-4. **Plan:** choose a joint velocity using a damped least-squares Jacobian inverse.
-5. **Control:** turn that command into small joint-position setpoints for MuJoCo actuators.
-6. **Act:** the physics engine integrates the robot's joint dynamics. Read the new state and repeat.
-
-The robot model has two rotational joints in a horizontal plane, *not* a full Franka or UR robot. The cup is only a visual target marker, not an object the robot can physically grasp. Grasping, RGB-D perception, collision avoidance and robot-specific models are later labs.
-
-## Try it — use the shared first-run sequence
-
-**First time?** Complete [Start Here](START_HERE.md) to clone the repository, create and activate a virtual environment, install MuJoCo and check real physics. All commands below run from the repository root, in that same environment:
-
-```bash
-physical-ai-doctor --json
-physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
-python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
+```mermaid
+flowchart LR
+    A["Target XYZ (m)"] --> C["Error e = target - TCP (m)"]
+    B["Measured TCP XYZ (m)"] --> C
+    C --> D["Damped Jacobian control\nJ: 3 x 6"]
+    D --> E["Six bounded joint commands (rad)"]
+    E --> F["MuJoCo dynamics"]
+    F --> B
 ```
 
-Open **http://127.0.0.1:8000**. First click **Start live 3D → Open 3D MuJoCo viewer** (requires `python -m pip install -e ".[dev,studio]"`). Keep the real official 3D view in a second tab while pressing **Run physics** and changing the target/gain in the lesson tab. A reach is successful when error is below 0.025 m. The 2D browser drawing is an explanatory schematic; **the official Studio WebViewer renders the same live MuJoCo model and state**, including target-marker changes.
+**Key idea:** the controller chooses a command; **MuJoCo integrates physics** and provides a new observation. The browser plots that actual state. The control loop repeats after ten physics steps.
 
-To watch the **moving model in an optional 3D MuJoCo desktop viewer**, install `python -m pip install -e ".[render]"`, then run `physical-ai-demo --scene reach --viewer` (macOS: `mjpython -m physical_ai_lab.demo --scene reach --viewer`). The browser and 3D demo are **separate sessions**, not two windows into one process.
+## 2. Run one measured experiment
 
-[Windows, WSL2, Docker and Codespaces instructions](RUN_WITH_3D.md) explain which environment to use and how to keep Studio port 8080 private.\n\nNext: [Lab 02](LESSON_02.md) inherits this arm's MuJoCo physics and adds **synthetic RGB observations**; [Lab 03](LESSON_03.md) extends the same arm geometry with an obstacle and planner. See the [scene progression](SCENE_PROGRESSION.md).
+1. Press **Reset**. Record the initial **TCP error (cm)** and the initial joint angles.
+2. Keep **gain = 2.5** and the default target offsets. Press **Run 100 physics steps** several times (or **Play**) until the measured error settles.
+3. Check whether `Simulation time` increases and the green TCP marker approaches the orange target. Record the final error, time and whether `Outcome` says the target was reached.
+4. Change **target X offset** by `+0.05 m`, reset and run again. Explain why six joint angles may change even though the task specifies only 3D TCP position.
+5. Reset and set **gain = 0**. Run the same number of steps. This is the **negative control**: feedback should not drive the arm toward the target. There may still be small actuator-settling motion, so compare measured errors rather than assuming all motion is zero.
 
-**Exercise A — gain:** reset, then run with gain 0.4 and with gain 4.0. Predict the difference before measuring it. Faster is not always more stable.
+The lesson marks success only when true TCP position error is below **0.035 m (3.5 cm)**. This threshold is an *educational* tolerance, not an industrial UR10e accuracy claim. Some target changes may not converge; report that honestly.
 
-**Exercise B — noise:** reset, keep the target fixed and compare noise 0 m with 0.04 m. Why does a controller need trustworthy sensing?
+## 3. The controller, explained
 
-**Exercise C — reachability:** try a difficult but reachable target, e.g. x=0.20 and y=-0.40. The interface rejects targets outside the workspace.
+The position error is
 
-**Exercise D — code:** open [`kinematics.py`](../physical_ai_lab/kinematics.py), identify the two link lengths, and explain what `jacobian()` computes. Then locate the `mj_step()` call in [`engine.py`](../physical_ai_lab/engine.py).
+\[
+\mathbf e=\mathbf p_{target}-\mathbf p_{TCP},\qquad \mathbf e\in\mathbb R^3.
+\]
 
-## The four key lines
+MuJoCo supplies a translational Jacobian \(J\in\mathbb R^{3\times6}\), mapping the six joint velocities (rad/s) to TCP linear velocity (m/s). The controller computes
+
+\[
+\dot{\mathbf q}=J^T(JJ^T+\lambda^2 I)^{-1}\,k\,\mathbf e.
+\]
+
+Here \(k\) is the gain (1/s) and \(\lambda\) damps the inverse near poorly conditioned Jacobians. **It does not guarantee collision avoidance or accurate orientation.**
+
+This excerpt is from the actual [controller source](../physical_ai_lab/ur10e_engine.py), not invented pseudocode:
 
 ```python
-error = target - forward(q)       # metres: desired minus observed tip
-J = jacobian(q)                    # metres / radian
-dq = J.T @ solve(J@J.T + damping**2*I, gain*error)
-q_command = q + delta_t * dq       # radians: joint setpoint
+def _dls(self, error: np.ndarray, data=None, gain=None) -> np.ndarray:
+    jac = self._jacobian(data)
+    damping = 0.08
+    velocity = jac.T @ np.linalg.solve(
+        jac @ jac.T + damping**2 * np.eye(3),
+        float(self.gain if gain is None else gain) * error,
+    )
+    return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)
 ```
 
-This is an *explanatory sketch*, not copy-paste executable code. In the real code, `dq` is clipped, targets are checked for reachability, the robot's joint servo tracks the setpoint and physics advances in discrete steps.
+The method `_jacobian()` calls MuJoCo's `mj_jacSite`. Joint rates are bounded to **±0.38 rad/s per joint** before being integrated into position references. The six position actuators then produce motion under MuJoCo physics.
 
-## What to measure
+The key line advancing simulated time is inside `UR10eLab.step()`:
 
-The app measures position error over time. To run a repeatable headless benchmark:
-
-```bash
-physical-ai-lab --steps 1200 --out results/benchmark.json
+```python
+self.mujoco.mj_step(self.model, self.data)
 ```
 
-Compare final error and success rate across the four preselected targets. This baseline is not a claim of general robot intelligence: it is one planar reaching task, with known target coordinates.
+**Find the complete implementation:** [UR10e controller and experiment](../physical_ai_lab/ur10e_engine.py), [UR10e scene](../physical_ai_lab/models/ur10e/academy_reach.xml), [API that drives the page](../physical_ai_lab/app.py) and [browser lesson](../physical_ai_lab/web/ur10e.js). Source model and licensing are described in [UR10e model source](../physical_ai_lab/models/ur10e/SOURCE.md).
 
-## Check your understanding
+## 4. Compare and record
 
-1. Why must target and measured end-effector position use the same coordinate frame?
-2. What does changing the gain change? How could it create instability?
-3. Why is a Jacobian needed? What do its rows and columns represent?
-4. What role does MuJoCo play that is different from the controller's role?
-5. Which modules are missing before this robot can identify and pick up a real cup?
+| Test | Change only | What to record | Expected interpretation |
+| --- | --- | --- | --- |
+| Baseline | Gain 2.5 | Initial/final error, simulated time | A reachable goal should generally reduce error |
+| No feedback | Gain 0 | Same metrics and time budget | No commanded convergence; servo settling is possible |
+| Different target | X offset +0.05 m | Final error and six joint angles | The controller adapts the joint configuration |
+| Higher gain | Gain 4.0 | Error trajectory, oscillation or overshoot | More aggressive response; no guarantee of improved convergence |
 
-**Expected answers, briefly:** (1) otherwise subtracting positions is meaningless; (2) error-to-command sensitivity, with a speed/stability trade-off; (3) conversion between joint velocity and Cartesian tip velocity; (4) simulated dynamics vs decision-making; (5) camera sensing/calibration, object state estimation, grasp planning, gripper and contact-aware control, safety.
+Use the same starting pose and number of physics steps for a fair comparison. Do not infer policy training, camera perception or physical robot success from this experiment.
+
+### Troubleshooting and failure cases
+
+- **Simulator time stays at zero:** click Run or Play; check the browser's error message. In Docker, run `docker compose exec academy python -m physical_ai_lab.ur10e_smoke --steps 400`.
+- **The optional Studio viewer shows a 503:** it is a separate renderer. The built-in schematic still reads MuJoCo physics. Follow the Docker troubleshooting instructions in the README.
+- **Error does not decrease:** verify the gain is above zero, inspect the offset and joint values, reset the robot, and try a smaller target offset. Local DLS can fail near joint limits or unreachable poses.
+- **Robot appears as rods/capsules:** these are the explicitly labelled primitive/collision visuals; the original high-detail Menagerie meshes may not be installed. The mechanics are still simulated, but the image is not a full CAD rendering.
+
+## 5. Check your understanding
+
+1. Why must the target and TCP be expressed in the same coordinate frame? **Answer:** subtracting coordinates in different frames gives a meaningless position error.
+2. What does a `3 × 6` Jacobian represent here? **Answer:** it relates six joint rates to three Cartesian TCP velocity components, not full 6D pose.
+3. Does a zero-gain experiment prove the robot's joints cannot move? **Answer:** no; it removes the *feedback correction*, but the servo and physics can still settle.
+4. Why is MuJoCo needed after computing a joint command? **Answer:** to simulate the actuated mechanical response and generate a new measured state.
+
+## Read more (optional)
+
+- [MuJoCo Python API and Jacobians](https://mujoco.readthedocs.io/en/4.0.1/python.html)
+- [Original MuJoCo Menagerie UR10e](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e)
+
+The older two-joint beginner exercise remains available at `/legacy/planar` and in [its archived lesson](archive/LEGACY_LESSON_01_PLANAR.md); it is **not** the default UR10e lab.
