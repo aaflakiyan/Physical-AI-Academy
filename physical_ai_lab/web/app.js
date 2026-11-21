@@ -70,5 +70,5 @@ $('reset').addEventListener('click',reset);
 for (const id of controls) $(id).addEventListener('input',configure);
 updateLabels();
 api('/api/state').then(s=>{connected=true;$('engine-status').textContent='● MuJoCo ready';draw(s);}).catch(e=>{
-  $('engine-status').textContent='Engine unavailable'; message(`Start the local server and install the simulator. ${e.message}`);
+  $('engine-status').textContent='MuJoCo not ready'; $('engine-help').hidden=false; $('play').disabled=true; $('step').disabled=true; message(e.message);
 });

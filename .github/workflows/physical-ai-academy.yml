@@ -5,12 +5,54 @@ on:
   pull_request:
 
 jobs:
+  python314-smoke:
+    name: Python 3.14 installation and MuJoCo physics (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install Academy on Python 3.14
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev,studio]'
+      - name: Test first-run diagnostics and web API
+        run: python -m pytest -q tests/test_doctor.py tests/test_demo.py tests/test_web.py tests/test_studio_bridge.py
+      - name: Require actual Python 3.14 MuJoCo physics
+        run: |
+          python -m physical_ai_lab.doctor --json
+          python -m physical_ai_lab.demo --scene reach --steps 1200 --out results/python314-first-arm.json
+          python -m physical_ai_lab.studio_smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python314-smoke-${{ matrix.os }}
+          path: results/python314-first-arm.json
+          if-no-files-found: warn
+
+  docker-smoke:
+    name: Python 3.14 Docker local-Linux-on-Windows path
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Academy container
+        run: docker build -t physical-ai-academy:ci .
+      - name: Test container physics and official 3D viewer startup
+        run: |
+          docker run --rm physical-ai-academy:ci python -m physical_ai_lab.doctor --json
+          docker run --rm physical-ai-academy:ci python -m physical_ai_lab.studio_smoke
+
   test:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ['3.11', '3.13']
+        python-version: ['3.11', '3.13', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +64,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e '.[dev]'
           python -m pytest -q
+      - name: Verify actual MuJoCo course model and physics step
+        run: physical-ai-doctor --json
+      - name: Smoke-test first arm demo (actual MuJoCo)
+        run: |
+          physical-ai-demo --list
+          physical-ai-demo --scene reach --steps 1200 --out results/first-arm.json
+          physical-ai-demo --scene vision --steps 100 --out results/first-vision.json
+          physical-ai-demo --scene plan --steps 100 --out results/first-plan.json
       - name: Run Lab 01 benchmark
         run: physical-ai-lab --out results/lab01.json --steps 1200
       - name: Run Lab 02 vision benchmark
@@ -46,11 +96,11 @@ jobs:
         run: physical-ai-world-model --seed 42 --train-episodes 65 --episodes 12 --horizon 3 --out results/lab11.json
       - name: Lab 12 rule-based planning with verified MuJoCo subtask execution
         run: physical-ai-reasoning --task inspect_then_sort --seed 42 --episodes 5 --out results/lab12.json
-      - name: Lab 13 compare industry reactive and predictive moving-target tracking in MuJoCo
+      - name: Archived industry extension: reactive vs predictive moving-target tracking in MuJoCo
         run: physical-ai-industry --industry manufacturing --steps 120 --out results/lab13.json
-      - name: Lab 14 free-object contact pickup, transfer, placement and negative controls
+      - name: Archived conveyor extension: contact pickup, transfer, placement and negative controls
         run: physical-ai-conveyor --out results/lab14.json
-      - name: Export physical MuJoCo replay frames and verify nominal success
+      - name: Archived conveyor replay: export MuJoCo frames and verify nominal success
         run: physical-ai-replay --scenario nominal --out results/lab14-replay.json
       - name: Active Lab 13 multi-agent planning and grounded MuJoCo actions
         run: physical-ai-agentic --source fixture --goal reach_target --out results/agentic_lab13.json

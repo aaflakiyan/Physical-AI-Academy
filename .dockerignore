@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.venv*
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+results
+*.egg-info
+*.zip
+node_modules
+.mypy_cache
+.coverage

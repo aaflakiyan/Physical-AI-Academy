@@ -1,4 +1,6 @@
-# Physical AI Academy — launch and curriculum blueprint
+# Physical AI Academy — historical launch and curriculum blueprint
+
+> **Historical proposal, not the active learner sequence.** This document sketches an earlier idea for 16 separate teaching repositories. The Academy currently uses **15 active labs in one repository**. Follow [the current lessons](WHAT_NEXT.md), [the course development plan](COURSE_DEVELOPMENT_PLAN.md) and [validated status](COMPLETION_CRITERIA.md) for implementation.
 
 **Working title**, not a checked trademark. Prepared 16 November 2026.
 
@@ -8,7 +10,7 @@ Learn Physical AI by building, training, evaluating and (optionally) deploying r
 
 **Differentiator:** evidence-based robot learning: examples are explained at the level of actions, units, reference frames, control rates, data, actual physics, and physical task metrics. Avoid claiming a VLA or an agent is safer or more capable unless repeated evaluations justify the claim.
 
-## Path through 16 teaching repositories
+## Earlier proposal: 16 teaching repositories (not implemented as listed)
 
 | Repo | Title | Key concepts | Working student project | Simulator | Output / benchmark |
 |---|---|---|---|---|---|

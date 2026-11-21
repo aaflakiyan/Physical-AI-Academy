@@ -1,0 +1,11 @@
+# Windows Docker Desktop + Linux containers, WSL2, Linux or macOS.
+# Both HTTP ports are bound to localhost only; never share Studio's unprotected port.
+services:
+  academy:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./results:/academy/results
+    restart: "no"
