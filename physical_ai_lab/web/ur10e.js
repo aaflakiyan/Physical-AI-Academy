@@ -240,9 +240,74 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     }, {passive: false});
     window.addEventListener("resize", () => drawStateView(state));
   }
+  // Plot ONLY observed MuJoCo API snapshots; never invent interpolated physics.
+  const errorPlot = $("error-plot"), errorContext = errorPlot.getContext("2d");
+  let errorTrace = [], previousPlotTime = -1, previousTargetKey = "";
+  function drawErrorPlot() {
+    if (!errorContext) return;
+    const w = errorPlot.clientWidth || 640, h = errorPlot.clientHeight || 155;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    errorPlot.width = Math.round(w * ratio);
+    errorPlot.height = Math.round(h * ratio);
+    const ctx = errorContext;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const left = 44, right = w - 12, top = 12, bottom = h - 29;
+    const maxError = Math.max(0.05, ...errorTrace.map(p => p.error_m * 1.12));
+    const minTime = errorTrace[0]?.time_s || 0;
+    const maxTime = errorTrace[errorTrace.length - 1]?.time_s || (minTime + 1);
+    const x = t => left + (t - minTime) / Math.max(0.001, maxTime - minTime) * (right - left);
+    const y = error_m => bottom - error_m / maxError * (bottom - top);
+    ctx.font = "11px system-ui";
+    ctx.fillStyle = "#637e8b";
+    ctx.strokeStyle = "#d9e7eb";
+    ctx.lineWidth = 1;
+    for (const frac of [0, 0.5, 1]) {
+      const yPx = bottom - frac * (bottom - top);
+      ctx.beginPath(); ctx.moveTo(left, yPx); ctx.lineTo(right, yPx); ctx.stroke();
+      ctx.fillText((maxError * 100 * frac).toFixed(0), 6, yPx + 4);
+    }
+    ctx.fillText("cm", 6, 12);
+    ctx.fillText(minTime.toFixed(1) + " s", left, h - 8);
+    ctx.fillText(maxTime.toFixed(1) + " s", Math.max(left, right - 44), h - 8);
+    const thresholdY = y(0.035);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = "#c47b4c";
+    ctx.beginPath(); ctx.moveTo(left, thresholdY); ctx.lineTo(right, thresholdY); ctx.stroke(); ctx.setLineDash([]);
+    if (errorTrace.length) {
+      ctx.strokeStyle = "#1c7d90"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      errorTrace.forEach((p, i) => {
+        const px = errorTrace.length === 1 ? left : x(p.time_s);
+        if (i === 0) ctx.moveTo(px, y(p.error_m)); else ctx.lineTo(px, y(p.error_m));
+      });
+      ctx.stroke();
+      const last = errorTrace[errorTrace.length - 1];
+      ctx.beginPath(); ctx.arc(errorTrace.length === 1 ? left : x(last.time_s), y(last.error_m), 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#13788c"; ctx.fill();
+    }
+  }
+  function recordMeasuredError(data) {
+    const key = data.target_xyz_m.join(",");
+    if (data.time_s < previousPlotTime || key !== previousTargetKey) errorTrace = [];
+    previousPlotTime = data.time_s;
+    previousTargetKey = key;
+    if (Number.isFinite(data.error_m) && Number.isFinite(data.time_s)) {
+      const last = errorTrace[errorTrace.length - 1];
+      if (!last || last.time_s !== data.time_s || last.error_m !== data.error_m) {
+        errorTrace.push({time_s: data.time_s, error_m: data.error_m});
+        if (errorTrace.length > 180) errorTrace.shift();
+      }
+    }
+    drawErrorPlot();
+    $("error-plot-caption").textContent = errorTrace.length + " measured sample(s). " +
+      "Current TCP error " + (100 * data.error_m).toFixed(1) + " cm. " +
+      "Dashed orange line: 3.5 cm success criterion.";
+  }
+  window.addEventListener("resize", drawErrorPlot);
   function render(data) {
     state = data;
     drawStateView(data);
+    recordMeasuredError(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
     if (isFeedbackLab) {
       const fmtPoint = point => point.map(value => Number(value).toFixed(2)).join(", ") + " m";
