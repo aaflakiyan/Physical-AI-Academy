@@ -1,38 +1,85 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Physical AI Academy · Lab 01</title><link rel="stylesheet" href="/static/style.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1d2b">
+  <meta name="description" content="Learn closed-loop robotics with an interactive six-axis UR10e model, live MuJoCo physics and guided code.">
+  <title>Lab 01 · Control a UR10e | Physical AI Academy</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
 <body>
-<header class="top"><div><div class="eyebrow">PHYSICAL AI ACADEMY · LAB 01</div><h1>Your first intelligent robot</h1><p>Make an arm reach a cup. Change its behaviour. Discover the physics and code behind every movement.</p></div><span class="pill">MuJoCo physics · interactive</span></header>
-<main>
-<section class="map" aria-label="Physical AI system map"><span class="map-title">THE BIG PICTURE</span><div class="stages">
-<div class="stage"><strong>01 · Goal</strong><span>Reach the cup</span></div><div class="stage"><strong>02 · Sense</strong><span>Joint state</span></div><div class="stage"><strong>03 · Understand</strong><span>Target error</span></div><div class="stage"><strong>04 · Plan</strong><span>Desired motion</span></div><div class="stage active"><strong>05 · Control</strong><span>Move precisely</span></div><div class="stage"><strong>06 · Act</strong><span>Robot + world</span></div></div><div class="loop">↶ Real-time feedback: measure → correct → measure again</div></section>
-<div class="columns">
-<section class="card sim"><div class="cardhead"><div><span class="eyebrow">EXPERIMENT</span><h2>Move the robot to the cup</h2></div><span id="engine-status" class="status">Connecting…</span></div>
-<div class="scene"><svg id="robot" viewBox="0 0 660 500" role="img" aria-label="Top-down schematic driven by MuJoCo joint states"><defs><pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#e8edf2" stroke-width="1"/></pattern></defs><rect width="660" height="500" fill="#f9fbfd"/><rect width="660" height="500" fill="url(#grid)"/>
-<path d="M72 400H602" stroke="#ced8e0" stroke-width="2"/><text x="83" y="427" class="small-text">Top-down view · positions in metres · not to scale</text>
-<circle id="target" cx="435" cy="175" r="28" fill="#f3c3a6" stroke="#c87547" stroke-width="3"/><text id="cup-label" class="small-text" x="467" y="165">CUP / TARGET</text>
-<path id="arm1" stroke="#315678" stroke-width="26" stroke-linecap="round" d="M330 250L440 250"/><path id="arm2" stroke="#5f9a9b" stroke-width="22" stroke-linecap="round" d="M440 250L480 160"/>
-<circle cx="330" cy="250" r="27" fill="#183650" stroke="#fff" stroke-width="6"/><circle id="elbow" cx="440" cy="250" r="17" fill="#f2f6f7" stroke="#315678" stroke-width="6"/><circle id="tip" cx="480" cy="160" r="11" fill="#178b71" stroke="#fff" stroke-width="4"/>
-<path id="error-line" d="" stroke="#bd5f36" stroke-width="2" stroke-dasharray="6 6"/><text x="20" y="30" class="small-text">SIMULATED TWO-JOINT ARM · NOT A FULL INDUSTRIAL ROBOT</text></svg></div>
-<div class="metrics"><div><span>Target error</span><strong id="error">—</strong></div><div><span>Simulation time</span><strong id="time">—</strong></div><div><span>Outcome</span><strong id="outcome">—</strong></div></div>
-<div class="buttonrow"><button id="play" class="primary">▶ Run physics</button><button id="step" class="secondary">Step once</button><button id="reset" class="secondary">Reset</button></div><p class="hint">The robot outline is a simplified top-down drawing. Joint motion and measured positions come from the actual MuJoCo engine on the Python server. Reaching is implemented here; see Lab 05 for a separate MuJoCo grasping fixture.</p></section>
-<aside class="card controls"><span class="eyebrow">WHAT-IF LAB</span><h2>Change one thing</h2><p>Before moving a slider, predict how the robot will respond.</p>
-<label for="x">Cup position · X <output id="x-val">0.45 m</output></label><input id="x" type="range" min="0.20" max="0.60" step="0.01" value="0.45">
-<label for="y">Cup position · Y <output id="y-val">0.35 m</output></label><input id="y" type="range" min="-0.40" max="0.45" step="0.01" value="0.35">
-<label for="gain">Controller gain <output id="gain-val">2.5</output></label><input id="gain" type="range" min="0.2" max="6" step="0.1" value="2.5">
-<label for="noise">Position-sensing noise <output id="noise-val">0.000 m</output></label><input id="noise" type="range" min="0" max="0.06" step="0.002" value="0">
-<div class="tipbox"><b>Try this</b><p>Run with zero noise. Increase noise and observe the tracking error. Then lower the gain and compare.</p></div>
-<div class="objective"><strong>Your challenge</strong><p>Reach within <b>2.5 cm</b> of the cup centre. Explain which variable affected accuracy and why.</p></div><p id="message" class="message" role="status"></p></aside>
-</div>
-<div class="columns bottom"><section class="card"><span class="eyebrow">CODE X-RAY · PREVIEW</span><h2>Five lines worth understanding</h2><pre><code><span class="comment"># 1. Observe where the robot is</span>
-q = robot.joint_positions()
-<span class="comment"># 2. Compare the tip position with the cup</span>
-error = target - forward_kinematics(q)
-<span class="comment"># 3. Convert Cartesian error to joint motion</span>
-dq = damped_least_squares(q, target)
-<span class="comment"># 4. Send a small joint update</span>
-robot.command(q + dt * dq)
-<span class="comment"># 5. Measure again and repeat</span></code></pre><p class="hint">Conceptual pseudocode, not executable as shown. See <code>physical_ai_lab/engine.py</code> and <code>kinematics.py</code> for the real implementation.</p></section>
-<section class="card"><span class="eyebrow">UNDERSTAND & VERIFY</span><h2>What makes it intelligent?</h2><p>The robot uses an error signal and a Jacobian to decide how its joints should move towards the target. MuJoCo simulates the resulting dynamics; feedback corrects deviations.</p><div class="equation">q̇ = Jᵀ (J Jᵀ + λ² I)⁻¹ K (x* − x)</div><p>The damping term limits extreme commands near singularities. This is classical feedback control, not a learned AI policy yet.</p><h3>Experiment log</h3><svg id="history" viewBox="0 0 500 120" aria-label="Tracking error history" preserveAspectRatio="none"><path id="trace" d="" fill="none" stroke="#187e88" stroke-width="3"/></svg><p class="hint">More advanced perception, learning, ROS 2 and Isaac Sim will build on this validated baseline.</p></section></div>
-<section class="next"><div><span class="eyebrow">WHAT'S NEXT</span><h2>Follow the guided 8-lab course</h2><p><a href="/lab02">Lab 02: Perception</a> · <a href="/lab03">Lab 03: Motion planning</a> · <a href="/lab04">Lab 04: Imitation learning</a> · <a href="/lab08">Lab 08: Model-action integration</a> · <a href="/learn">Fast-track study hub</a>. Each lab has code, experiments and tests.</p></div><a href="/lab02">Open Lab 02 ↗</a></section>
-</main><footer>Physical AI Academy · Educational 2-DoF model · No hardware actuation · MuJoCo physics on the server</footer><script src="/static/app.js" defer></script></body></html>
+  <header class="sitebar">
+    <a class="brand" href="/learn"><span class="brand-icon">P<span>•</span>A</span><span>PHYSICAL AI <b>ACADEMY</b></span></a>
+    <nav aria-label="Course navigation"><a href="/learn">All labs</a><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md" target="_blank" rel="noopener">Lesson notes ↗</a><a href="/lab02">Next: Lab 02 →</a></nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-heading">
+      <div><div class="overline"><span class="current">LAB 01</span> / ROBOT CONTROL <span class="dot">·</span> BEGINNER <span class="dot">·</span> ~35 MINUTES</div>
+        <h1 id="page-heading">Make a real robot model <em>reach a target.</em></h1>
+        <p>A six-joint Universal Robots UR10e in MuJoCo. Move a target, tune its controller and see what the physics actually does.</p>
+      </div>
+      <div class="intro-check"><span class="check-circle">✓</span><span>Runs entirely in simulation<br><small>No robot, GPU or paid AI needed</small></span></div>
+    </section>
+
+    <section class="workspace" aria-label="Interactive UR10e simulator and tutorial">
+      <div class="simulator panel">
+        <div class="panel-heading"><div><span class="kicker">01 / LIVE SIMULATOR</span><h2>UR10e · 6 degrees of freedom</h2></div><span id="engine-status" class="status" role="status">Connecting…</span></div>
+        <div class="scene-container">
+          <div class="scene-toolbar"><span class="live-tag"><span class="live-dot"></span> MUJOCO PHYSICS</span><div class="view-actions"><button type="button" class="camera-choice active" data-camera="iso" aria-pressed="true">3D</button><button type="button" class="camera-choice" data-camera="top" aria-pressed="false">Top</button><button type="button" class="camera-choice" data-camera="front" aria-pressed="false">Front</button><button type="button" id="native-camera" title="Optional OpenGL renderer">Native camera</button></div></div>
+          <canvas id="scene" width="960" height="565" aria-label="Interactive 3D projection of the UR10e from measured MuJoCo link positions. Drag to orbit, scroll to zoom." role="img">The UR10e 3D viewer requires a browser with Canvas support.</canvas>
+          <img id="rendered-frame" alt="Native MuJoCo renderer showing the UR10e simulator" hidden>
+          <div class="scene-note"><span class="legend-mark teal"></span> Tool centre point <span class="legend-mark orange"></span> Target <span class="legend-line"></span> Position error</div>
+          <div class="orbit-hint" id="orbit-hint">Drag to orbit · Scroll to zoom</div>
+        </div>
+        <div class="telemetry" aria-live="polite"><div><span>POSITION ERROR</span><strong id="error">—</strong><small>Goal: under 3.0 cm</small></div><div><span>SIMULATION TIME</span><strong id="time">—</strong><small>Real MuJoCo time</small></div><div><span>REACHING STATUS</span><strong id="outcome">—</strong><small id="status-detail">Waiting for physics</small></div></div>
+        <div class="transport"><div class="transport-main"><button id="play" class="primary" type="button" disabled>▶ Start simulation</button><button id="step" type="button" class="secondary" disabled>Step 0.1 s</button><button id="reset" type="button" class="secondary" disabled>↺ Reset</button></div><span>Position-controlled joints · 50 Hz feedback</span></div>
+        <p class="fine-print">Joint dynamics and 3D positions are calculated by MuJoCo on your local Python server. The standard 3D view uses simplified robot shapes; “Native camera” requests an optional MuJoCo-rendered frame. This is a fixed-base UR10e without a gripper, not real-robot execution.</p>
+      </div>
+
+      <aside class="lesson panel" aria-label="Guided Lab 01 tutorial">
+        <div class="lesson-head"><span class="kicker">02 / YOUR GUIDED LESSON</span><span class="lesson-tag">4 short steps</span></div>
+        <h2>Learn by changing the robot</h2>
+        <p class="lesson-intro">You only need to understand one loop: <b>observe → compare → command → repeat.</b></p>
+        <div class="lesson-tabs" role="tablist" aria-label="Lesson steps">
+          <button role="tab" type="button" data-lesson="0" aria-selected="true" class="active">1. Goal</button>
+          <button role="tab" type="button" data-lesson="1" aria-selected="false">2. Control</button>
+          <button role="tab" type="button" data-lesson="2" aria-selected="false">3. Test</button>
+          <button role="tab" type="button" data-lesson="3" aria-selected="false">4. Verify</button>
+        </div>
+        <div id="lesson-content" class="lesson-content" role="tabpanel" aria-live="polite">
+          <h3>First, give the robot a goal</h3>
+          <p>Its tool centre point (green) must reach the orange marker in 3D space. MuJoCo gives us the robot's joint angles and tool position.</p>
+        </div>
+        <div class="code-study"><div class="code-heading"><span>THE IMPORTANT CODE</span><a id="code-file" href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_lab.py" target="_blank" rel="noopener">View full source ↗</a></div><pre><code id="lesson-code">tcp = self.data.site("tcp").xpos.copy()
+error = self.target - tcp</code></pre><p id="code-caption">Positions share the MuJoCo world frame and use metres.</p></div>
+        <div class="lesson-bottom"><button id="lesson-prev" type="button" class="secondary text-button" disabled>← Previous</button><span id="lesson-progress">STEP 1 OF 4</span><button id="lesson-next" type="button" class="primary text-button">Next concept →</button></div>
+      </aside>
+    </section>
+
+    <section class="lab-below" aria-label="Experiment controls and evidence">
+      <div class="panel experiment"><div class="section-heading"><div><span class="kicker">03 / HANDS-ON EXPERIMENT</span><h2>Change one variable. Observe what happens.</h2></div><span class="section-time">10-minute challenge</span></div>
+        <p class="small-copy">The target coordinates are <b>offsets from the initial tool position</b> in the fixed world frame (metres). Change them to explore 3D motion; reset before comparing controllers.</p>
+        <div class="slider-grid">
+          <div class="slider-field"><label for="x">Target ΔX <output id="x-val">+0.10 m</output></label><input id="x" type="range" min="-0.18" max="0.18" step="0.01" value="0.10"><span>← −X <span>+X →</span></span></div>
+          <div class="slider-field"><label for="y">Target ΔY <output id="y-val">−0.08 m</output></label><input id="y" type="range" min="-0.18" max="0.18" step="0.01" value="-0.08"><span>← −Y <span>+Y →</span></span></div>
+          <div class="slider-field"><label for="z">Target ΔZ <output id="z-val">+0.06 m</output></label><input id="z" type="range" min="-0.18" max="0.18" step="0.01" value="0.06"><span>← −Z <span>+Z →</span></span></div>
+          <div class="slider-field"><label for="gain">Controller gain <output id="gain-val">1.8</output></label><input id="gain" type="range" min="0" max="4" step="0.2" value="1.8"><span>0 = feedback off <span>4 = stronger</span></span></div>
+          <div class="slider-field"><label for="noise">Position noise (σ) <output id="noise-val">0 mm</output></label><input id="noise" type="range" min="0" max="0.03" step="0.002" value="0"><span>0 mm <span>30 mm</span></span></div>
+        </div>
+        <div class="challenge"><div><strong>Try the negative control</strong><p>Run with gain 1.8, reset, then set gain to 0 and run again. Does the robot still reduce the target error?</p></div><button id="zero-gain" type="button" class="secondary">Set gain to zero</button></div>
+        <p id="message" role="alert" class="message" aria-live="polite"></p>
+      </div>
+      <div class="panel evidence"><div class="section-heading"><div><span class="kicker">04 / MEASURE WHAT HAPPENED</span><h2>Distance from target</h2></div><span class="measurement-label">3D Euclidean error · metres</span></div>
+        <div class="chart-area"><svg id="history" viewBox="0 0 560 195" preserveAspectRatio="none" role="img" aria-label="Measured position error over the simulation"><line x1="45" x2="546" y1="147" y2="147" stroke="#d7e1e8" stroke-dasharray="5 5"/><text x="4" y="151" font-size="12" fill="#627d8b">0.03</text><path id="trace" d="" fill="none" stroke="#087c83" stroke-width="3" stroke-linejoin="round"/><line x1="45" x2="546" y1="181" y2="181" stroke="#9cb1bd"/><text x="45" y="193" font-size="12" fill="#67818e">Experiment start</text><text x="546" y="193" font-size="12" fill="#67818e" text-anchor="end">Latest sample</text></svg></div>
+        <div class="evidence-notes"><div><strong>Expected</strong><span>With gain on, target error should decrease on a reachable target.</span></div><div><strong>Failure case</strong><span>Zero gain stops the corrective motion; large noise may cause jitter.</span></div></div>
+        <div class="quiz"><strong>Quick check</strong><p>Why does the robot need feedback instead of sending a single joint command?</p><details><summary>Reveal the explanation</summary><p>The commanded joint angles are not the measured tool position. Gravity, dynamics and observation uncertainty can create errors, so we measure the actual TCP again and correct the next command.</p></details></div>
+      </div>
+    </section>
+
+    <section class="source-strip"><div><span class="kicker">OPEN, RUNNABLE CODE</span><h2>The short snippets above come from the working Python implementation.</h2><p><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_lab.py" target="_blank" rel="noopener">Full controller</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/models/ur10e/scene.xml" target="_blank" rel="noopener">MuJoCo UR10e scene</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md" target="_blank" rel="noopener">Worked tutorial and troubleshooting</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/tests/test_ur10e_lab.py" target="_blank" rel="noopener">Tests</a></p></div><a class="next-lab" href="/lab02">Continue to Lab 02 →</a></section>
+  </main>
+  <footer>Physical AI Academy · UR10e six-axis educational simulation · No external robot commands</footer>
+</body>
+</html>
