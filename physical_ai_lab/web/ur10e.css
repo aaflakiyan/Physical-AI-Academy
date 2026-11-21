@@ -110,3 +110,11 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .feedback-result{display:flex;align-items:center;gap:8px;border-radius:9px;background:#d9f0ee;color:#205d5e;padding:10px 12px;font-size:.77rem;line-height:1.4}
 .feedback-pulse{background:#36a48f;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
 @media(max-width:430px){.feedback-steps{grid-template-columns:1fr}.feedback-visual{padding:12px}}
+
+/* Live TCP-error plot: measured MuJoCo snapshots with an explicit tolerance. */
+.error-chart{border:1px solid #deeaee;border-radius:12px;padding:14px 14px 8px;margin:17px 0;background:#fafdfe}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.chart-head h3{margin:0;color:#2b5265;font-size:.94rem}
+.chart-head span{color:#a56943;font-size:.73rem;font-weight:650}
+.error-chart canvas{display:block;width:100%;height:155px;margin-top:10px}
+.error-chart p{font-size:.72rem;margin:6px 0}
