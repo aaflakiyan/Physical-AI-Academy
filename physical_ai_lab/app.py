@@ -5,32 +5,35 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Optional
-from .engine import ReachingLab
+from .ur10e_lab import UR10eReachingLab
+from fastapi.responses import Response
 
 WEB = Path(__file__).resolve().parent / "web"
-app = FastAPI(title="Physical AI Academy — Lab 01", version="0.1.0")
+app = FastAPI(title="Physical AI Academy", version="0.11.0")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
-_lab: Optional[ReachingLab] = None
+_lab: Optional[UR10eReachingLab] = None
 
 
 class Config(BaseModel):
-    x: float = Field(0.45, ge=-0.7, le=0.7)
-    y: float = Field(0.35, ge=-0.7, le=0.7)
-    gain: float = Field(2.5, ge=0.1, le=6.0)
-    noise: float = Field(0.0, ge=0, le=0.06)
+    # Target displacement, in the fixed MuJoCo world frame, from the home TCP.
+    x: float = Field(0.10, ge=-0.18, le=0.18)
+    y: float = Field(-0.08, ge=-0.18, le=0.18)
+    z: float = Field(0.06, ge=-0.18, le=0.18)
+    gain: float = Field(1.8, ge=0, le=4)
+    noise: float = Field(0, ge=0, le=0.03)
 
 
 class Step(BaseModel):
-    steps: int = Field(10, ge=1, le=100)
+    steps: int = Field(25, ge=1, le=100)
 
 
 def lab():
     global _lab
     if _lab is None:
         try:
-            _lab = ReachingLab()
-        except (ImportError, OSError, RuntimeError) as exc:
-            raise HTTPException(status_code=503, detail=f"MuJoCo engine unavailable: {exc}") from exc
+            _lab = UR10eReachingLab()
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail=f"MuJoCo UR10e unavailable: {exc}") from exc
     return _lab
 
 
@@ -41,7 +44,7 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "engine": "mujoco", "single_user": True}
+    return {"status": "ok", "engine": "mujoco", "robot": "UR10e", "single_user": True}
 
 
 @app.get("/api/state")
@@ -57,7 +60,7 @@ def reset():
 @app.post("/api/config")
 def configure(cfg: Config):
     try:
-        return lab().configure(target=(cfg.x, cfg.y), gain=cfg.gain, noise=cfg.noise)
+        return lab().configure(offset=(cfg.x, cfg.y, cfg.z), gain=cfg.gain, noise=cfg.noise)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -65,6 +68,17 @@ def configure(cfg: Config):
 @app.post("/api/step")
 def step(args: Step):
     return lab().step(args.steps)
+
+
+@app.get("/api/lab01/frame")
+def lab01_frame():
+    # Optional true MuJoCo camera image. The standard 3-D state viewer needs no GL.
+    try:
+        return Response(lab().render_png(), media_type="image/png",
+                        headers={"Cache-Control": "no-store"})
+    except (ImportError, OSError, RuntimeError, AttributeError) as exc:
+        raise HTTPException(status_code=503, detail=f"Native MuJoCo rendering unavailable: {exc}") from exc
+
 
 # Lab 02 is a separate single-user session; Lab 01 remains unchanged.
 from io import BytesIO
