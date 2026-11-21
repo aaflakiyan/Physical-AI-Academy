@@ -65,6 +65,23 @@
       original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-03--obstacle-and-bounded-waypoint-planning",
     },
   };
+  const codeSnippets = {
+    "01": `jac = self._jacobian(data)
+damping = 0.08
+velocity = jac.T @ np.linalg.solve(
+    jac @ jac.T + damping**2 * np.eye(3),
+    self.gain * error,
+)
+return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)`,
+    "02": `observed = self.target.copy()
+if self.lesson == "02" and self.noise_m:
+    observed += self.rng.normal(0, self.noise_m, 3)
+self._command(self._dls(observed - self._tcp()), 10 * dt)`,
+    "03": `return all(
+    not self._collision_at(a + float(t) * (b - a), probe)
+    for t in np.linspace(0, 1, samples)
+)`,
+  };
   const cfg = lessons[lesson];
   let playing = false, busy = false, state = null;
   $("nav-" + lesson)?.classList.add("active");
@@ -72,6 +89,7 @@
   $("lab-subtitle").textContent = cfg.subtitle;
   $("lesson-question").textContent = cfg.question;
   $("lesson-intro").textContent = cfg.intro;
+  $("real-code").textContent = codeSnippets[lesson];
   $("learning-goal").textContent = cfg.goal;
   $("prediction").textContent = cfg.prediction;
   $("theory").textContent = cfg.theory;
