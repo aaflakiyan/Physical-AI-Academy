@@ -13,7 +13,7 @@ let configTimer = null;
 let nativeMode = false;
 let nativeBlobUrl = null;
 let nativeBusy = false;
-let azimuth = -0.76, elevation = 0.48, zoom = 1;
+let azimuth = -0.76, elevation = 0.48, zoom = 1.55;
 let pointer = null;
 
 async function api(route, body) {
@@ -67,7 +67,9 @@ function viewSize(){
   return {w,h};
 }
 function view(p,w,h){
-  const focus=[0,0,0.55], v=p.map((x,i)=>x-focus[i]);
+  const tcp=state?.tcp_xyz_m || [0,0,0.7];
+  const focus=[tcp[0]*.46,tcp[1]*.46,Math.max(.2,tcp[2]*.55)];
+  const v=p.map((x,i)=>x-focus[i]);
   const ca=Math.cos(azimuth),sa=Math.sin(azimuth),ce=Math.cos(elevation),se=Math.sin(elevation);
   const horizontal=-sa*v[0]+ca*v[1];
   const vertical=-se*ca*v[0]-se*sa*v[1]+ce*v[2];
