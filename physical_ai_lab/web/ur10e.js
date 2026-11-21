@@ -80,7 +80,7 @@
   $("success-criterion").textContent = cfg.criterion;
   $("failure-case").textContent = cfg.failure;
   $("quiz-question").textContent = cfg.quiz;
-  $("full-lesson").href = "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original;
+  $("full-lesson").href = "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original.replace("/blob/academy/ur10e-learning-path-2026-11/", "/blob/main/");
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
   $("quiz-choices").replaceChildren(...cfg.choices.map((choice, index) => {
@@ -122,8 +122,105 @@
     }
     return result;
   }
+  // Schematic 3-D projection of real MuJoCo body poses. No animation or fake kinematics.
+  // The official Studio viewer is optional; this works in a normal 2-D Canvas browser.
+  const stateCanvas = $("state-view");
+  const stateCtx = stateCanvas && stateCanvas.getContext("2d");
+  let orbitAzimuth = -0.85, orbitElevation = 0.48, orbitZoom = 1.15;
+  let lastPointer = null;
+  function drawStateView(data) {
+    if (!stateCtx || !data || !Array.isArray(data.links_xyz_m)) return;
+    const w = stateCanvas.clientWidth || 800, h = stateCanvas.clientHeight || 450;
+    if (w < 2 || h < 2) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (stateCanvas.width !== Math.round(w * ratio) || stateCanvas.height !== Math.round(h * ratio)) {
+      stateCanvas.width = Math.round(w * ratio);
+      stateCanvas.height = Math.round(h * ratio);
+    }
+    const ctx = stateCtx;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const gradient = ctx.createLinearGradient(0, 0, 0, h);
+    gradient.addColorStop(0, "#e6f4f7"); gradient.addColorStop(1, "#c8e0e8");
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, w, h);
+    const pts = data.links_xyz_m;
+    const tcp = data.tcp_xyz_m, target = data.target_xyz_m;
+    if (!Array.isArray(tcp) || !Array.isArray(target) || pts.length < 7) return;
+    const focus = [tcp[0] * 0.35, tcp[1] * 0.35, Math.max(0.28, tcp[2] * 0.55)];
+    const ca = Math.cos(orbitAzimuth), sa = Math.sin(orbitAzimuth);
+    const ce = Math.cos(orbitElevation), se = Math.sin(orbitElevation);
+    const scale = Math.max(135, Math.min(w, h) * 0.50) * orbitZoom;
+    function project(p) {
+      const x = p[0] - focus[0], y = p[1] - focus[1], z = p[2] - focus[2];
+      const horizontal = -sa * x + ca * y;
+      const vertical = -se * ca * x - se * sa * y + ce * z;
+      return [w * .51 + horizontal * scale, h * .55 - vertical * scale];
+    }
+    function line(a, b, color, width = 2, dashed = false) {
+      const p = project(a), q = project(b);
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+      ctx.setLineDash(dashed ? [6, 7] : []); ctx.stroke(); ctx.setLineDash([]);
+    }
+    function dot(p, radius, fill, border = null) {
+      const v = project(p); ctx.beginPath(); ctx.arc(v[0], v[1], radius, 0, Math.PI * 2);
+      ctx.fillStyle = fill; ctx.fill();
+      if (border) { ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+    function text(label, p, fill, dx = 0, dy = 0) {
+      const v = project(p); ctx.font = "700 12px system-ui"; ctx.fillStyle = fill;
+      ctx.fillText(label, Math.min(w - 96, Math.max(10, v[0] + dx)),
+        Math.min(h - 18, Math.max(19, v[1] + dy)));
+    }
+    for (let n = -5; n <= 5; n++) {
+      line([n * .25, -1.25, 0], [n * .25, 1.25, 0], "#9fc4cb", .8);
+      line([-1.25, n * .25, 0], [1.25, n * .25, 0], "#9fc4cb", .8);
+    }
+    line([0, 0, 0], [.3, 0, 0], "#b46860", 2);
+    line([0, 0, 0], [0, .3, 0], "#438e85", 2);
+    line([0, 0, 0], [0, 0, .3], "#567fbe", 2);
+    text("X", [.32, 0, 0], "#9a3936");
+    text("Y", [0, .32, 0], "#1a665c");
+    text("Z", [0, 0, .32], "#385c92");
+    for (let i = 1; i < pts.length; i++) {
+      // A thick schematic link joins consecutive MuJoCo frame origins.
+      line(pts[i - 1], pts[i], "#284f62", 19 - Math.min(i, 6) * 1.2);
+      line(pts[i - 1], pts[i], "#82b5c0", 12 - Math.min(i, 6) * .8);
+    }
+    pts.slice(1, -1).forEach(p => dot(p, 7, "#34768b", "#d8f1f3"));
+    line([target[0], target[1], 0], target, "#ce875e", 1.5, true);
+    line(tcp, target, "#cd764d", 2, true);
+    dot(target, 8, "#f18c4c", "#ffffff");
+    dot(tcp, 7, "#149c81", "#ffffff");
+    text("TARGET", target, "#904725", 11, -13);
+    text("TCP", tcp, "#116a58", 11, 17);
+    ctx.font = "12px system-ui"; ctx.fillStyle = "#3b6e7a";
+    ctx.fillText("MEASURED MUJOCO STATE · METRES", 15, 23);
+    ctx.fillText("Drag to orbit · Scroll to zoom", 15, h - 24);
+  }
+  if (stateCanvas && stateCtx) {
+    stateCanvas.addEventListener("pointerdown", e => {
+      lastPointer = {x: e.clientX, y: e.clientY};
+      stateCanvas.setPointerCapture(e.pointerId);
+    });
+    stateCanvas.addEventListener("pointermove", e => {
+      if (!lastPointer) return;
+      orbitAzimuth += (e.clientX - lastPointer.x) * .009;
+      orbitElevation = Math.max(-.1, Math.min(1.53, orbitElevation + (e.clientY - lastPointer.y) * .008));
+      lastPointer = {x: e.clientX, y: e.clientY};
+      drawStateView(state);
+    });
+    stateCanvas.addEventListener("pointerup", () => { lastPointer = null; });
+    stateCanvas.addEventListener("pointercancel", () => { lastPointer = null; });
+    stateCanvas.addEventListener("wheel", e => {
+      e.preventDefault(); orbitZoom = Math.max(.5, Math.min(2.1, orbitZoom * Math.exp(-e.deltaY * .001)));
+      drawStateView(state);
+    }, {passive: false});
+    window.addEventListener("resize", () => drawStateView(state));
+  }
   function render(data) {
     state = data;
+    drawStateView(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
     $("metric-success").textContent = data.success ? "Target reached" : "Moving / pending";
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
@@ -244,6 +341,7 @@
       $("open-viewer").href = url;
       $("open-viewer").hidden = false;
       $("studio-frame").src = url;
+      if (stateCanvas) stateCanvas.style.display = "none";
       $("studio-frame").hidden = false;
       $("viewer-placeholder").hidden = true;
       $("viewer-message").textContent =
@@ -255,7 +353,7 @@
         "The Academy tutorial remains at http://localhost:8000/.";
     } catch (error) {
       $("viewer-message").textContent =
-        "Studio unavailable: " + error.message + ". The Python physics lab can still run.";
+        "Studio unavailable: " + error.message + ". The built-in 3D view is still showing measured MuJoCo physics; the tutorial works without Studio.";
     } finally { $("start-viewer").disabled = false; }
   });
   sliderText();
