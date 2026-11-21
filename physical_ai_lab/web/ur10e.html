@@ -83,6 +83,16 @@
       </div>
       <div class="lesson-block"><h3>Understand the method</h3><p id="theory">—</p><div class="equation" id="equation"></div>
         <p class="quiet" id="theory-note">—</p></div>
+      <div class="lesson-block code-study">
+        <h3>The important Python code</h3>
+        <p>This excerpt comes from the controller that runs the MuJoCo experiment. The lesson explains what every line means.</p>
+        <pre><code id="real-code">jac = self._jacobian(data)
+velocity = jac.T @ np.linalg.solve(
+    jac @ jac.T + 0.08**2 * np.eye(3),
+    self.gain * error,
+)</code></pre>
+        <p class="quiet"><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">Open the complete controller source</a></p>
+      </div>
       <div class="lesson-block"><h3>Success and failure</h3><p id="success-criterion">—</p>
         <p id="failure-case" class="failure-case">—</p></div>
       <div class="lesson-block"><h3>Knowledge check</h3>
