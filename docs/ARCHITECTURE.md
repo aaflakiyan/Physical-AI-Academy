@@ -61,3 +61,10 @@ Lab 03 uses `models/planar_obstacle_arm.xml`, `planning.py` (planar IK, link cle
 Lab 04 uses `imitation.py` to generate deterministic DLS state-action demonstrations and fit a weighted k-nearest-neighbour student with a strictly disjoint held-out split. The browser `/lab04` trains and compares **offline predicted joint velocities**. The `physical-ai-imitation` CLI runs teacher and student independently through real MuJoCo physics; offline accuracy alone is not called closed-loop validation.
 
 Optional `scripts/render_mujoco.py` uses the actual native `mujoco.Renderer` to capture a camera image when the full MuJoCo rendering distribution and a GL backend are available. This is distinct from the repository's conceptual illustration and the Python-rendered planning diagram.
+
+
+## Lab 01 UR10e transition (November 2026)
+
+The root web page and `/api/state`, `/api/config`, `/api/reset`, `/api/step` now use `UR10eReachingLab` in `physical_ai_lab/ur10e_lab.py` and the bundled six-axis MuJoCo scene in `models/ur10e/scene.xml`. Target controls are **world-frame offsets from the reset TCP** (`x`, `y`, `z` in metres); observations are 3D TCP positions and six joint angles. The standard browser viewer projects actual MuJoCo 3D body positions. The optional `/api/lab01/frame` uses a native MuJoCo renderer and can return HTTP 503 if unavailable. The stateful web app remains **single user**.
+
+All prior numerical modules and Labs 02–12 still reference `physical_ai_lab/engine.py` and the original two-joint MJCF. No implicit change in their joint dimensions, test results or benchmarks is claimed. The isolated UR10e lab provides a controlled starting point for migration, not a universal adapter or physical robot interface.
