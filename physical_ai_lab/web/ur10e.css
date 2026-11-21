@@ -88,3 +88,7 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
   .viewer-shell .viewer-placeholder p{max-width:none}
   .viewer-shell .viewer-placeholder .fineprint{display:none}
 }
+
+.lesson .code-study pre{margin:10px 0;max-width:100%;overflow-x:auto;white-space:pre;
+  background:#182c3a;color:#d4f2f2;border-radius:10px;padding:15px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.lesson .code-study code{font:inherit}
