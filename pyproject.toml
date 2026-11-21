@@ -44,7 +44,7 @@ physical-ai-shared-autonomy = "physical_ai_lab.shared_autonomy_cli:main"
 include = ["physical_ai_lab*"]
 
 [tool.setuptools.package-data]
-physical_ai_lab = ["models/*.xml", "web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/*.json"]
+physical_ai_lab = ["models/*.xml", "models/ur10e/*.xml", "models/ur10e/LICENSE", "web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
