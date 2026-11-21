@@ -92,3 +92,29 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .lesson .code-study pre{margin:10px 0;max-width:100%;overflow-x:auto;white-space:pre;
   background:#182c3a;color:#d4f2f2;border-radius:10px;padding:15px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
 .lesson .code-study code{font:inherit}
+
+/* Lab 01: measured-state feedback loop and responsive educational cards. */
+.feedback-visual{padding:15px;margin:16px 0 18px;border:1px solid #bcdbe1;border-radius:14px;background:linear-gradient(145deg,#f0f9fa,#eaf3f7)}
+.feedback-visual[hidden]{display:none}
+.feedback-title{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.feedback-title h3{margin:0;color:#15536d;font-size:1rem}
+.feedback-title span{font-size:.67rem;color:#69818d}
+.feedback-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;margin:13px 0 10px;padding:0}
+.feedback-steps li{display:flex;gap:10px;background:#fff;border:1px solid #d6e6eb;border-radius:10px;padding:12px;min-width:0}
+.feedback-steps li>div{min-width:0}
+.feedback-steps .step-number{font-size:.74rem;flex:0 0 22px;color:#1e8190;font-weight:800;border-right:1px solid #dcecef}
+.feedback-steps strong,.feedback-steps small,.feedback-steps code{display:block}
+.feedback-steps strong{font-size:.85rem;color:#26485a}
+.feedback-steps small{font-size:.7rem;color:#607c8a;margin:4px 0 7px;line-height:1.35}
+.feedback-steps code{white-space:normal;word-break:break-word;font:600 .74rem/1.4 ui-monospace,Consolas,monospace;color:#16718c}
+.feedback-result{display:flex;align-items:center;gap:8px;border-radius:9px;background:#d9f0ee;color:#205d5e;padding:10px 12px;font-size:.77rem;line-height:1.4}
+.feedback-pulse{background:#36a48f;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+@media(max-width:430px){.feedback-steps{grid-template-columns:1fr}.feedback-visual{padding:12px}}
+
+/* Live TCP-error plot: measured MuJoCo snapshots with an explicit tolerance. */
+.error-chart{border:1px solid #deeaee;border-radius:12px;padding:14px 14px 8px;margin:17px 0;background:#fafdfe}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.chart-head h3{margin:0;color:#2b5265;font-size:.94rem}
+.chart-head span{color:#a56943;font-size:.73rem;font-weight:650}
+.error-chart canvas{display:block;width:100%;height:155px;margin-top:10px}
+.error-chart p{font-size:.72rem;margin:6px 0}
