@@ -19,20 +19,22 @@
   </nav>
   <div class="workspace">
     <section class="simulation panel" aria-label="Actual UR10e MuJoCo 3D simulation">
-      <div class="section-title"><div><span class="eyebrow">ACTUAL MUJOCO SIMULATION</span><h2>UR10e · 6 degrees of freedom</h2></div>
-      <span class="small-pill" id="visual-mode">Official Menagerie model</span></div>
+      <div class="section-title"><div><span class="eyebrow">MUJOCO PHYSICS · LIVE ROBOT STATE</span><h2>UR10e · 6 degrees of freedom</h2></div>
+      <span class="small-pill" id="visual-mode">Real UR10e physics</span></div>
       <div class="viewer-shell" id="viewer-shell">
         <iframe id="studio-frame" title="Official MuJoCo Studio live 3D view of this lesson's UR10e"
             allow="cross-origin-isolated; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+        <canvas id="state-view" width="960" height="560" role="img"
+           aria-label="Orbitable 3-D schematic using real MuJoCo UR10e body positions. Drag to rotate; scroll to zoom.">
+           The robot viewer needs a browser supporting Canvas.
+        </canvas>
         <div class="viewer-placeholder" id="viewer-placeholder">
-          <div class="robot-symbol" aria-hidden="true">6 DOF</div>
-          <h3>Start the real 3D robot</h3>
-          <p>MuJoCo Studio displays the UR10e's actual visual meshes, collision geometry and joint motion. This is not an animated illustration.</p>
-          <button id="start-viewer" class="btn primary">Start live MuJoCo 3D</button>
-          <p class="fineprint">The 3D client uses WebGL 2 in your browser. Physics runs in the Academy's Python server.</p>
+          <p><strong>3D robot state</strong> · Driven by actual MuJoCo positions, schematic links</p>
+          <button id="start-viewer" type="button" class="btn outline">Open higher-detail MuJoCo Studio</button>
+          <p class="fineprint">Optional: install <code>python -m pip install -e ".[dev,studio]"</code>. The lesson and 3D schematic work without Studio.</p>
         </div>
       </div>
-      <div class="viewer-footer"><span id="viewer-message" role="status">3D viewer not started. You can run physics without it.</span>
+      <div class="viewer-footer"><span id="viewer-message" role="status">Built-in 3D follows the real robot state. Drag to orbit, scroll to zoom.</span>
       <a id="open-viewer" href="#" hidden target="_blank" rel="noopener noreferrer">Open 3D in separate tab</a></div>
       <div class="transport">
         <button id="step" class="btn primary">Run 100 physics steps</button>
@@ -50,6 +52,7 @@
         <p><strong>Six joints (radians):</strong> <code id="joint-values">—</code></p>
         <p><strong>Tool-centre point (metres, world frame):</strong> <code id="tcp-values">—</code></p>
         <p><strong>Target (metres, world frame):</strong> <code id="target-values">—</code></p>
+        <p><strong>Complete code:</strong> <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">Controller and state</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/UR10E_LEARNING_PATH.md" target="_blank" rel="noopener">Full worked lesson</a></p>
         <p><strong>Model source:</strong> <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">DeepMind MuJoCo Menagerie (BSD-3-Clause)</a>. Model and servo tuning are simplified; this is not a real-robot safety test.</p>
       </div>
     </section>
