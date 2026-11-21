@@ -18,9 +18,23 @@ This diagram explains how a goal becomes measured robot behaviour. **See the com
 
 **[Open the first UR10e lesson](docs/UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching)** · **[Conceptual foundations](docs/START_HERE.md)**
 
+## One checkout, one supported course version
+
+**Use the `main` branch for learning.** Development branches are temporary reviews, not separate course editions. From your existing checkout, first run `git status --short`; if you have local changes, back them up before switching branches. Then use:
+
+```powershell
+git switch main
+git pull --ff-only
+python -m pip install -e ".[dev]"
+python -m physical_ai_lab.ur10e_smoke --steps 400
+python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
+```
+
+Open **http://127.0.0.1:8000/**. The **built-in orbitable 3D view** uses actual UR10e positions calculated by MuJoCo and needs no graphics packages or GPU. Its link drawings are schematic. To get the **higher-detail official MuJoCo Studio viewer** as well, install `python -m pip install -e ".[dev,studio]"` in the same Python environment, restart Uvicorn and choose **Open higher-detail MuJoCo Studio**. If Studio fails, the teaching simulator and measurements still work. Check the full error under the page's viewer message; a `503` from `/api/studio/start` is a viewer launch failure, not automatically a physics failure. For Windows security policy restrictions, use Docker Desktop with Linux containers.
+
 ## Start with a real UR10e in MuJoCo (six joints, true 3D)
 
-The Academy's **default Labs 01–03 now use Google DeepMind MuJoCo Menagerie's real UR10e model**, with six revolute joints, physics, position actuation, collision geometry and optionally verified original 3D meshes. The tutorial sits **beside the official MuJoCo Studio live 3D view**, with controls and measured results.
+The Academy's **default Labs 01–03 now use Google DeepMind MuJoCo Menagerie's real UR10e model**, with six revolute joints, physics, position actuation, collision geometry and optionally verified original 3D meshes. The tutorial sits **beside an orbitable 3D projection of measured MuJoCo link positions**. Optional official MuJoCo Studio shows the original robot meshes when installed.
 
 <details><summary>Windows (recommended): Docker Desktop with Linux containers</summary>
 
@@ -29,12 +43,13 @@ With **Docker Desktop running in Linux container mode**, inside your authorised 
 ```powershell
 cd D:\Physical-AI-Academy
 git fetch origin
-git switch academy/ur10e-learning-path-2026-11
+git switch main
+git pull --ff-only
 docker compose down
 docker compose up --build
 ```
 
-Open **http://localhost:8000**. Select **Start live MuJoCo 3D**. Docker runs Python 3.14 inside Linux, avoiding Windows Smart App Control blocking MuJoCo's DLLs. If the browser cannot embed the Studio viewer, open its 3D link in a second tab. The model assets are checksum-verified when downloaded during setup; a clearly labelled UR10e collision-geometry fallback remains available if offline.
+Open **http://localhost:8000**. The built-in 3D simulation starts with the lesson. Optionally select **Open higher-detail MuJoCo Studio** after installing the Studio extra. Docker runs Python 3.14 inside Linux, avoiding Windows Smart App Control blocking MuJoCo's DLLs. If the browser cannot embed the Studio viewer, open its 3D link in a second tab. The model assets are checksum-verified when downloaded during setup; a clearly labelled UR10e collision-geometry fallback remains available if offline.
 
 </details>
 
@@ -43,7 +58,8 @@ Open **http://localhost:8000**. Select **Start live MuJoCo 3D**. Docker runs Pyt
 ```bash
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
-git switch academy/ur10e-learning-path-2026-11
+git switch main
+git pull --ff-only
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev,studio]"
