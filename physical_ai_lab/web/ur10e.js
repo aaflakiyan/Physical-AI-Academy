@@ -83,12 +83,14 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
 )`,
   };
   const cfg = lessons[lesson];
+  const isFeedbackLab = lesson === "01";
   let playing = false, busy = false, state = null;
   $("nav-" + lesson)?.classList.add("active");
   $("lab-title").textContent = cfg.title;
   $("lab-subtitle").textContent = cfg.subtitle;
   $("lesson-question").textContent = cfg.question;
   $("lesson-intro").textContent = cfg.intro;
+  $("feedback-visual").hidden = !isFeedbackLab;
   $("real-code").textContent = codeSnippets[lesson];
   $("learning-goal").textContent = cfg.goal;
   $("prediction").textContent = cfg.prediction;
@@ -98,7 +100,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("success-criterion").textContent = cfg.criterion;
   $("failure-case").textContent = cfg.failure;
   $("quiz-question").textContent = cfg.quiz;
-  $("full-lesson").href = "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original.replace("/blob/academy/ur10e-learning-path-2026-11/", "/blob/main/");
+  $("full-lesson").href = isFeedbackLab
+    ? "https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md"
+    : "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original.replace("/blob/academy/ur10e-learning-path-2026-11/", "/blob/main/");
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
   $("quiz-choices").replaceChildren(...cfg.choices.map((choice, index) => {
@@ -240,6 +244,18 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     state = data;
     drawStateView(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
+    if (isFeedbackLab) {
+      const fmtPoint = point => point.map(value => Number(value).toFixed(2)).join(", ") + " m";
+      $("loop-target").textContent = fmtPoint(data.target_xyz_m);
+      $("loop-tcp").textContent = fmtPoint(data.tcp_xyz_m);
+      $("loop-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
+      $("loop-gain").textContent = "Gain " + Number(data.gain).toFixed(1);
+      $("loop-result").textContent = data.success
+        ? "Target reached: measured TCP error is below 3.5 cm."
+        : Number(data.gain) === 0
+          ? "Gain = 0: no feedback correction; the servos may still settle."
+          : "Compare measured error before and after the next 100 physics steps.";
+    }
     $("metric-success").textContent = data.success ? "Target reached" : "Moving / pending";
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
     $("metric-contacts").textContent = String(data.obstacle_contact_steps);
