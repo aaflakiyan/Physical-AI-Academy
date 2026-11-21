@@ -370,6 +370,15 @@ class UR10eLab:
             "mesh_assets_verified": self.visual_meshes,
             "joint_names": list(JOINT_NAMES),
             "q_rad": self._q().round(5).tolist(),
+            # Positions measured from MuJoCo body transforms, for the
+            # GPU-free 3-D teaching view when optional Studio is unavailable.
+            # The drawing is schematic; the geometry is not a rendered mesh.
+            "links_xyz_m": [
+                self.data.body(name).xpos.round(5).tolist()
+                for name in ("base", "shoulder_link", "upper_arm_link",
+                             "forearm_link", "wrist_1_link", "wrist_2_link",
+                             "wrist_3_link")
+            ] + [tcp.round(5).tolist()],
             "tcp_xyz_m": tcp.round(5).tolist(),
             "target_xyz_m": self.target.round(5).tolist(),
             "target_offset_xyz_m": self.offset_m.round(5).tolist(),
