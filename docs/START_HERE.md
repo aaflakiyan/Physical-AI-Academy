@@ -1,6 +1,6 @@
 # Start here — move a real UR10e in MuJoCo
 
-The Academy starts with the **six-joint Universal Robots UR10e** (Google DeepMind MuJoCo Menagerie model). Your first three labs build on the same robot: **control → perception uncertainty → obstacle planning**. The simulation runs on a laptop without a physical robot, NVIDIA GPU or paid AI service. The lessons and measurements appear beside an optional official 3D MuJoCo Studio view.
+Use the single supported `main` checkout. The Academy starts with the **six-joint Universal Robots UR10e** (Google DeepMind MuJoCo Menagerie model). Your first three labs build on the same robot: **control → perception uncertainty → obstacle planning**. The simulation runs on a laptop without a physical robot, NVIDIA GPU or paid AI service. The lessons and measurements appear beside an optional official 3D MuJoCo Studio view.
 
 The existing two-joint exercises are preserved under `/legacy/planar`, `/legacy/lab02` and `/legacy/lab03`. The other 12 labs still use their established robot models. See [exact implementation status](SCENE_PROGRESSION.md).
 
@@ -14,7 +14,8 @@ git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
 
 git fetch origin
-git switch academy/ur10e-learning-path-2026-11
+git switch main
+git pull --ff-only
 docker version  # must report BOTH Client and Server
 docker compose up --build
 ```
@@ -32,7 +33,8 @@ Requires Python 3.11–3.14, Git, internet for initial install, and repository a
 ```bash
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
-git switch academy/ur10e-learning-path-2026-11
+git switch main
+git pull --ff-only
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev,studio]"
