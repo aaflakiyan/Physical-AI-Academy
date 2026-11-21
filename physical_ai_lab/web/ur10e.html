@@ -47,6 +47,11 @@
         <div><span>Simulation time</span><strong id="metric-time">—</strong></div>
         <div><span>Obstacle contacts</span><strong id="metric-contacts">—</strong></div>
       </div>
+      <section id="error-chart" class="error-chart" aria-label="Measured TCP position error against MuJoCo simulation time">
+        <div class="chart-head"><h3>Measured error over time</h3><span>Target: below 3.5 cm</span></div>
+        <canvas id="error-plot" width="640" height="155" role="img" aria-label="Plot of real MuJoCo TCP error in centimetres against simulated time in seconds">Measured TCP error plot requires a browser with Canvas.</canvas>
+        <p id="error-plot-caption" class="quiet">Press Run or Play to collect measured samples. Orange dashed line is the 3.5 cm criterion.</p>
+      </section>
       <div class="fine-details">
         <p><strong>Six joints (radians):</strong> <code id="joint-values">—</code></p>
         <p><strong>Tool-centre point (metres, world frame):</strong> <code id="tcp-values">—</code></p>
