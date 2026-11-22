@@ -182,3 +182,54 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .controller-walkthrough p{font-size:.8rem;line-height:1.5}
 @media(max-width:1180px){.scene-jog-layout{grid-template-columns:1fr}.simulation .jog-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}.simulation .jog-controls>h3,.simulation .jog-controls>.quiet,.simulation .jog-controls>.jog-buttons,.simulation .jog-controls>#action-message{grid-column:1/-1}.simulation .jog-controls label{margin-top:7px}.simulation .jog-controls .jog-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.simulation .jog-controls{display:block}.simulation .jog-controls .jog-buttons{grid-template-columns:repeat(2,1fr)}}
+
+/* Actual MuJoCo RGB camera: server-side MuJoCo rendering on port 8000.
+ * The browser WebGL link drawing is used ONLY as an explicitly labelled
+ * fallback and must never be described as official MuJoCo scene rendering. */
+.viewer-shell{aspect-ratio:16/9;min-height:0}
+.viewer-shell #mujoco-frame{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  background:#dfeaf0;z-index:5;touch-action:none;cursor:grab;user-select:none
+}
+.viewer-shell #mujoco-frame:active{cursor:grabbing}
+.viewer-shell #mujoco-frame[hidden]{display:none!important}
+.real-camera-label{position:absolute;z-index:6;left:12px;top:11px;
+  background:#142d3de3;color:#f1f9fb;padding:5px 9px;border-radius:6px;
+  pointer-events:none;font:600 .7rem/1.3 system-ui,sans-serif}
+.real-camera-label[hidden]{display:none!important}
+.camera-view-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:9px 0 0}
+.camera-view-tools button,.camera-retry{background:#f5fbfc;color:#226f80;
+  border:1px solid #bfdbe2;border-radius:7px;padding:7px 11px;
+  cursor:pointer;font:600 .72rem/1.2 system-ui,sans-serif}
+.camera-view-tools span{font-size:.72rem;color:#6c8590}
+.camera-retry[hidden]{display:none!important}
+/* The source is the entire on-disk Python file, never clipped/pseudocode. */
+.full-code-viewer{border-top:1px solid #d9e5e9;margin:12px 0;padding-top:12px}
+.full-code-viewer summary{cursor:pointer;font-weight:700;color:#175e77}
+.source-navigation{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.source-navigation button{padding:6px 9px;border:1px solid #cddfe6;
+  background:#f6fafc;color:#315b72;border-radius:6px;cursor:pointer;
+  font:600 .71rem/1.2 system-ui,sans-serif}
+.source-navigation button:hover{background:#e5f4f8}
+.source-explanation{font-size:.81rem;color:#255f75;min-height:24px}
+.source-complete{overflow:auto;max-height:540px;border-radius:10px;
+  border:1px solid #1f3c4b;background:#162a36;color:#cbdce3;
+  padding:12px;font:11px/1.45 ui-monospace,Consolas,monospace}
+.source-complete code{display:block;white-space:pre;width:max-content;min-width:100%}
+.source-line{display:block}
+.source-line.highlighted-source{background:#244653;color:#e8faf8;
+  border-left:3px solid #51bfa8;padding-left:5px;margin-left:-8px}
+.source-line[data-section="step"]{border-left-color:#f2bd74}
+.source-line[data-section="_command"]{border-left-color:#aab3fa}
+.source-line[data-section="_dls"]{border-left-color:#61b9eb}
+/* On normal desktops and laptops, the jog controls MUST remain alongside
+ * the camera, not below it. Stack only on genuinely narrow screens. */
+@media(min-width:760px){
+ .scene-jog-layout{grid-template-columns:minmax(0,1fr) minmax(210px,236px)}
+ .simulation .jog-controls{display:block}
+ .simulation .jog-controls .jog-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:759px){
+ .scene-jog-layout{grid-template-columns:1fr}
+ .viewer-shell{min-height:240px}
+}
