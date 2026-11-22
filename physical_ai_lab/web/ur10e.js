@@ -64,12 +64,16 @@
   };
   const codeSnippets = {
     "01": `jac = self._jacobian(data)
-damping = 0.08
 velocity = jac.T @ np.linalg.solve(
-    jac @ jac.T + damping**2 * np.eye(3),
-    float(self.gain if gain is None else gain) * error,
+    jac @ jac.T + 0.08**2 * np.eye(3),
+    self.gain * error,
 )
-return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)`,
+velocity = np.clip(velocity, -0.38, 0.38)
+# Persistent q_ref prevents the commanded pose sagging with gravity:
+self.command_q = np.clip(
+    self.command_q + velocity * control_dt, lower, upper
+)
+self.data.ctrl[self.actuator_ids] = self.command_q`,
     "02": `observed = self.target.copy()
 if self.lesson == "02" and self.noise_m:
     observed += self.rng.normal(0, self.noise_m, 3)
@@ -449,6 +453,24 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       await perform(() => request(endpoint + "/config", {
         method: "POST", body: JSON.stringify(config()),
       }));
+    });
+  }
+  // A 1 cm nudge updates the same bounded XYZ slider and API route.
+  // No direct manipulation of rendered geometry: only MuJoCo state can move it.
+  for (const control of document.querySelectorAll("[data-jog]")) {
+    control.addEventListener("click", () => {
+      const [axis, direction] = control.dataset.jog.split(":");
+      const slider = $(axis);
+      const next = Math.min(Number(slider.max), Math.max(
+        Number(slider.min), Number(slider.value) + Number(direction) * 0.01
+      ));
+      if (next === Number(slider.value)) {
+        message("Jog limit reached. Change direction or Reset.");
+        return;
+      }
+      slider.value = next.toFixed(2);
+      slider.dispatchEvent(new Event("input", {bubbles:true}));
+      slider.dispatchEvent(new Event("change", {bubbles:true}));
     });
   }
   async function commandFollow(enabled) {
