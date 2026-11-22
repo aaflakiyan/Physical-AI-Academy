@@ -50,12 +50,15 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         assert 'id="mujoco-frame"' in page
         assert 'id="jog-controls"' in page
         assert 'id="full-code-viewer"' in page
+        assert 'id="full-code-viewer" open' in page
+        assert 'class="source-lab-wide"' in page
         assert 'id="source-complete-code"' in page
         js = client.get("/static/ur10e.js").text
         assert '"/frame.jpg?"' in js
         assert '"Schematic fallback — not MuJoCo camera"' in js
         assert '"/api/ur10e/01/controller.py"' in js
         assert "targetKey !== lastCameraTarget" in js
+        assert 'if (isFeedbackLab && $("full-code-viewer").open) loadCompleteSource()' in js
         assert "source.split(" in js
 
 
