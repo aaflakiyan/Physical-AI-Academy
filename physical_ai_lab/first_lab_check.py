@@ -12,6 +12,7 @@ exit code.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from threading import RLock
 import traceback
@@ -23,12 +24,14 @@ def check() -> tuple[dict, bool]:
 
     def stage(name, fn):
         nonlocal ok
+        print(f"Checking {name} ...", file=sys.stderr, flush=True)
         try:
             result = fn()
             passed = bool(result.get("passed", False))
             details[name] = {"status": "PASS" if passed else "FAIL", **result}
             if not passed:
                 ok = False
+            print(f"  {details[name]['status']}", file=sys.stderr, flush=True)
         except Exception as exc:
             details[name] = {
                 "status": "ERROR", "passed": False,
@@ -37,6 +40,7 @@ def check() -> tuple[dict, bool]:
                 "traceback_tail": traceback.format_exc(limit=3).strip(),
             }
             ok = False
+            print(f"  ERROR: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
 
     def initialisation():
         from .ur10e_engine import UR10eLab
