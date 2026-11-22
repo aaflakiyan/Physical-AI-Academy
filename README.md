@@ -6,32 +6,56 @@
 
 ## Start from zero — one installation
 
-**Requirements:** [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.com/get-docker/) with Docker Compose. On Windows, install **Docker Desktop**, start it and select **Linux containers** (WSL 2 backend). On macOS use Docker Desktop; on Linux use Docker Engine with the Compose plugin. You do not need host Python, a GPU, ROS or a physical robot.
+**You need:** [Git](https://git-scm.com/downloads) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS), or Docker Engine with the Compose plugin (Linux). **No local Python, `pip install`, MuJoCo installation, GPU, paid service or physical robot is needed** for the Docker course.
 
-This repository is **private** at present: GitHub authentication and repository permission are required.
+### 1. Start Docker first (Windows / macOS)
 
-Open PowerShell (Windows) or Terminal (macOS/Linux) wherever you want the files. On a **first installation**:
+Install and **open the Docker Desktop application**. Wait until its engine is running. On Windows, use **Linux containers** (WSL 2 backend); if the menu offers *Switch to Linux containers*, select it.
+
+Open PowerShell (Windows) or Terminal (macOS/Linux) and check:
+
+```bash
+docker version
+docker compose version
+```
+
+`docker version` must show **both Client and Server**. If there is no Server section, open/start Docker Desktop before continuing. Its Containers screen is just a monitor: **you do not need to click Run on a Docker image or create a container manually**. Compose creates and starts the Academy container for you.
+
+### 2. Download the Academy
+
+On first installation, open a terminal in **any directory** where you want the project, then:
 
 ```bash
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
-docker compose up --build
 ```
 
-The Docker build installs the required Python/MuJoCo packages, loads the UR10e and runs physics and page checks. Keep the terminal open. In your browser on the same computer, open:
+### 3. Build **and start** the container automatically
 
-**[http://localhost:8000/](http://localhost:8000/)**
+In the directory containing `compose.yaml`:
 
-You will see **Lab 01 beside an interactive 3D robot**. Click **Follow moving target**, observe real MuJoCo TCP error, change the controller gain, then press **Hold target**. All experiment instructions, maths, code and the knowledge check are on that page.
+```bash
+docker compose up -d --build
+docker compose ps
+```
 
-**There is no need to open port 8080.** The default robot view on **8000** uses MuJoCo's measured joint/body state and renders it locally in browser WebGL2 (with a Canvas fallback). Its geometry is schematic, not the official CAD mesh. MuJoCo Studio on port 8080 is an *optional advanced viewer*, not a prerequisite.
+`-d` runs the application in the background. The build installs Python and the pinned MuJoCo dependencies **inside Docker** (including `pip install`), then checks the actual UR10e physics and page. The first build may download packages and verified optional mesh assets. **Do not separately run `pip install` in PowerShell.**
 
-Already cloned the repo? In its existing directory, save any local edits first, then update and rebuild:
+Docker Compose starts the **academy** container automatically. `docker compose ps` should show it as **Up**, eventually **healthy**. Docker Desktop should show the same running container; if it is stopped, use `docker compose up -d` in the repository rather than separately launching the image with different port settings.
+
+### 4. Open and follow Lab 01
+
+Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, observe the real MuJoCo TCP error, change the gain, then press **Hold target**. The live schematic 3D robot and complete lesson appear together.
+
+**Port 8080 is not needed.** The default view on port 8000 renders real MuJoCo robot-state data in browser WebGL2 (Canvas fallback). MuJoCo Studio is optional for advanced 3D meshes, and is *not installed in the default lightweight Docker image*.
+
+**Already cloned the repository?** Open its directory, save any local edits, and update/rebuild without cloning again:
 
 ```bash
 git switch main
 git pull --ff-only
-docker compose up --build
+docker compose up -d --build
+docker compose ps
 ```
 
 ### Check that MuJoCo really works
@@ -44,7 +68,7 @@ docker compose exec academy python -m physical_ai_lab.ur10e_smoke --steps 400
 
 This checks real six-joint MuJoCo stepping in Labs 01–03. An increasing simulation-time value and finite measured errors are evidence of running physics; they do not guarantee that every target is reached.
 
-**Stop:** press Ctrl+C in the Docker terminal, then `docker compose down`. Your results remain in the `results/` directory.
+**Stop:** run `docker compose down` in the Academy directory. **Restart later:** first start Docker Desktop if necessary, then run `docker compose up -d`. Your results remain in the `results/` directory.
 
 ## The 15 labs — choose a lesson
 
@@ -79,19 +103,22 @@ The real-world analogy is inspecting an item moving past a factory workstation. 
 ## When something goes wrong
 
 <details>
-<summary>Open troubleshooting (Docker, Windows WSL, page, simulator and Studio)</summary>
+<summary>Docker, build, Windows WSL, simulation and 3D — troubleshooting</summary>
 
-| Problem | Action |
+| Problem | What to do |
 | --- | --- |
-| `dockerDesktopLinuxEngine` / `npipe:////./pipe/dockerDesktopLinuxEngine` missing | **Docker's Linux engine is not running.** Start Docker Desktop and choose Linux containers. Check `docker version`: both Client **and Server** must appear before retrying Compose. |
-| Docker daemon unreachable | Run `docker context ls`. If `desktop-linux` exists, you may select it using `docker context use desktop-linux`. A context switch **does not start** Docker Desktop. |
-| Windows WSL backend stuck | Close Docker Desktop, run `wsl --status` and `wsl --list --verbose`. If WSL is stuck, run `wsl --shutdown`, then reopen Docker Desktop. Do not delete WSL distributions or disable security controls. |
-| Git clone denied / repository not found | Confirm an authorised GitHub account and Git authentication: this repository is private. |
-| Docker build fails | Find the **first failing build command**. MuJoCo physics/API tests intentionally block an invalid image; optional Studio failure is not required for the built-in viewer. |
-| `localhost:8000` refuses the connection | From the repository run `docker compose ps` and `docker compose logs --tail=80 academy`. Stop any older process already using port 8000. |
-| Robot does not move | Click **Follow moving target** or Play. Check simulation time advances, joint angles change and gain is above zero. Run the smoke command above. |
-| 3D view is blank | Check the engine status and reload the page. If WebGL2 is not supported, the Canvas schematic should show the same MuJoCo positions. A different browser may help. |
-| Advanced Studio `503` or port 8080 is unreachable | Studio is optional and separate from physics. Use the built-in 3D view on port 8000; the beginner lesson does not require Studio. |
+| `dockerDesktopLinuxEngine` / `npipe:////./pipe/dockerDesktopLinuxEngine` missing | **Docker Desktop's Linux engine is stopped.** Open Docker Desktop and wait for it to start, choose Linux containers, and check `docker version` for a **Server** section. |
+| Docker has no Server section despite Desktop being open | Check `docker context ls`; select `desktop-linux` with `docker context use desktop-linux` only if it exists. A context switch does not start the daemon. |
+| Windows WSL fails to start | Close Docker Desktop. Check `wsl --status` and `wsl --list --verbose`. If stuck, run `wsl --shutdown`, then reopen Docker Desktop. Do not delete distributions or disable security. |
+| `failed to solve: process ... did not complete successfully: exit code: 1` | This is only the **last-line build summary**, not the root cause. After `git pull --ff-only`, run `docker compose --progress plain build academy` and locate the **first `ERROR`, `Traceback` or `FAILED` above the summary**. Copy that output to report the exact failing step. The Dockerfile separates installation, real physics and tests so the cause is visible. |
+| `git clone` fails | Check the URL, network connection and that your GitHub account has the appropriate repository access. |
+| Image builds but Academy container stops / is unhealthy | Run `docker compose ps` and `docker compose logs --tail=100 academy`. Start it with `docker compose up -d` from the cloned repository, not by manually running the image. |
+| Port **8000** is occupied / browser says connection refused | Check `docker compose ps`, inspect `docker compose logs --tail=100 academy`, and stop old Uvicorn or another container already using port 8000. |
+| The robot is still | Click **Follow moving target** or Play. Ensure simulated time increases, gain is above zero, and joint positions change. Run the smoke command below. |
+| Browser 3D is blank | Inspect the Academy health status and reload. The default viewer uses WebGL2 with a Canvas fallback; try another modern browser if necessary. |
+| Optional Studio `503` or port 8080 unavailable | Ignore Studio for Lab 01; the core course requires only port 8000. Developers can explicitly build with `docker compose build --build-arg INSTALL_STUDIO=1 academy`, then `docker compose up -d`. |
+
+**Keep any build failure evidence:** `docker compose --progress plain build academy` shows the actual failing Dockerfile step. A missing document in a test, a package-install error and a MuJoCo runtime error require different fixes; the last line `exit code: 1` cannot distinguish them.
 
 </details>
 
