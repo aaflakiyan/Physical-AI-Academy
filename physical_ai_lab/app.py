@@ -7,7 +7,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
@@ -271,7 +271,7 @@ def ur10e_config(lesson: str, config: UR10eConfiguration):
 
 
 class UR10eTargetTracking(BaseModel):
-    enabled: bool
+    enabled: StrictBool
 
 
 @app.post("/api/ur10e/{lesson}/follow")
