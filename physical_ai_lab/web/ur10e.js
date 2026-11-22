@@ -103,11 +103,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   function renderSourceHighlights(source) {
     const code = $("real-code");
     code.replaceChildren();
-    source.split("\n").forEach((line, i, lines) => {
+    source.split("\n").forEach(line => {
       const span = document.createElement("span");
       span.className = /jac =|jac\.T|np\.linalg\.solve|return np\.clip|_command\(|observed \+=/.test(line)
         ? "code-focus-line" : "code-normal-line";
-      span.textContent = line + (i === lines.length - 1 ? "" : "\n");
+      span.textContent = line;
       code.appendChild(span);
     });
   }
