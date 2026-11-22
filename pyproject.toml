@@ -14,7 +14,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
 studio = ["mujoco-studio==4.0.1"]
-render = ["mujoco==4.0.1"]
+render = ["mujoco-core[rendering]==4.0.1"]
 
 [project.scripts]
 physical-ai-lab = "physical_ai_lab.cli:main"
