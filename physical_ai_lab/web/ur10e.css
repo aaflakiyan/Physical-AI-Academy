@@ -128,3 +128,33 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .follow-actions .btn{flex:1 1 190px}
 .follow-actions .btn:disabled{cursor:not-allowed;opacity:.48}
 .follow-command .follow-status{border-top:1px solid #cfe5e9;padding-top:9px;color:#226d75;font-weight:600}
+
+/* Lab 01: one-page MuJoCo learning workspace. The required WebGL2 or Canvas
+   viewer is served on port 8000; Studio is an explicitly optional extra. */
+.viewer-shell #webgl-view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.viewer-shell #webgl-view:active{cursor:grabbing}
+.viewer-shell #webgl-view[hidden],.viewer-shell #state-view[hidden]{display:none!important}
+.viewer-shell .viewer-placeholder{display:none!important}
+.studio-advanced{margin:10px 0 0;border-top:1px solid #e4ebee;padding:8px 2px 0}
+.studio-advanced summary{cursor:pointer;font-size:.76rem;color:#6c818b}
+.studio-advanced .viewer-placeholder{display:flex!important;position:static;z-index:auto;left:auto;right:auto;bottom:auto;flex-direction:row;flex-wrap:wrap;
+ gap:10px;justify-content:flex-start;align-items:center;padding:11px 0;color:#607584;text-align:left}
+.studio-advanced .viewer-placeholder[hidden]{display:none!important}
+.studio-advanced .viewer-placeholder p{font-size:.75rem;max-width:430px;line-height:1.5;margin:0;flex:1 1 210px}
+.studio-advanced .viewer-placeholder a{font-size:.79rem}
+.viewer-footer{flex-wrap:wrap}
+.scene-legend{font-size:.77rem;color:#56737e;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.scene-legend b{height:10px;width:10px;border-radius:50%;display:inline-block}
+.scene-legend .legend-target{background:#fb8a45}.scene-legend .legend-tcp{background:#13ac85}
+.lab01-story{border-radius:13px;background:#edf6f5;border:1px solid #cde3df;padding:15px 17px;margin:15px 0}
+.lab01-story[hidden],.lab01-steps[hidden],#metric-contacts-panel[hidden]{display:none!important}
+.lab01-story p{margin:7px 0 0;font-size:.91rem;line-height:1.48}
+.lab01-story .quiet{font-size:.75rem;color:#688189}
+.lab01-steps{margin:13px 0 15px;border:1px solid #dbe8ec;border-radius:12px;padding:14px 17px}
+.lab01-steps strong{color:#23566b;font-size:.94rem}
+.lab01-steps ol{padding-left:21px;margin:8px 0 0;color:#486773;font-size:.83rem;line-height:1.65}
+.fine-details{margin-top:11px;font-size:.81rem;color:#58717b}
+.fine-details summary{cursor:pointer;color:#50717d;font-size:.76rem;font-weight:600}
+.fine-details p{margin:9px 0;font-size:.75rem;overflow-wrap:anywhere}
+.fine-details code{word-break:break-word}
+@media(max-width:650px){.scene-legend{white-space:normal;font-size:.72rem}.studio-advanced .viewer-placeholder{flex-direction:column;align-items:start}.lab01-story{padding:12px}}
