@@ -15,8 +15,14 @@ from threading import RLock
 
 from PIL import Image
 
-_WIDTH, _HEIGHT = 640, 360
-_RENDERERS: dict[str, tuple[object, object]] = {}
+# Balanced default improves edges/labels without making every CPU frame
+# a 720p render. Learners can explicitly choose sharper or faster frames.
+QUALITY_PRESETS = {
+    "fast": (640, 360, 78),
+    "balanced": (960, 540, 88),
+    "sharp": (1280, 720, 92),
+}
+_RENDERERS: dict[tuple[str, str], tuple[object, object]] = {}
 
 
 class MuJoCoRenderUnavailable(RuntimeError):
@@ -26,7 +32,8 @@ class MuJoCoRenderUnavailable(RuntimeError):
 def render_camera_jpeg(lab, scene_lock: RLock, *,
                        azimuth: float = 135.0,
                        elevation: float = -30.0,
-                       distance: float = 2.4) -> bytes:
+                       distance: float = 2.4,
+                       quality: str = "balanced") -> bytes:
     """Render real MuJoCo geoms in the same single-user simulation state.
 
     The caller schedules this function on the dedicated single-thread executor.
@@ -37,16 +44,27 @@ def render_camera_jpeg(lab, scene_lock: RLock, *,
     if not (-360 <= azimuth <= 360 and -85 <= elevation <= -5
             and 1.0 <= distance <= 4.0):
         raise ValueError("Camera outside the teaching viewing limits")
+    if quality not in QUALITY_PRESETS:
+        raise ValueError("Quality must be fast, balanced or sharp")
+    width, height, jpeg_quality = QUALITY_PRESETS[quality]
     import mujoco
 
     with scene_lock:
-        key = lab.lesson
+        key = (lab.lesson, quality)
         cached = _RENDERERS.get(key)
         if cached is None or cached[0] is not lab.model:
             if cached is not None:
                 cached[1].close()
             try:
-                renderer = mujoco.Renderer(lab.model, height=_HEIGHT, width=_WIDTH)
+                # MuJoCo's offscreen framebuffer must be at least as large
+                # as the requested render resolution, including sharp mode.
+                lab.model.vis.global_.offwidth = max(
+                    int(lab.model.vis.global_.offwidth), width
+                )
+                lab.model.vis.global_.offheight = max(
+                    int(lab.model.vis.global_.offheight), height
+                )
+                renderer = mujoco.Renderer(lab.model, height=height, width=width)
             except (Exception,) as exc:
                 raise MuJoCoRenderUnavailable(
                     "MuJoCo offscreen renderer needs software OpenGL/OSMesa. "
@@ -74,13 +92,14 @@ def render_camera_jpeg(lab, scene_lock: RLock, *,
             raise MuJoCoRenderUnavailable(
                 f"MuJoCo camera rendering failed: {exc}"
             ) from exc
-    if rgb.shape != (_HEIGHT, _WIDTH, 3):
+    if rgb.shape != (height, width, 3):
         raise MuJoCoRenderUnavailable(
             f"Unexpected MuJoCo RGB frame shape: {rgb.shape!r}"
         )
     image = Image.fromarray(rgb, mode="RGB")
     destination = BytesIO()
-    image.save(destination, format="JPEG", quality=79, optimize=False)
+    image.save(destination, format="JPEG",
+               quality=jpeg_quality, subsampling=0, optimize=False)
     return destination.getvalue()
 
 

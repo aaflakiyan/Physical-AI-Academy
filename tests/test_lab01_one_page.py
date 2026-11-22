@@ -66,6 +66,33 @@ def test_first_lab_is_one_page_on_port_8000():
         assert 'endpoint + "/follow"' in script
 
 
+def test_first_lab_teaches_core_ideas_without_dumping_the_whole_source():
+    with TestClient(app) as client:
+        page = client.get("/").text
+        js = client.get("/static/ur10e.js").text
+        css = client.get("/static/ur10e.css").text
+
+    # A short runnable experiment first; equations and important code follow.
+    assert 'id="lesson-fast-track"' in page
+    assert 'id="math-fundamentals"' in page
+    assert 'id="code-study"' in page
+    assert 'id="code-study-other"' in page
+    assert 'id="code-other"' in page
+    assert 'id="lesson-takeaways"' in page
+    assert 'id="jog-controls"' in page
+    assert 'id="camera-quality"' in page
+    assert page.index('id="lesson-fast-track"') < page.index('id="math-fundamentals"')
+    assert page.index('id="math-fundamentals"') < page.index('id="code-study"')
+    # Full source is accessible without printing hundreds of lines inline.
+    assert 'href="/api/ur10e/01/controller.py"' in page
+    assert 'id="source-complete-code"' not in page
+    assert 'renderSourceHighlights' in js
+    assert '$("code-study-other").hidden = isFeedbackLab' in js
+    assert '$("code-other").textContent = codeSnippets[lesson]' in js
+    assert 'source-complete-code' not in js
+    assert '.lesson-fast-track' in css and '.code-focus-line' in css
+
+
 def test_one_canonical_install_guide_and_fifteen_lab_links():
     root = Path(__file__).resolve().parents[1]
     readme = (root / "README.md").read_text(encoding="utf-8")

@@ -203,25 +203,6 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
   cursor:pointer;font:600 .72rem/1.2 system-ui,sans-serif}
 .camera-view-tools span{font-size:.72rem;color:#6c8590}
 .camera-retry[hidden]{display:none!important}
-/* The source is the entire on-disk Python file, never clipped/pseudocode. */
-.full-code-viewer{border-top:1px solid #d9e5e9;margin:12px 0;padding-top:12px}
-.full-code-viewer summary{cursor:pointer;font-weight:700;color:#175e77}
-.source-navigation{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.source-navigation button{padding:6px 9px;border:1px solid #cddfe6;
-  background:#f6fafc;color:#315b72;border-radius:6px;cursor:pointer;
-  font:600 .71rem/1.2 system-ui,sans-serif}
-.source-navigation button:hover{background:#e5f4f8}
-.source-explanation{font-size:.81rem;color:#255f75;min-height:24px}
-.source-complete{overflow:auto;max-height:540px;border-radius:10px;
-  border:1px solid #1f3c4b;background:#162a36;color:#cbdce3;
-  padding:12px;font:11px/1.45 ui-monospace,Consolas,monospace}
-.source-complete code{display:block;white-space:pre;width:max-content;min-width:100%}
-.source-line{display:block}
-.source-line.highlighted-source{background:#244653;color:#e8faf8;
-  border-left:3px solid #51bfa8;padding-left:5px;margin-left:-8px}
-.source-line[data-section="step"]{border-left-color:#f2bd74}
-.source-line[data-section="_command"]{border-left-color:#aab3fa}
-.source-line[data-section="_dls"]{border-left-color:#61b9eb}
 /* On normal desktops and laptops, the jog controls MUST remain alongside
  * the camera, not below it. Stack only on genuinely narrow screens. */
 @media(min-width:760px){
@@ -234,24 +215,83 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
  .viewer-shell{min-height:240px}
 }
 
-/* Lab 01 final first-run composition: actual MuJoCo scene is the main visual,
-   target jogging stays alongside it on normal screens, and the complete
-   annotated source is readable across the page rather than in a thin sidebar. */
+/* The actual MuJoCo viewer stays larger than the tutorial.
+   Jog sliders are always next to it on desktop and laptop. */
 @media(min-width:1081px){
   .workspace{grid-template-columns:minmax(0,2.15fr) minmax(330px,1fr)}
 }
 @media(min-width:760px){
   .scene-jog-layout{grid-template-columns:minmax(0,1fr) minmax(210px,230px)}
 }
-.source-lab-wide{margin:20px 0 28px;border:1px solid #d8e5e9;border-radius:14px;background:#f9fcfd;padding:18px 22px;min-width:0}
-.source-lab-wide .full-code-viewer{margin:0;border-top:0}
-.source-lab-wide .full-code-viewer summary{font-size:1.12rem;line-height:1.45}
-.source-lab-wide .source-complete{max-height:680px;font-size:12px;line-height:1.55;scrollbar-color:#578c9c #1a3443}
-.source-lab-wide .source-navigation{gap:8px;margin:18px 0 12px}
-.source-lab-wide .source-navigation button{font-size:.8rem;padding:10px 12px}
-.full-code-link{display:inline-block;margin-top:5px;font-weight:700;color:#146b89;text-decoration:underline}
-.source-lab-wide[hidden]{display:none!important}
-@media(max-width:760px){
-  .source-lab-wide{padding:12px}
-  .source-lab-wide .source-complete{max-height:500px;font-size:10px}
-}
+/* Lab 01 visual refinement: calm, readable teaching-first layout.
+ * Keep the real MuJoCo RGB viewer and jog buttons in the same grid. */
+:root{color:#213646;background:#f4f7f9}
+.masthead{background:linear-gradient(115deg,#fff 70%,#eef5f7);padding-bottom:19px}
+.head-row{margin-top:12px}
+.head-row h1{font-size:clamp(1.6rem,2.6vw,2.35rem)}
+main{padding-top:16px}
+.labs{margin-bottom:14px}
+.labs a{border-radius:8px;padding:9px 14px}
+.panel{border-color:#e0e8ed;border-radius:14px;box-shadow:0 5px 24px #1b435b08}
+.simulation.panel{padding:18px}
+.lesson.panel{padding:19px}
+.section-title .eyebrow{letter-spacing:.09em}
+.viewer-shell{background:#e6edf1;border-radius:11px;border-color:#cadbe1}
+.viewer-shell #mujoco-frame{image-rendering:auto}
+.camera-view-tools{margin-top:11px;gap:8px;align-items:center}
+.camera-view-tools button{background:#fff;border-color:#d5e1e5}
+.camera-view-tools button:hover,.camera-view-tools button:focus-visible{border-color:#34869b;background:#edf8fa}
+.camera-view-tools span{margin-left:auto}
+.quality-picker{display:flex;align-items:center;gap:7px;color:#365d6a;font-weight:650;font-size:.73rem}
+.quality-picker select{appearance:auto;border:1px solid #c9dbe1;background:#fff;color:#284f60;border-radius:7px;padding:8px;cursor:pointer;font:600 .72rem/1.3 system-ui,sans-serif}
+.quality-picker select:focus-visible{outline:2px solid #32899e;outline-offset:2px}
+.camera-view-tools[hidden]{display:none!important}
+.viewer-footer{font-size:.75rem;color:#54707d;align-items:flex-start}
+.scene-legend{white-space:nowrap}
+.simulation .jog-controls{padding:14px;background:#f7fafb;border-color:#d9e6e9}
+.simulation .jog-controls h3{font-size:.95rem}
+.jog-buttons{gap:5px}
+.jog-buttons button{border-radius:6px;padding:9px 4px}
+.transport{margin-top:13px}
+.metrics{margin-top:13px;gap:8px}
+.metrics div{min-height:67px;background:#fbfdfe;padding:10px}
+.metrics strong{font-size:1.17rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.error-chart{margin:12px 0;background:#fff}
+.lesson-fast-track{background:#f0f7f8;border:1px solid #cfe2e6;border-radius:12px;padding:16px;margin:0 0 18px}
+.lesson-fast-track h3{font-size:1.14rem;letter-spacing:-.025em;margin:9px 0}
+.lesson-fast-track p{color:#486572;font-size:.83rem;line-height:1.5;margin:0 0 13px}
+.lesson-fast-track a{font-weight:650;font-size:.8rem;display:inline-block;margin-top:10px;color:#155b74}
+.fast-track-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.fast-track-steps span{background:#fff;border:1px solid #dce9ec;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:.77rem;color:#345c6b;padding:8px}
+.fast-track-steps b{background:#215e70;color:#fff;border-radius:99px;display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;font-size:.68rem}
+.lab01-story{margin-bottom:8px}
+.lab01-story p{font-size:.82rem}
+.lab01-steps{margin-bottom:10px}
+.feedback-visual{background:#f6fafb;border-color:#d5e6eb}
+.feedback-steps li{border-color:#e1ebef}
+.feedback-result{background:#e9f6f3}
+.lesson .lesson-block{padding-top:15px}
+.lesson .code-study{padding-bottom:12px}
+.code-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.code-heading h3{margin:5px 0 0}
+.source-open{display:inline-flex;align-items:center;justify-content:center;background:#235e75;color:#fff;border:1px solid #235e75;text-decoration:none;border-radius:8px;padding:9px 11px;font-weight:700;font-size:.77rem}
+.source-open:hover,.source-open:focus-visible{background:#194859;color:#fff}
+.code-insight{display:grid;grid-template-columns:28px minmax(0,1fr);gap:9px;padding:10px 0;border-bottom:1px solid #e8eff2}
+.code-insight-index{font:750 .74rem/1.4 ui-monospace,Consolas,monospace;color:#2d8192;padding-top:1px}
+.code-insight strong{display:block;color:#2c4d5e;font-size:.82rem;margin-bottom:5px}
+.code-insight code{display:block;width:fit-content;max-width:100%;overflow-wrap:anywhere;font:600 .75rem/1.5 ui-monospace,Consolas,monospace;color:#135976;background:#edf5f8;border-radius:5px;padding:5px 7px}
+.code-insight small{display:block;color:#607e88;font-size:.74rem;line-height:1.45;margin-top:6px}
+.lesson .code-study pre.highlighted-code{margin:12px 0;border-radius:9px;padding:10px;background:#172f3d;color:#d9e8ed;font-size:.7rem;line-height:1.6}
+.highlighted-code code{display:block;white-space:pre}
+.code-focus-line{display:block;background:#294e59;color:#baf5d6;margin:0 -6px;padding:0 6px;border-left:2px solid #7cdbb0}
+.code-normal-line{display:block}
+.lesson-takeaways{margin-top:10px}
+.lesson-takeaways p{color:#395969!important;font-size:.8rem!important}
+.lesson-takeaways h3{color:#225b68}
+@media(max-width:1080px){.camera-view-tools span{margin-left:0}}
+@media(max-width:760px){.lesson.panel,.simulation.panel{padding:14px}.fast-track-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.quality-picker{flex-wrap:wrap}.viewer-footer{flex-wrap:wrap}}
+@media(max-width:420px){.fast-track-steps{grid-template-columns:1fr 1fr}.fast-track-steps span{font-size:.69rem}}
+
+/* Shared UR10e page retains the compact original code examples for Labs02/03. */
+.lesson .code-study-other pre{overflow-x:auto;white-space:pre;background:#172f3d;color:#d9e8ed;border-radius:9px;padding:12px;font:12px/1.55 ui-monospace,Consolas,monospace}
+.lesson .code-study-other[hidden],.lesson .code-study[hidden]{display:none!important}

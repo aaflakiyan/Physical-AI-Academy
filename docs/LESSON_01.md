@@ -10,9 +10,11 @@ Imagine a robot inspecting a product moving past a workstation. To stay aligned 
 
 Our first experiment isolates this essential skill. The UR10e is a **real six-joint robot model simulated by MuJoCo physics**, with position actuators, dynamics and joint limits. The orange inspection object is a **kinematically moved MuJoCo body** whose position is explicitly commanded by the learner or a known trajectory. Its centre site provides the controller's 3D goal. It is *not* detected by a camera, physically grasped or driven by a conveyor.
 
-The **green/teal point** is the measured tool-centre point (**TCP**), where a tool would attach. The 3D view on port **8000** now shows **actual MuJoCo RGB camera rendering** of the arm and orange inspection object, using CPU software OpenGL in Docker. Verified Menagerie visual meshes appear when installed, otherwise the MuJoCo collision geometry is shown. A clearly labelled schematic fallback appears only if camera rendering fails. Optional Studio on port 8080 is not needed.
+The **green/teal point** is the measured tool-centre point (**TCP**), where a tool would attach. The scene on port **8000** is an **actual MuJoCo RGB camera rendering** of the arm and orange inspection object, using CPU software OpenGL in Docker. The camera starts at **Balanced (960 × 540, higher JPEG fidelity)**. Select **Sharp (1280 × 720)** for more detail or **Fast (640 × 360)** for a slower CPU. Choosing an image setting does **not** alter robot physics or accuracy. Verified Menagerie visual meshes appear when installed; otherwise MuJoCo renders its simpler collision geoms, which explains some of the basic-looking geometry. A clearly labelled schematic fallback appears only when rendering fails. Optional Studio on port 8080 is not needed.
 
 ## 2. Try it first — four steps
+
+**Learn quickly:** You need only the goal position, TCP position, Jacobian, bounded actuator references and one feedback loop to understand the core of this lab. Start with the live experiment; return to the equations and source excerpts once you've seen the error change.
 
 1. **Follow:** press **Follow moving target**. The target moves along a known bounded path; the six-joint arm uses feedback to follow it. Play starts automatically.
 2. **Observe:** rotate the 3D scene and compare the **orange target path** with the **teal measured TCP path**. Watch simulation time, joint angles and TCP error (cm).
@@ -50,7 +52,7 @@ Here \(k\) is the feedback gain and \(\lambda=0.08\) is the damping. Damping red
 
 ## 4. The working code
 
-The browser also contains the **entire current UR10e Python source file** with highlighted key methods, section navigation and explanations. The following is an actual excerpt from [`UR10eLab._dls`](../physical_ai_lab/ur10e_engine.py), not a fictional robot programme:
+The page highlights **only the important working Python lines**: the TCP error, damped Jacobian control and MuJoCo physics step. Each is explained in place. The [complete controller source](../physical_ai_lab/ur10e_engine.py) is one click away, rather than printed in full. The following is an exact excerpt from [`UR10eLab._dls`](../physical_ai_lab/ur10e_engine.py), not a fictional robot programme:
 
 ```python
 jac = self._jacobian(data)                  # 3 x 6, from MuJoCo
