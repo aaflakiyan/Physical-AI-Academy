@@ -163,7 +163,7 @@ class UR10eLab:
         self.tracking_start_time_s = 0.0
         self.reset(seed=seed)
 
-    def _place_target(self, target) -> None:
+    def _place_target(self, target, *, forward: bool = True) -> None:
         """Move the MuJoCo object (Lab 01) or legacy site (Labs 02–03).
 
         A mocap prop is kinematic: visibly real MuJoCo geometry, but not
@@ -174,7 +174,11 @@ class UR10eLab:
             self.data.mocap_pos[self.object_mocap_id] = self.target
         else:
             self.model.site_pos[self.target_site_id] = self.target
-        self.mujoco.mj_forward(self.model, self.data)
+        # During physics stepping mj_step itself updates the complete
+        # kinematics/dynamics. Repeating mj_forward for the mocap target
+        # on every substep needlessly doubles expensive CPU work.
+        if forward:
+            self.mujoco.mj_forward(self.model, self.data)
 
     def _q(self) -> np.ndarray:
         return np.asarray(self.data.qpos[self.qpos_idx], dtype=float).copy()
@@ -279,7 +283,7 @@ class UR10eLab:
         self._place_target(self.target)
         return self.snapshot()
 
-    def _update_moving_target(self) -> None:
+    def _update_moving_target(self, *, forward: bool = True) -> None:
         """Move the MuJoCo inspection object without teleporting the robot.
 
         Motion uses simulation time and stays in the teaching workspace.
@@ -305,7 +309,7 @@ class UR10eLab:
         distance = float(np.linalg.norm(candidate))
         if distance > 1.4:
             candidate = candidate * (1.4 / distance)
-        self._place_target(candidate)
+        self._place_target(candidate, forward=forward)
 
     def _dls(self, error: np.ndarray, data=None, gain=None) -> np.ndarray:
         jac = self._jacobian(data)
@@ -438,7 +442,7 @@ class UR10eLab:
             raise ValueError("Create a collision-checked plan before running Lab 03")
         dt = float(self.model.opt.timestep)
         for _ in range(steps):
-            self._update_moving_target()
+            self._update_moving_target(forward=False)
             if self._has_obstacle_contact():
                 self.contact_steps += 1
                 self.stopped_on_contact = True

@@ -39,7 +39,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-`-d` runs the application in the background. The build installs Python and the pinned MuJoCo dependencies **inside Docker** (including `pip install`), then checks the actual UR10e physics and page. The first build may download packages and verified optional mesh assets. **Do not separately run `pip install` in PowerShell.**
+`-d` runs the application in the background. Docker installs Python, MuJoCo physics and the CPU scene renderer **inside the container**. It does **not** run potentially failing experiments as part of installation. The first build may download packages and verified optional visual meshes. **Do not separately run `pip install` in PowerShell.**
 
 Docker Compose starts the **academy** container automatically. `docker compose ps` should show it as **Up**, eventually **healthy**. Docker Desktop should show the same running container; if it is stopped, use `docker compose up -d` in the repository rather than separately launching the image with different port settings.
 
@@ -58,15 +58,25 @@ docker compose up -d --build
 docker compose ps
 ```
 
-### Check that MuJoCo really works
+### Check that Lab 01 really works
 
-In a second terminal opened in the cloned repository:
+Once `docker compose ps` reports the Academy is running, open **http://localhost:8000/**. To diagnose any problem, run this **single command** in the cloned Academy directory:
 
 ```bash
-docker compose exec academy python -m physical_ai_lab.ur10e_smoke --steps 400
+docker compose exec academy python -m physical_ai_lab.first_lab_check
 ```
 
-This checks real six-joint MuJoCo stepping in Labs 01–03. An increasing simulation-time value and finite measured errors are evidence of running physics; they do not guarantee that every target is reached.
+It reports five independent results: actual MuJoCo UR10e model; stationary target approach; object-jog position; moving-target tracking compared with zero gain; and a **real MuJoCo RGB image**. It saves an example camera frame to `results/lab01-real-mujoco.jpg` when rendering succeeds.
+
+A **FAIL** or **ERROR** is an actual diagnostic result, not a failure to install Docker. Copy the output and the relevant `docker compose logs --tail=100 academy` if the first lab is still not working.
+
+For the complete numerical regression tests:
+
+```bash
+docker compose exec academy python -m pytest -q tests/test_lab01_tracking_quality.py tests/test_lab01_actual_mujoco_scene.py
+```
+
+These may fail if control accuracy or rendering is genuinely broken; unlike the previous image build, they will **not prevent the Academy web application from starting**. Passing a package installation is not the same as passing the robot experiment.
 
 **Stop:** run `docker compose down` in the Academy directory. **Restart later:** first start Docker Desktop if necessary, then run `docker compose up -d`. Your results remain in the `results/` directory.
 
@@ -110,15 +120,15 @@ The real-world analogy is inspecting an item moving past a factory workstation. 
 | `dockerDesktopLinuxEngine` / `npipe:////./pipe/dockerDesktopLinuxEngine` missing | **Docker Desktop's Linux engine is stopped.** Open Docker Desktop and wait for it to start, choose Linux containers, and check `docker version` for a **Server** section. |
 | Docker has no Server section despite Desktop being open | Check `docker context ls`; select `desktop-linux` with `docker context use desktop-linux` only if it exists. A context switch does not start the daemon. |
 | Windows WSL fails to start | Close Docker Desktop. Check `wsl --status` and `wsl --list --verbose`. If stuck, run `wsl --shutdown`, then reopen Docker Desktop. Do not delete distributions or disable security. |
-| `failed to solve: process ... did not complete successfully: exit code: 1` | This is only the **last-line build summary**, not the root cause. After `git pull --ff-only`, run `docker compose --progress plain build academy` and locate the **first `ERROR`, `Traceback` or `FAILED` above the summary**. Copy that output to report the exact failing step. The Dockerfile separates installation, real physics and tests so the cause is visible. |
+| `failed to solve: process ... exit code: 1` | The Dockerfile now installs packages without running a long tracking benchmark. Run `docker compose --progress plain build academy` and copy the **first actual ERROR above the last line**. It may now indicate an unavailable system/Python package rather than a simulation-test failure. |
 | `git clone` fails | Check the URL, network connection and that your GitHub account has the appropriate repository access. |
 | Image builds but Academy container stops / is unhealthy | Run `docker compose ps` and `docker compose logs --tail=100 academy`. Start it with `docker compose up -d` from the cloned repository, not by manually running the image. |
 | Port **8000** is occupied / browser says connection refused | Check `docker compose ps`, inspect `docker compose logs --tail=100 academy`, and stop old Uvicorn or another container already using port 8000. |
 | The robot is still | Click **Follow moving target** or Play. Ensure simulated time increases, gain is above zero, and joint positions change. Run the smoke command below. |
-| MuJoCo camera is blank or shows **Schematic fallback** | The actual image renderer failed. Check the error beneath the scene and the Docker build's OSMesa camera smoke test. Rebuild with `docker compose up -d --build`, then press **Retry real camera**. The fallback sketch is not the MuJoCo scene. |
+| MuJoCo camera is blank or shows **Schematic fallback** | The actual image renderer failed. Check the message beneath the scene, then run `docker compose exec academy python -m physical_ai_lab.first_lab_check` to see whether MuJoCo camera rendering works. Press **Retry real camera** after resolving the reported error. The fallback sketch is not the MuJoCo scene. |
 | Optional Studio `503` or port 8080 unavailable | Ignore Studio for Lab 01; the core course requires only port 8000. Developers can explicitly build with `docker compose build --build-arg INSTALL_STUDIO=1 academy`, then `docker compose up -d`. |
 
-**Keep any build failure evidence:** `docker compose --progress plain build academy` shows the actual failing Dockerfile step. A missing document in a test, a package-install error and a MuJoCo runtime error require different fixes; the last line `exit code: 1` cannot distinguish them.
+**If Docker builds but the robot or scene fails:** `docker compose exec academy python -m physical_ai_lab.first_lab_check` distinguishes physics, controller, object and camera failures; keep the output. A build failure and a runtime simulation failure are separate problems.
 
 </details>
 
