@@ -14,7 +14,7 @@ The distinction matters: `GET /api/ur10e/01/state 200 OK` establishes that the p
 
 ## Using Studio, when available
 
-Start the Academy using the README, open `http://localhost:8000`, and click **Open higher-detail MuJoCo Studio**. The Studio package is attempted during the Docker build, but installation failures do not block the core physics course. If Studio starts, the Academy attempts to open its WebViewer on port `8080`. If embedded WebAssembly graphics are restricted by the browser, choose **Open 3D in separate tab**. Keep the lesson at `localhost:8000`.
+Start the Academy using the README and open `http://localhost:8000`. The built-in measured 3D renderer does not need Studio. To opt in to the official Studio package, build with `docker compose build --build-arg INSTALL_STUDIO=1 academy`, then `docker compose up -d`. Expand the page's **Advanced: official MuJoCo Studio mesh viewer** section and choose **Try Studio inside this panel**. If Studio starts, the Academy attempts to open its WebViewer on port `8080`. If embedded WebAssembly graphics are restricted by the browser, choose **Open 3D in separate tab**. Keep the lesson at `localhost:8000`.
 
 The Docker Compose configuration exposes both ports **only on `127.0.0.1`**, because the Studio service does not provide authenticated public access. If running the Academy in Codespaces or another remote environment, make the corresponding forwarded ports private and follow that platform's forwarding rules. Do not publish an unauthenticated Studio port.
 
