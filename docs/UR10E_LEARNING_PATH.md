@@ -26,8 +26,11 @@ The Academy uses the actual Menagerie UR10e **joint chain and position actuators
 | `wrist_3_joint` | Final wrist axis | rad |
 
 The site `attachment_site` is the model's tool attachment/TCP reference,
-**not** a gripper, force sensor or grasped object. The orange
-`academy_target` site is a visual goal marker, not a physical cup.
+**not** a gripper, force sensor or grasped object. Lab 01 now has a
+kinematically positioned MuJoCo box named `academy_object`, with its
+`academy_target` site at the centre. Learners jog the visible object in
+real MuJoCo camera frames. It is not a dynamically graspable part.
+Labs 02–03 continue using synthetic target-site coordinates.
 
 The real physics engine integrates the robot's position actuators.
 Students can inspect six joint angles, world-frame TCP position, true target,
