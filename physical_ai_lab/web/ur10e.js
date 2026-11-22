@@ -357,7 +357,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     state = data;
     captureMeasuredTrail(data);
     if (webglViewer && !webglCanvas.hidden) {
-      webglViewer.render(data);
+      webglViewer.render(data, measuredTargetTrail, measuredTcpTrail);
     } else {
       drawStateView(data);
     }
