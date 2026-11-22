@@ -256,7 +256,8 @@ class UR10eLab:
             return
         elapsed = float(self.data.time) - self.tracking_start_time_s
         phase = 0.9 * elapsed  # radians per simulated second
-        # Relative to the selected target centre, move at most 4 cm in X/Y\n        # and 2 cm in Z.
+        # Relative to the selected target centre, move at most 4 cm in X/Y
+        # and 2 cm in Z.
         movement = np.array([
             0.04 * math.sin(phase),
             0.02 * (1.0 - math.cos(phase)),
