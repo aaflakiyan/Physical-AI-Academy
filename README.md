@@ -45,9 +45,9 @@ Docker Compose starts the **academy** container automatically. `docker compose p
 
 ### 4. Open and follow Lab 01
 
-Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The live schematic 3D robot and complete lesson appear together.
+Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The real MuJoCo scene, goal jog and complete highlighted source-code viewer appear together.
 
-**Port 8080 is not needed.** The default view on port 8000 renders real MuJoCo robot-state data in browser WebGL2 (Canvas fallback). MuJoCo Studio is optional for advanced 3D meshes, and is *not installed in the default lightweight Docker image*.
+**Port 8080 is not needed.** The default Lab 01 view on port **8000** shows **actual MuJoCo RGB camera images** rendered in the Docker container using CPU software OpenGL (OSMesa). The orange inspection object is a *kinematic MuJoCo body* moved by the XYZ jog controls; the robot follows its position using measured feedback. Real visual meshes are shown when verified assets are available; otherwise MuJoCo draws its collision geometry. If the MuJoCo camera cannot run, the browser explicitly labels the older diagram a **schematic fallback**, not the MuJoCo scene. Studio remains optional.
 
 **Already cloned the repository?** Open its directory, save any local edits, and update/rebuild without cloning again:
 
