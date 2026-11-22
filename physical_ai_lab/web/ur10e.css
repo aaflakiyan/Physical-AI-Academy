@@ -203,25 +203,6 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
   cursor:pointer;font:600 .72rem/1.2 system-ui,sans-serif}
 .camera-view-tools span{font-size:.72rem;color:#6c8590}
 .camera-retry[hidden]{display:none!important}
-/* The source is the entire on-disk Python file, never clipped/pseudocode. */
-.full-code-viewer{border-top:1px solid #d9e5e9;margin:12px 0;padding-top:12px}
-.full-code-viewer summary{cursor:pointer;font-weight:700;color:#175e77}
-.source-navigation{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.source-navigation button{padding:6px 9px;border:1px solid #cddfe6;
-  background:#f6fafc;color:#315b72;border-radius:6px;cursor:pointer;
-  font:600 .71rem/1.2 system-ui,sans-serif}
-.source-navigation button:hover{background:#e5f4f8}
-.source-explanation{font-size:.81rem;color:#255f75;min-height:24px}
-.source-complete{overflow:auto;max-height:540px;border-radius:10px;
-  border:1px solid #1f3c4b;background:#162a36;color:#cbdce3;
-  padding:12px;font:11px/1.45 ui-monospace,Consolas,monospace}
-.source-complete code{display:block;white-space:pre;width:max-content;min-width:100%}
-.source-line{display:block}
-.source-line.highlighted-source{background:#244653;color:#e8faf8;
-  border-left:3px solid #51bfa8;padding-left:5px;margin-left:-8px}
-.source-line[data-section="step"]{border-left-color:#f2bd74}
-.source-line[data-section="_command"]{border-left-color:#aab3fa}
-.source-line[data-section="_dls"]{border-left-color:#61b9eb}
 /* On normal desktops and laptops, the jog controls MUST remain alongside
  * the camera, not below it. Stack only on genuinely narrow screens. */
 @media(min-width:760px){
@@ -234,28 +215,14 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
  .viewer-shell{min-height:240px}
 }
 
-/* Lab 01 final first-run composition: actual MuJoCo scene is the main visual,
-   target jogging stays alongside it on normal screens, and the complete
-   annotated source is readable across the page rather than in a thin sidebar. */
+/* The actual MuJoCo viewer stays larger than the tutorial.
+   Jog sliders are always next to it on desktop and laptop. */
 @media(min-width:1081px){
   .workspace{grid-template-columns:minmax(0,2.15fr) minmax(330px,1fr)}
 }
 @media(min-width:760px){
   .scene-jog-layout{grid-template-columns:minmax(0,1fr) minmax(210px,230px)}
 }
-.source-lab-wide{margin:20px 0 28px;border:1px solid #d8e5e9;border-radius:14px;background:#f9fcfd;padding:18px 22px;min-width:0}
-.source-lab-wide .full-code-viewer{margin:0;border-top:0}
-.source-lab-wide .full-code-viewer summary{font-size:1.12rem;line-height:1.45}
-.source-lab-wide .source-complete{max-height:680px;font-size:12px;line-height:1.55;scrollbar-color:#578c9c #1a3443}
-.source-lab-wide .source-navigation{gap:8px;margin:18px 0 12px}
-.source-lab-wide .source-navigation button{font-size:.8rem;padding:10px 12px}
-.full-code-link{display:inline-block;margin-top:5px;font-weight:700;color:#146b89;text-decoration:underline}
-.source-lab-wide[hidden]{display:none!important}
-@media(max-width:760px){
-  .source-lab-wide{padding:12px}
-  .source-lab-wide .source-complete{max-height:500px;font-size:10px}
-}
-
 /* Lab 01 visual refinement: calm, readable teaching-first layout.
  * Keep the real MuJoCo RGB viewer and jog buttons in the same grid. */
 :root{color:#213646;background:#f4f7f9}
