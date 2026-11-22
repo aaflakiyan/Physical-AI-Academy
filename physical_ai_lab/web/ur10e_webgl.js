@@ -113,7 +113,8 @@
       cylinder([0,0,0],[0,0,0.36],0.008,[0.22,0.44,0.86],8);
     }
     let azimuth=-1.0,elevation=0.53,zoom=2.30,drag=null,scene=null,focus=null,disposed=false;
-    function draw(state){
+    let targetTrail=[],tcpTrail=[];
+    function draw(state, observedTargetTrail=targetTrail, observedTcpTrail=tcpTrail){
       if(!state||disposed||!Array.isArray(state.links_xyz_m))return;
       const points=state.links_xyz_m, target=state.target_xyz_m, tcp=state.tcp_xyz_m;
       if(points.length<8||!target||!tcp)return;
@@ -122,6 +123,7 @@
         focus=[0.45*base[0]+0.55*tcp[0],0.45*base[1]+0.55*tcp[1],Math.max(0.22,0.5*(base[2]+tcp[2]))];
       }
       scene=state;
+      targetTrail=observedTargetTrail;tcpTrail=observedTcpTrail;
       const bounds=canvas.getBoundingClientRect();
       if(bounds.width<2||bounds.height<2)return;
       const ratio=Math.min(window.devicePixelRatio||1,2);
@@ -141,6 +143,11 @@
         cylinder(points[i-1],points[i],thickness,colour,14);
         sphere(points[i],i<6?0.058:0.045,[0.25,0.43,0.54],12,8);
       }
+      // Measured paths are taken only from MuJoCo API snapshots.
+      for (let i=1;i<targetTrail.length;i++)
+        cylinder(targetTrail[i-1],targetTrail[i],0.004,[0.94,0.52,0.24],6);
+      for (let i=1;i<tcpTrail.length;i++)
+        cylinder(tcpTrail[i-1],tcpTrail[i],0.004,[0.12,0.64,0.50],6);
       sphere(target,0.035,[1.0,0.47,0.21],16,12);
       sphere(tcp,0.026,[0.07,0.73,0.57],14,10);
       const distance=Math.hypot(...minus(target,tcp));
