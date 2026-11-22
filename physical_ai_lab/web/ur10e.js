@@ -91,12 +91,27 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
   $("math-fundamentals").hidden = !isFeedbackLab;
-  $("full-code-viewer").hidden = !isFeedbackLab;
+  $("lesson-fast-track").hidden = !isFeedbackLab;
+  $("lesson-takeaways").hidden = !isFeedbackLab;
+  $("camera-view-tools").hidden = !isFeedbackLab;
   $("controller-walkthrough").hidden = !isFeedbackLab;
   $("lab01-story").hidden = !isFeedbackLab;
   $("lab01-steps").hidden = !isFeedbackLab;
   $("metric-contacts-panel").hidden = lesson !== "03";
-  $("real-code").textContent = codeSnippets[lesson];
+  // Show real source excerpts in a short highlighted form, never a
+  // fabricated runnable script or a wall of unrelated controller code.
+  function renderSourceHighlights(source) {
+    const code = $("real-code");
+    code.replaceChildren();
+    source.split("\n").forEach((line, i, lines) => {
+      const span = document.createElement("span");
+      span.className = /jac =|jac\.T|np\.linalg\.solve|return np\.clip|_command\(|observed \+=/.test(line)
+        ? "code-focus-line" : "code-normal-line";
+      span.textContent = line + (i === lines.length - 1 ? "" : "\n");
+      code.appendChild(span);
+    });
+  }
+  renderSourceHighlights(codeSnippets[lesson]);
   $("learning-goal").textContent = cfg.goal;
   $("prediction").textContent = cfg.prediction;
   $("theory").textContent = cfg.theory;
@@ -154,6 +169,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   let cameraBusy = false, cameraDirty = false, lastCameraTime = -1;
   let lastCameraTarget = "";
   let cameraAzimuth = 135, cameraElevation = -30, cameraDistance = 2.4;
+  let cameraQuality = $("camera-quality").value;
   let previousImageUrl = null;
     const stateCanvas = $("state-view");
   const stateCtx = stateCanvas && stateCanvas.getContext("2d");
@@ -449,6 +465,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
         azimuth: cameraAzimuth.toFixed(2),
         elevation: cameraElevation.toFixed(2),
         distance: cameraDistance.toFixed(2),
+        quality: cameraQuality,
       });
       const response = await fetch(endpoint + "/frame.jpg?" + query, {cache:"no-store"});
       if (!response.ok) {
@@ -481,7 +498,8 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       $("real-camera-label").hidden = false;
       $("retry-camera").hidden = true;
       $("viewer-message").textContent =
-        "Actual MuJoCo RGB scene (CPU-rendered) · drag image to orbit, scroll to zoom.";
+        "Actual MuJoCo camera · " + cameraQuality +
+        " resolution · drag to orbit, scroll to zoom. Quality affects image detail, not physics.";
       if (state) $("visual-mode").textContent = state.mesh_assets_verified
         ? "Actual MuJoCo · UR10e visual meshes"
         : "Actual MuJoCo · UR10e collision geometry";
@@ -508,6 +526,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   $("retry-camera").addEventListener("click", () => {
     cameraUnavailable = false;cameraDirty = true;requestMuJoCoFrame();
+  });
+  $("camera-quality").addEventListener("change", () => {
+    cameraQuality = $("camera-quality").value;
+    if (!["fast", "balanced", "sharp"].includes(cameraQuality)) return;
+    cameraUnavailable = false;
+    cameraDirty = true;
+    requestMuJoCoFrame();
   });
   for (const control of document.querySelectorAll("[data-camera-view]")) {
     control.addEventListener("click", () => {
@@ -541,59 +566,6 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
 
   // This is the complete controller file loaded from the current Academy
   // source, not a clipped or manually copied example.
-  const codeSections = {
-    "__init__": "Model setup: load the real Menagerie UR10e, six joints, actuators, target body and MuJoCo data.",
-    "reset": "Reset: restore the starting joint state, safe motor references and target location.",
-    "_place_target": "Goal jogging: move the real kinematic MuJoCo prop, then forward the scene transforms.",
-    "_jacobian": "Jacobian: MuJoCo measures how six joint velocities change the 3D tool velocity.",
-    "_dls": "Damped inverse: turn TCP position error into bounded joint rates.",
-    "_command": "Actuator command: integrate bounded rates into stable persistent joint-position references.",
-    "step": "Physics step: read the goal, compute correction and call mj_step to advance real MuJoCo dynamics.",
-    "snapshot": "Evaluation: publish measured joint state, TCP, target, tracking error and simulation time.",
-  };
-  let sourceLoaded = false;
-  async function loadCompleteSource() {
-    if (sourceLoaded) return;
-    $("source-complete-code").textContent = "Loading exact running Python source…";
-    try {
-      const response = await fetch("/api/ur10e/01/controller.py", {cache:"no-store"});
-      if (!response.ok) throw Error("Source endpoint returned " + response.status);
-      const source = await response.text();
-      const code = $("source-complete-code");
-      code.replaceChildren();
-      let section=null;
-      source.split("\n").forEach((line,index)=>{
-        const match=/^    def ([A-Za-z_][A-Za-z_0-9]*)\(/.exec(line);
-        if (match) section=Object.hasOwn(codeSections,match[1]) ? match[1] : null;
-        const span=document.createElement("span");
-        span.className="source-line" + (section ? " highlighted-source" : "");
-        span.id="source-line-"+(index+1);
-        span.dataset.section=section||"";
-        span.textContent=String(index+1).padStart(3," ")+"  "+line+"\n";
-        code.appendChild(span);
-      });
-      sourceLoaded=true;
-      $("source-explanation").textContent =
-        "Highlighted blocks are the eight essential sections. Select one above to jump to its implementation.";
-    } catch(error) {
-      $("source-complete-code").textContent = "Cannot load the exact running controller: " + error.message;
-    }
-  }
-  $("full-code-viewer").addEventListener("toggle",()=>{
-    if ($("full-code-viewer").open) loadCompleteSource();
-  });
-  if (isFeedbackLab && $("full-code-viewer").open) loadCompleteSource();
-  for (const button of document.querySelectorAll("[data-source-focus]")) {
-    button.addEventListener("click", async ()=>{
-      await loadCompleteSource();
-      const name=button.dataset.sourceFocus;
-      const lines=Array.from($("source-complete-code").children);
-      const line=lines.find(row=>row.dataset.section===name);
-      if (line) line.scrollIntoView({block:"center",behavior:"smooth"});
-      $("source-explanation").textContent=codeSections[name]||"";
-    });
-  }
-
   function sliderText() {
     for (const id of ["dx", "dy", "dz"]) {
       const value = Number($(id).value);
