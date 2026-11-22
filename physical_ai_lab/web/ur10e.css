@@ -118,3 +118,13 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .chart-head span{color:#a56943;font-size:.73rem;font-weight:650}
 .error-chart canvas{display:block;width:100%;height:155px;margin-top:10px}
 .error-chart p{font-size:.72rem;margin:6px 0}
+
+/* Lab 01 explicit human command -> real MuJoCo target-following experiment. */
+.follow-command{margin:14px 0 16px;padding:17px;border:1px solid #a9cfd7;border-radius:14px;background:#eff8fa}
+.follow-command[hidden]{display:none}
+.follow-command strong{display:block;font-size:1rem;color:#15536d;margin-bottom:4px}
+.follow-command p{margin:0;color:#4f7180;font-size:.81rem;line-height:1.45}
+.follow-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px}
+.follow-actions .btn{flex:1 1 190px}
+.follow-actions .btn:disabled{cursor:not-allowed;opacity:.48}
+.follow-command .follow-status{border-top:1px solid #cfe5e9;padding-top:9px;color:#226d75;font-weight:600}
