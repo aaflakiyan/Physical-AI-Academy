@@ -127,7 +127,11 @@
       const bounds=canvas.getBoundingClientRect();
       if(bounds.width<2||bounds.height<2)return;
       const ratio=Math.min(window.devicePixelRatio||1,2);
-      canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
+      const width=Math.round(bounds.width*ratio),height=Math.round(bounds.height*ratio);
+      // Resizing the drawing buffer on every frame can stutter on laptops.
+      if(canvas.width!==width||canvas.height!==height){
+        canvas.width=width;canvas.height=height;
+      }
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clearColor(0.89,0.95,0.97,1);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
