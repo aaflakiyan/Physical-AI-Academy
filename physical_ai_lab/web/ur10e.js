@@ -12,16 +12,16 @@
   const lessons = {
     "01": {
       title: "Lab 01 · Control a real UR10e model",
-      subtitle: "Move a six-joint Universal Robots UR10e in MuJoCo with feedback control.",
+      subtitle: "Command a six-joint UR10e to reach and track a moving simulated target in MuJoCo.",
       question: "How does a UR10e reach a target?",
-      intro: "The robot repeatedly measures its tool-centre point, calculates error and commands six bounded joint-position references.",
-      goal: "Identify the six revolute joints, the base/world frame, the tool-centre point (TCP) and the measured 3D position error. Observe the effect of control gain.",
-      prediction: "With gain = 0, the robot should hold its current position. With a moderate gain, will the TCP error decrease?",
+      intro: "Press Follow moving target to send a robot command. MuJoCo then moves the target marker and steps a real six-joint feedback controller.",
+      goal: "Send Follow and Hold commands, measure TCP tracking error and target lag, then compare gain 2.5 against the zero-gain negative control.",
+      prediction: "If the orange target moves but gain is zero, can the robot follow it? Compare the actual TCP trajectory with the target trail.",
       theory: "The simulator computes the TCP and the 3×6 translational Jacobian from real joint positions. A damped least-squares velocity command is converted into limited joint-position references. The MuJoCo position actuators then produce the physical motion.",
       equation: "Δq̇ = Jᵀ (J Jᵀ + λ² I)⁻¹ · k · (p_target − p_TCP)",
       note: "All positions and offsets are in metres; joints are in radians, commanded joint velocities are capped at 0.38 rad/s. This is position feedback only, not full six-dimensional pose control.",
-      criterion: "Aim for < 3.5 cm actual TCP error. Report initial and final error, simulation time and whether joint motion appears smooth.",
-      failure: "Negative control: set gain to zero and run the same steps. The TCP should not converge. A target too far from the home pose may fail local IK.",
+      criterion: "For a fixed target, aim for <3.5 cm error. While following, compare the two measured trajectories and report error/lag over equal simulated time; no continuous-tracking guarantee.",
+      failure: "Negative control: set gain to zero. The target should still move, but no feedback correction is commanded. A rapid path or a joint limit can cause lag or failure to track.",
       quiz: "What does the 3×6 Jacobian map in this exercise?",
       choices: ["Six joint velocities to three TCP linear velocities", "RGB pixels to object labels", "Forces to motor temperature"],
       answer: 0,
@@ -350,11 +350,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       $("loop-tcp").textContent = fmtPoint(data.tcp_xyz_m);
       $("loop-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
       $("loop-gain").textContent = "Gain " + Number(data.gain).toFixed(1);
-      $("loop-result").textContent = data.success
-        ? "Target reached: measured TCP error is below 3.5 cm."
-        : Number(data.gain) === 0
-          ? "Gain = 0: no feedback correction; the servos may still settle."
-          : "Compare measured error before and after the next 100 physics steps.";
+      $("loop-result").textContent = data.tracking_enabled
+        ? "FOLLOW command: compare orange target path and teal measured TCP path."
+        : data.success
+          ? "Target reached: instantaneous TCP error is below 3.5 cm."
+          : Number(data.gain) === 0
+            ? "Gain = 0: no feedback correction; the servos may still settle."
+            : "Compare measured error before and after the next 100 physics steps.";
     }
     $("metric-success").textContent = data.tracking_enabled
       ? "Following moving marker"
