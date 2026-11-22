@@ -45,9 +45,9 @@ Docker Compose starts the **academy** container automatically. `docker compose p
 
 ### 4. Open and follow Lab 01
 
-Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The live schematic 3D robot and complete lesson appear together.
+Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The real MuJoCo scene, goal jog and complete highlighted source-code viewer appear together.
 
-**Port 8080 is not needed.** The default view on port 8000 renders real MuJoCo robot-state data in browser WebGL2 (Canvas fallback). MuJoCo Studio is optional for advanced 3D meshes, and is *not installed in the default lightweight Docker image*.
+**Port 8080 is not needed.** The default Lab 01 view on port **8000** shows **actual MuJoCo RGB camera images** rendered in the Docker container using CPU software OpenGL (OSMesa). The orange inspection object is a *kinematic MuJoCo body* moved by the XYZ jog controls; the robot follows its position using measured feedback. Real visual meshes are shown when verified assets are available; otherwise MuJoCo draws its collision geometry. If the MuJoCo camera cannot run, the browser explicitly labels the older diagram a **schematic fallback**, not the MuJoCo scene. Studio remains optional.
 
 **Already cloned the repository?** Open its directory, save any local edits, and update/rebuild without cloning again:
 
@@ -98,7 +98,7 @@ Each lab link leads to its own explanation and experiment. **Labs 01–03 use UR
 
 The first lab teaches a simple Physical AI loop: **choose a 3D goal → measure the robot's tool position → calculate error → command the six joints → let MuJoCo simulate physics → measure again**.
 
-The real-world analogy is inspecting an item moving past a factory workstation. In Lab 01 the target is a **synthetic moving site**, not a camera-detected part. The measured tool path, controller limits, metres/radians, Jacobian maths, positive and negative controls, and error chart are all explained directly beside the simulator.
+The real-world analogy is inspecting an item moving past a factory workstation. In Lab 01 the target is an **orange kinematic MuJoCo object** moved by the learner or a known trajectory, not a camera-detected part. The measured tool path, controller limits, metres/radians, Jacobian maths, positive and negative controls, and error chart are all explained directly beside the simulator.
 
 ## When something goes wrong
 
@@ -115,7 +115,7 @@ The real-world analogy is inspecting an item moving past a factory workstation. 
 | Image builds but Academy container stops / is unhealthy | Run `docker compose ps` and `docker compose logs --tail=100 academy`. Start it with `docker compose up -d` from the cloned repository, not by manually running the image. |
 | Port **8000** is occupied / browser says connection refused | Check `docker compose ps`, inspect `docker compose logs --tail=100 academy`, and stop old Uvicorn or another container already using port 8000. |
 | The robot is still | Click **Follow moving target** or Play. Ensure simulated time increases, gain is above zero, and joint positions change. Run the smoke command below. |
-| Browser 3D is blank | Inspect the Academy health status and reload. The default viewer uses WebGL2 with a Canvas fallback; try another modern browser if necessary. |
+| MuJoCo camera is blank or shows **Schematic fallback** | The actual image renderer failed. Check the error beneath the scene and the Docker build's OSMesa camera smoke test. Rebuild with `docker compose up -d --build`, then press **Retry real camera**. The fallback sketch is not the MuJoCo scene. |
 | Optional Studio `503` or port 8080 unavailable | Ignore Studio for Lab 01; the core course requires only port 8000. Developers can explicitly build with `docker compose build --build-arg INSTALL_STUDIO=1 academy`, then `docker compose up -d`. |
 
 **Keep any build failure evidence:** `docker compose --progress plain build academy` shows the actual failing Dockerfile step. A missing document in a test, a package-install error and a MuJoCo runtime error require different fixes; the last line `exit code: 1` cannot distinguish them.
@@ -130,13 +130,13 @@ After cloning on Linux or macOS, create and activate a Python 3.11–3.14 virtua
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,render]"
 python -m physical_ai_lab.ur10e_smoke --steps 400
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Docker is the supported reproducible starting route, particularly for Windows.
+The direct Python route also needs a working host OpenGL/OSMesa context for MuJoCo camera images; Docker supplies it automatically. Docker is the supported reproducible starting route, particularly for Windows.
 
 </details>
 
-**Scope:** physics and feedback use the Menagerie UR10e mechanical model, but the teaching controller and simplified 3D browser geometry are not a manufacturer's safety-tested robot controller or CAD viewer. Later labs clearly distinguish synthetic observations, recorded trajectories, trained models and real-world results. A successful complete Docker/CI test is still required before claiming cross-platform validation.
+**Scope:** the default Lab 01 image is rendered by MuJoCo itself (verified Menagerie visual meshes when installed, otherwise MuJoCo collision shapes). The teaching controller, kinematically moved inspection object and optional schematic fallback are not a manufacturer's safety-tested physical robot controller, object detector or CAD model. Later labs clearly distinguish synthetic observations, recorded trajectories, trained models and real-world results. A successful complete Docker/CI test is still required before claiming cross-platform validation.

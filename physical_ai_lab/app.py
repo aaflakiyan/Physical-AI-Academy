@@ -1,31 +1,47 @@
 """Single-user web lab. Server-side MuJoCo; browser draws real state data."""
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import RLock
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
 from .ur10e_engine import UR10eLab, SCENE_FILES, collision_fallback_xml
+from .ur10e_camera import render_camera_jpeg, close_renderers, MuJoCoRenderUnavailable
 
 WEB = Path(__file__).resolve().parent / "web"
 _lab: Optional[ReachingLab] = None
 _scene_lock = RLock()  # one trusted user; protect models and 3D snapshots
 _studio = StudioBridge()
+_camera_executor: ThreadPoolExecutor | None = None
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Shut down the optional 3D viewer when the web server exits."""
+    """Own one camera-render worker for this app lifetime.
+
+    TestClient starts/stops the same app repeatedly, so the executor must
+    be recreated every lifespan rather than left permanently shut down.
+    """
+    global _camera_executor
+    _camera_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mujoco-rgb")
     try:
         yield
     finally:
         _studio.stop()
+        executor = _camera_executor
+        if executor is not None:
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(executor, close_renderers)
+            executor.shutdown(wait=True)
+        _camera_executor = None
 
 
 app = FastAPI(
@@ -236,6 +252,57 @@ def ur10e_health():
         "mesh_assets_verified": robot.visual_meshes,
         "lessons": list(SCENE_FILES),
     }
+
+
+@app.get("/api/ur10e/{lesson}/frame.jpg")
+async def ur10e_camera_frame(
+    lesson: str,
+    azimuth: float = Query(135, ge=-360, le=360),
+    elevation: float = Query(-30, ge=-85, le=-5),
+    distance: float = Query(2.4, ge=1.0, le=4.0),
+):
+    """A *real MuJoCo offscreen RGB camera frame*, served on port 8000.
+
+    The renderer runs in one dedicated thread (OpenGL context affinity).
+    All physics state reads are protected by the same lock as the controller.
+    """
+    if lesson != "01":
+        raise HTTPException(status_code=404, detail="Actual RGB camera view is a Lab 01 exercise")
+    engine = ur10e_lab(lesson)
+    loop = asyncio.get_running_loop()
+    global _camera_executor
+    if _camera_executor is None:
+        _camera_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mujoco-rgb")
+    try:
+        frame = await loop.run_in_executor(
+            _camera_executor,
+            lambda: render_camera_jpeg(
+                engine, _scene_lock,
+                azimuth=azimuth, elevation=elevation, distance=distance,
+            )
+        )
+    except (MuJoCoRenderUnavailable, RuntimeError, OSError, ValueError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Real MuJoCo camera renderer unavailable: {exc}",
+        ) from exc
+    return Response(
+        content=frame,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "no-store, max-age=0",
+                 "X-Academy-Renderer": "MuJoCo offscreen RGB"},
+    )
+
+
+@app.get("/api/ur10e/01/controller.py")
+def ur10e_controller_source():
+    """Full, exact on-disk six-joint MuJoCo controller for source study."""
+    return FileResponse(
+        Path(__file__).resolve().parent / "ur10e_engine.py",
+        media_type="text/plain; charset=utf-8",
+        filename="ur10e_engine.py",
+        content_disposition_type="inline",
+    )
 
 
 @app.get("/api/ur10e/{lesson}/state")

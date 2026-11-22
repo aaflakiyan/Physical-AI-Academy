@@ -7,7 +7,7 @@
 | Component | How it works | Required? |
 | --- | --- | --- |
 | MuJoCo physics | Python advances the six-joint UR10e model, and the API provides joint angles, body transforms, TCP and target positions and error | **Yes** |
-| Built-in 3D teaching view | The lesson renders measured MuJoCo body positions on port 8000 with browser WebGL2 and a Canvas fallback; schematic link geometry is not original CAD or fake physics | Included |
+| Built-in 3D teaching view | Lab 01 renders actual MuJoCo camera RGB images on port 8000 using CPU OSMesa in Docker. When the real camera is unavailable the page explicitly labels a browser WebGL2/Canvas skeleton as a schematic fallback, not a MuJoCo-rendered scene | Included |
 | MuJoCo Studio | An optional high-detail WebViewer using a separate package and web server (normally port 8080). It receives the same MuJoCo model and data | **No** |
 
 The distinction matters: `GET /api/ur10e/01/state 200 OK` establishes that the physics model can initialise and return state, but does not show that the controller has stepped. Use the README's **`ur10e_smoke`** to check simulation stepping. A `503` response from `POST /api/studio/start` is a failure of optional Studio startup, not automatically a failure of the physics engine.

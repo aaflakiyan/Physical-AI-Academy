@@ -6,4 +6,4 @@ After installing, open **http://localhost:8000/**. Lab 01 is the default page: t
 
 If you prefer a concise written copy, see [Lab 01 — Make your first robot follow a goal](LESSON_01.md). For Labs 02–15, follow the README's numbered table.
 
-The core runs on a CPU without real hardware, NVIDIA drivers or a paid AI account. Studio at port 8080 is an optional advanced renderer, not part of the beginner setup.
+The core runs on a CPU without real hardware, NVIDIA drivers or a paid AI account. Lab 01 uses actual MuJoCo camera rendering through the Academy's port 8000, plus an in-page jog panel and highlighted complete source code. Studio at port 8080 is optional.

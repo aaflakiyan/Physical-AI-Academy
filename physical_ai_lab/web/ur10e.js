@@ -91,6 +91,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
   $("math-fundamentals").hidden = !isFeedbackLab;
+  $("full-code-viewer").hidden = !isFeedbackLab;
   $("controller-walkthrough").hidden = !isFeedbackLab;
   $("lab01-story").hidden = !isFeedbackLab;
   $("lab01-steps").hidden = !isFeedbackLab;
@@ -148,7 +149,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   // Schematic 3-D projection of real MuJoCo body poses. No animation or fake kinematics.
   // The official Studio viewer is optional; this works in a normal 2-D Canvas browser.
-  const stateCanvas = $("state-view");
+  const actualFrame = $("mujoco-frame");
+  let actualCameraReady = false, cameraUnavailable = false;
+  let cameraBusy = false, cameraDirty = false, lastCameraTime = -1;
+  let lastCameraTarget = "";
+  let cameraAzimuth = 135, cameraElevation = -30, cameraDistance = 2.4;
+  let previousImageUrl = null;
+    const stateCanvas = $("state-view");
   const stateCtx = stateCanvas && stateCanvas.getContext("2d");
   // No 8080 connection is needed: WebGL renders MuJoCo API state on 8000.
   const webglCanvas = $("webgl-view");
@@ -156,11 +163,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   if (webglViewer) {
     webglCanvas.hidden = false;
     stateCanvas.hidden = true;
-    $("viewer-message").textContent = "Interactive 3D on port 8000 · measured MuJoCo physics · drag to orbit, scroll to zoom";
+    $("viewer-message").textContent = "Loading actual MuJoCo camera… the drawing is a schematic preview only.";
   } else {
     webglCanvas.hidden = true;
     stateCanvas.hidden = false;
-    $("viewer-message").textContent = "Browser WebGL2 unavailable. Displaying real MuJoCo state in the orbitable Canvas view.";
+    $("viewer-message").textContent = "Loading actual MuJoCo camera… Canvas preview is not MuJoCo rendering.";
   }
   let orbitAzimuth = -0.85, orbitElevation = 0.48, orbitZoom = 1.15;
   let lastPointer = null;
@@ -358,6 +365,14 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   function render(data) {
     state = data;
     captureMeasuredTrail(data);
+    const targetKey = Array.isArray(data.target_xyz_m)
+      ? data.target_xyz_m.map(Number).join(",") : "";
+    if (isFeedbackLab && (data.time_s !== lastCameraTime ||
+                          targetKey !== lastCameraTarget || cameraDirty)) {
+      lastCameraTime = data.time_s;
+      lastCameraTarget = targetKey;
+      requestMuJoCoFrame();
+    }
     if (webglViewer && !webglCanvas.hidden) {
       webglViewer.render(data, measuredTargetTrail, measuredTcpTrail);
     } else {
@@ -380,13 +395,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
             : "Compare measured error before and after the next 100 physics steps.";
     }
     $("metric-success").textContent = data.tracking_enabled
-      ? "Following moving marker"
+      ? "Follow command active"
       : data.success ? "Target reached" : "Moving / pending";
     if (isFeedbackLab) {
       $("follow-start").disabled = Boolean(data.tracking_enabled);
       $("follow-hold").disabled = !data.tracking_enabled;
       $("follow-status").textContent = data.tracking_enabled
-        ? "FOLLOW command active. The orange marker moves in MuJoCo simulation time; the UR10e tracks with measured feedback."
+        ? "Follow requested. Compare the orange object with the measured TCP and error to check whether the robot actually follows."
         : "HOLD command: target is stationary. Press Play to finish reaching it, or Follow to resume tracking.";
     }
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
@@ -394,9 +409,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("joint-values").textContent = data.q_rad.map(x => fmt(x, 2)).join(", ");
     $("tcp-values").textContent = data.tcp_xyz_m.map(x => fmt(x)).join(", ");
     $("target-values").textContent = data.target_xyz_m.map(x => fmt(x)).join(", ");
-    $("visual-mode").textContent = data.mesh_assets_verified
-      ? "Verified official UR10e mesh assets"
-      : "UR10e collision-geometry fallback";
+    $("visual-mode").textContent = isFeedbackLab
+      ? actualCameraReady
+        ? (data.mesh_assets_verified ? "MuJoCo camera · UR10e meshes" : "MuJoCo camera · collision geoms")
+        : "Waiting for real MuJoCo camera…"
+      : (data.mesh_assets_verified ? "Verified UR10e mesh assets" : "UR10e collision geometry");
     if (data.stopped_on_contact) message("Contact stop: the UR10e has stopped because the simulated obstacle registered contact.");
     if (lesson === "03" && data.plan.planned) {
       message(`Plan ready: ${data.plan.waypoint_count} waypoint(s). Direct collision-free: ${data.plan.direct_collision_free}.`);
@@ -420,6 +437,163 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       message(error.message + " — run the Academy diagnostics or use Docker / WSL2.");
     }
   }
+  // Actual MuJoCo images come from the same running MjModel/MjData as
+  // the controller. Any WebGL drawing below is labelled as a fallback.
+  async function requestMuJoCoFrame() {
+    if (!isFeedbackLab || cameraUnavailable) return;
+    if (cameraBusy) { cameraDirty = true; return; }
+    cameraBusy = true;
+    cameraDirty = false;
+    try {
+      const query = new URLSearchParams({
+        azimuth: cameraAzimuth.toFixed(2),
+        elevation: cameraElevation.toFixed(2),
+        distance: cameraDistance.toFixed(2),
+      });
+      const response = await fetch(endpoint + "/frame.jpg?" + query, {cache:"no-store"});
+      if (!response.ok) {
+        let description = "HTTP " + response.status;
+        try {
+          const payload = await response.json();
+          description = payload.detail || description;
+        } catch (_) {}
+        throw Error(description);
+      }
+      const blob = await response.blob();
+      if (blob.type !== "image/jpeg") throw Error("Backend returned no MuJoCo JPEG frame");
+      const nextUrl = URL.createObjectURL(blob);
+      try {
+        await new Promise((resolve,reject) => {
+          actualFrame.onload = resolve;
+          actualFrame.onerror = () => reject(Error("Browser cannot decode MuJoCo JPEG"));
+          actualFrame.src = nextUrl;
+        });
+      } catch(error) {
+        URL.revokeObjectURL(nextUrl);
+        throw error;
+      }
+      if (previousImageUrl) URL.revokeObjectURL(previousImageUrl);
+      previousImageUrl = nextUrl;
+      actualFrame.hidden = false;
+      stateCanvas.hidden = true;
+      webglCanvas.hidden = true;
+      actualCameraReady = true;
+      $("real-camera-label").hidden = false;
+      $("retry-camera").hidden = true;
+      $("viewer-message").textContent =
+        "Actual MuJoCo RGB scene (CPU-rendered) · drag image to orbit, scroll to zoom.";
+      if (state) $("visual-mode").textContent = state.mesh_assets_verified
+        ? "Actual MuJoCo · UR10e visual meshes"
+        : "Actual MuJoCo · UR10e collision geometry";
+    } catch (error) {
+      cameraUnavailable = true;
+      actualCameraReady = false;
+      actualFrame.hidden = true;
+      $("real-camera-label").hidden = true;
+      $("retry-camera").hidden = false;
+      webglCanvas.hidden = !webglViewer;
+      stateCanvas.hidden = !!webglViewer;
+      if (state) {
+        if (webglViewer) webglViewer.render(state,measuredTargetTrail,measuredTcpTrail);
+        else drawStateView(state);
+      }
+      $("visual-mode").textContent = "Schematic fallback — not MuJoCo camera";
+      $("viewer-message").textContent =
+        "Real MuJoCo RGB camera unavailable: " + error.message +
+        ". Showing a labelled schematic only. Check Docker OSMesa setup.";
+    } finally {
+      cameraBusy = false;
+      if (cameraDirty && !cameraUnavailable) requestMuJoCoFrame();
+    }
+  }
+  $("retry-camera").addEventListener("click", () => {
+    cameraUnavailable = false;cameraDirty = true;requestMuJoCoFrame();
+  });
+  for (const control of document.querySelectorAll("[data-camera-view]")) {
+    control.addEventListener("click", () => {
+      if (!isFeedbackLab) return;
+      const view=control.dataset.cameraView;
+      if (view==="front") { cameraAzimuth=135;cameraElevation=-25; }
+      if (view==="side") { cameraAzimuth=45;cameraElevation=-28; }
+      if (view==="top") { cameraAzimuth=135;cameraElevation=-80; }
+      cameraUnavailable=false;cameraDirty=true;requestMuJoCoFrame();
+    });
+  }
+  let cameraPointer=null;
+  actualFrame.addEventListener("pointerdown", event=>{
+    cameraPointer=[event.clientX,event.clientY];
+    actualFrame.setPointerCapture(event.pointerId);
+  });
+  actualFrame.addEventListener("pointermove", event=>{
+    if (!cameraPointer) return;
+    cameraAzimuth=Math.max(-360,Math.min(360,cameraAzimuth+0.45*(event.clientX-cameraPointer[0])));
+    cameraElevation=Math.max(-85,Math.min(-5,cameraElevation+0.35*(event.clientY-cameraPointer[1])));
+    cameraPointer=[event.clientX,event.clientY];
+    cameraDirty=true;requestMuJoCoFrame();
+  });
+  actualFrame.addEventListener("pointerup",()=>{cameraPointer=null;});
+  actualFrame.addEventListener("pointercancel",()=>{cameraPointer=null;});
+  actualFrame.addEventListener("wheel",event=>{
+    event.preventDefault();
+    cameraDistance=Math.max(1.0,Math.min(4.0,cameraDistance*Math.exp(event.deltaY*0.001)));
+    cameraDirty=true;requestMuJoCoFrame();
+  },{passive:false});
+
+  // This is the complete controller file loaded from the current Academy
+  // source, not a clipped or manually copied example.
+  const codeSections = {
+    "__init__": "Model setup: load the real Menagerie UR10e, six joints, actuators, target body and MuJoCo data.",
+    "reset": "Reset: restore the starting joint state, safe motor references and target location.",
+    "_place_target": "Goal jogging: move the real kinematic MuJoCo prop, then forward the scene transforms.",
+    "_jacobian": "Jacobian: MuJoCo measures how six joint velocities change the 3D tool velocity.",
+    "_dls": "Damped inverse: turn TCP position error into bounded joint rates.",
+    "_command": "Actuator command: integrate bounded rates into stable persistent joint-position references.",
+    "step": "Physics step: read the goal, compute correction and call mj_step to advance real MuJoCo dynamics.",
+    "snapshot": "Evaluation: publish measured joint state, TCP, target, tracking error and simulation time.",
+  };
+  let sourceLoaded = false;
+  async function loadCompleteSource() {
+    if (sourceLoaded) return;
+    $("source-complete-code").textContent = "Loading exact running Python source…";
+    try {
+      const response = await fetch("/api/ur10e/01/controller.py", {cache:"no-store"});
+      if (!response.ok) throw Error("Source endpoint returned " + response.status);
+      const source = await response.text();
+      const code = $("source-complete-code");
+      code.replaceChildren();
+      let section=null;
+      source.split("\n").forEach((line,index)=>{
+        const match=/^    def ([A-Za-z_][A-Za-z_0-9]*)\(/.exec(line);
+        if (match) section=Object.hasOwn(codeSections,match[1]) ? match[1] : null;
+        const span=document.createElement("span");
+        span.className="source-line" + (section ? " highlighted-source" : "");
+        span.id="source-line-"+(index+1);
+        span.dataset.section=section||"";
+        span.textContent=String(index+1).padStart(3," ")+"  "+line+"\n";
+        code.appendChild(span);
+      });
+      sourceLoaded=true;
+      $("source-explanation").textContent =
+        "Highlighted blocks are the eight essential sections. Select one above to jump to its implementation.";
+    } catch(error) {
+      $("source-complete-code").textContent = "Cannot load the exact running controller: " + error.message;
+    }
+  }
+  $("full-code-viewer").addEventListener("toggle",()=>{
+    if ($("full-code-viewer").open) loadCompleteSource();
+  });
+  if (isFeedbackLab && $("full-code-viewer").open) loadCompleteSource();
+  for (const button of document.querySelectorAll("[data-source-focus]")) {
+    button.addEventListener("click", async ()=>{
+      await loadCompleteSource();
+      const name=button.dataset.sourceFocus;
+      const lines=Array.from($("source-complete-code").children);
+      const line=lines.find(row=>row.dataset.section===name);
+      if (line) line.scrollIntoView({block:"center",behavior:"smooth"});
+      $("source-explanation").textContent=codeSections[name]||"";
+    });
+  }
+
   function sliderText() {
     for (const id of ["dx", "dy", "dz"]) {
       const value = Number($(id).value);
