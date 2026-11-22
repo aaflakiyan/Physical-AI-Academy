@@ -326,17 +326,22 @@ class UR10eLab:
         if not np.all(np.isfinite(dq)) or not np.isfinite(control_dt):
             raise ValueError("Non-finite UR10e joint command")
         actual_q = self._q()
-        desired_q = self.command_q + np.clip(
+        increment = np.clip(
             dq, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S
         ) * control_dt
-        # Bound setpoint-to-actual lag so a saturated joint cannot wind up
-        # an arbitrarily distant position command.
-        desired_q = np.clip(
-            desired_q, actual_q - MAX_SERVO_FOLLOWING_ERROR_RAD,
-            actual_q + MAX_SERVO_FOLLOWING_ERROR_RAD,
+        following_lag = self.command_q - actual_q
+        # Anti-windup: if an actuator is already lagging badly, do not grow
+        # its error with another command in the same direction. Crucially,
+        # NEVER move a held servo setpoint towards a joint sagging under
+        # gravity: that would let the robot collapse even with gain zero.
+        pushing_further = (
+            ((following_lag >= MAX_SERVO_FOLLOWING_ERROR_RAD) & (increment > 0))
+            | ((following_lag <= -MAX_SERVO_FOLLOWING_ERROR_RAD) & (increment < 0))
         )
+        increment[pushing_further] = 0.0
         self.command_q = np.clip(
-            desired_q, self.ctrl_limits[:, 0], self.ctrl_limits[:, 1]
+            self.command_q + increment, self.ctrl_limits[:, 0],
+            self.ctrl_limits[:, 1],
         )
         self.data.ctrl[self.actuator_ids] = self.command_q
 
