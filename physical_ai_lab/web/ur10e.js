@@ -85,6 +85,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   const cfg = lessons[lesson];
   const isFeedbackLab = lesson === "01";
   let playing = false, busy = false, state = null;
+  let pendingConfiguration = null;
   $("nav-" + lesson)?.classList.add("active");
   $("lab-title").textContent = cfg.title;
   $("lab-subtitle").textContent = cfg.subtitle;
@@ -105,6 +106,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     : "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original.replace("/blob/academy/ur10e-learning-path-2026-11/", "/blob/main/");
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
+  $("follow-command").hidden = !isFeedbackLab;
   $("quiz-choices").replaceChildren(...cfg.choices.map((choice, index) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -242,7 +244,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   // Plot ONLY observed MuJoCo API snapshots; never invent interpolated physics.
   const errorPlot = $("error-plot"), errorContext = errorPlot.getContext("2d");
-  let errorTrace = [], previousPlotTime = -1, previousTargetKey = "";
+  let errorTrace = [], previousPlotTime = -1, previousTargetKey = "", previousTracking = false;
   function drawErrorPlot() {
     if (!errorContext) return;
     const w = errorPlot.clientWidth || 640, h = errorPlot.clientHeight || 155;
@@ -288,7 +290,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   function recordMeasuredError(data) {
     const key = data.target_xyz_m.join(",");
-    if (data.time_s < previousPlotTime || key !== previousTargetKey) errorTrace = [];
+    const following = Boolean(data.tracking_enabled);
+    if (data.time_s < previousPlotTime || following !== previousTracking ||
+        (!following && key !== previousTargetKey)) errorTrace = [];
+    previousTracking = following;
     previousPlotTime = data.time_s;
     previousTargetKey = key;
     if (Number.isFinite(data.error_m) && Number.isFinite(data.time_s)) {
@@ -321,7 +326,16 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
           ? "Gain = 0: no feedback correction; the servos may still settle."
           : "Compare measured error before and after the next 100 physics steps.";
     }
-    $("metric-success").textContent = data.success ? "Target reached" : "Moving / pending";
+    $("metric-success").textContent = data.tracking_enabled
+      ? "Following moving marker"
+      : data.success ? "Target reached" : "Moving / pending";
+    if (isFeedbackLab) {
+      $("follow-start").disabled = Boolean(data.tracking_enabled);
+      $("follow-hold").disabled = !data.tracking_enabled;
+      $("follow-status").textContent = data.tracking_enabled
+        ? "FOLLOW command active. The orange marker moves in MuJoCo simulation time; the UR10e tracks with measured feedback."
+        : "HOLD command: target is stationary. Press Play to finish reaching it, or Follow to resume tracking.";
+    }
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
     $("metric-contacts").textContent = String(data.obstacle_contact_steps);
     $("joint-values").textContent = data.q_rad.map(x => fmt(x, 2)).join(", ");
@@ -373,6 +387,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   for (const id of ["dx", "dy", "dz", "gain", "noise", "occlusion"]) {
     $(id).addEventListener("input", sliderText);
     $(id).addEventListener("change", async () => {
+      // Let learners issue target-centre commands while MuJoCo is following.
+      // Only the Play loop sends API updates, avoiding competing physics requests.
+      if (isFeedbackLab && playing) {
+        pendingConfiguration = config();
+        message("New user target queued; continuing real MuJoCo tracking.");
+        return;
+      }
       playing = false;
       $("play").textContent = "Play";
       await perform(() => request(endpoint + "/config", {
@@ -380,6 +401,29 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       }));
     });
   }
+  async function commandFollow(enabled) {
+    if (!isFeedbackLab) return;
+    // Serialize Follow/Hold against the outstanding physics request.
+    while (busy) await wait(35);
+    busy = true;
+    try {
+      const result = await request(endpoint + "/follow", {
+        method: "POST", body: JSON.stringify({enabled}),
+      });
+      render(result);
+      message(enabled
+        ? "FOLLOW accepted: robot tracking the moving simulated target. Change XYZ sliders to steer its centre."
+        : "HOLD accepted: the target marker is now frozen; the robot can finish reaching it.");
+    } catch (error) {
+      message("Robot command rejected: " + error.message);
+      return;
+    } finally {
+      busy = false;
+    }
+    if (enabled && !playing) $("play").click();
+  }
+  $("follow-start").addEventListener("click", () => commandFollow(true));
+  $("follow-hold").addEventListener("click", () => commandFollow(false));
   $("step").addEventListener("click", () =>
     perform(() => request(endpoint + "/step", {method: "POST", body: JSON.stringify({steps: 100})}))
   );
@@ -401,11 +445,20 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       if (busy) { await wait(80); continue; }
       busy = true;
       try {
+        if (pendingConfiguration) {
+          const update = pendingConfiguration;
+          pendingConfiguration = null;
+          render(await request(endpoint + "/config", {
+            method: "POST", body: JSON.stringify(update),
+          }));
+        }
         const result = await request(endpoint + "/step", {
           method: "POST", body: JSON.stringify({steps: 60}),
         });
         render(result);
-        if (result.success || result.stopped_on_contact) playing = false;
+        // An instantaneous goal hit must not stop continuous target tracking.
+        if ((result.success && !result.tracking_enabled) || result.stopped_on_contact)
+          playing = false;
       } catch (error) {
         playing = false; message(error.message);
       } finally { busy = false; }
