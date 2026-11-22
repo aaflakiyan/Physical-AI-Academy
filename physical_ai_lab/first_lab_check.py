@@ -141,7 +141,7 @@ def check() -> tuple[dict, bool]:
         close_renderers()
         return {
             "passed": bool(
-                image[:3] == b"\\xff\\xd8\\xff" and colour_variation > 4
+                image[:3] == b"\xff\xd8\xff" and colour_variation > 4
             ),
             "image_pixels": list(picture.size),
             "colour_variation": round(colour_variation, 2),
