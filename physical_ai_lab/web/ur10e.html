@@ -20,6 +20,7 @@
     <section class="simulation panel" aria-label="Actual UR10e MuJoCo 3D simulation">
       <div class="section-title"><div><span class="eyebrow">MUJOCO PHYSICS · LIVE ROBOT STATE</span><h2>UR10e · 6 degrees of freedom</h2></div>
       <span class="small-pill" id="visual-mode">Real UR10e physics</span></div>
+      <div class="scene-jog-layout"><div class="scene-visual">
       <div class="viewer-shell" id="viewer-shell">
         <iframe id="studio-frame" title="Official MuJoCo Studio live 3D view of this lesson's UR10e"
             allow="cross-origin-isolated; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
@@ -40,6 +41,32 @@
           <a id="open-viewer" href="#" hidden target="_blank" rel="noopener noreferrer">Open Studio in separate tab</a>
         </div>
       </details>
+      </div>
+      <div class="controls jog-controls" id="jog-controls">
+        <h3>Jog the goal</h3>
+        <p class="quiet">Move the orange simulated goal in world-frame XYZ, relative to the home TCP. Each button nudges 1 cm. The robot should follow when Play or Follow is active.</p>
+        <label for="dx">Target X offset <output id="dx-out">+0.10 m</output></label>
+        <input id="dx" type="range" min="-0.18" max="0.18" value="0.10" step="0.01">
+        <label for="dy">Target Y offset <output id="dy-out">0.00 m</output></label>
+        <input id="dy" type="range" min="-0.18" max="0.18" value="0.00" step="0.01">
+        <label for="dz">Target Z offset <output id="dz-out">+0.06 m</output></label>
+        <input id="dz" type="range" min="-0.18" max="0.18" value="0.06" step="0.01">
+        <div class="jog-buttons" id="jog-buttons" aria-label="Jog target 1 centimetre in world coordinates">
+          <button type="button" data-jog="dx:-1">X −1 cm</button><button type="button" data-jog="dx:1">X +1 cm</button>
+          <button type="button" data-jog="dy:-1">Y −1 cm</button><button type="button" data-jog="dy:1">Y +1 cm</button>
+          <button type="button" data-jog="dz:-1">Z −1 cm</button><button type="button" data-jog="dz:1">Z +1 cm</button>
+        </div>
+        <label for="gain">Controller gain <output id="gain-out">2.5</output></label>
+        <input id="gain" type="range" min="0" max="5" value="2.5" step="0.5">
+        <div id="vision-controls" hidden>
+          <label for="noise">Synthetic measurement noise <output id="noise-out">0.008 m</output></label>
+          <input id="noise" type="range" min="0" max="0.06" value="0.008" step="0.002">
+          <label for="occlusion">Synthetic observation loss <output id="occlusion-out">0%</output></label>
+          <input id="occlusion" type="range" min="0" max="1" value="0" step="0.1">
+        </div>
+        <p id="action-message" role="status" class="action-message">Change a parameter to test your prediction.</p>
+      </div>
+      </div>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
         <div><strong>Give the robot a command</strong><p>Follow a moving orange target marker with real MuJoCo feedback. No camera or physical object is used.</p></div>
         <div class="follow-actions">
@@ -96,27 +123,15 @@
         <div class="feedback-result"><span class="feedback-pulse" aria-hidden="true"></span><span id="loop-result">Run 100 steps. Does the measured error decrease?</span></div>
       </section>
       <div class="lesson-block"><h3>First, predict</h3><p id="prediction">—</p></div>
-      <div class="controls">
-        <h3>Change the experiment</h3>
-        <p class="quiet">XYZ offsets set the user target in metres relative to the UR10e home tool pose. While following, adjust a slider to move the centre of the target path without resetting physics.</p>
-        <label for="dx">Target X offset <output id="dx-out">+0.10 m</output></label>
-        <input id="dx" type="range" min="-0.18" max="0.18" value="0.10" step="0.01">
-        <label for="dy">Target Y offset <output id="dy-out">0.00 m</output></label>
-        <input id="dy" type="range" min="-0.18" max="0.18" value="0.00" step="0.01">
-        <label for="dz">Target Z offset <output id="dz-out">+0.06 m</output></label>
-        <input id="dz" type="range" min="-0.18" max="0.18" value="0.06" step="0.01">
-        <label for="gain">Controller gain <output id="gain-out">2.5</output></label>
-        <input id="gain" type="range" min="0" max="5" value="2.5" step="0.5">
-        <div id="vision-controls" hidden>
-          <label for="noise">Synthetic measurement noise <output id="noise-out">0.008 m</output></label>
-          <input id="noise" type="range" min="0" max="0.06" value="0.008" step="0.002">
-          <label for="occlusion">Synthetic observation loss <output id="occlusion-out">0%</output></label>
-          <input id="occlusion" type="range" min="0" max="1" value="0" step="0.1">
-        </div>
-        <p id="action-message" role="status" class="action-message">Change a parameter to test your prediction.</p>
-      </div>
       <div class="lesson-block"><h3>Understand the method</h3><p id="theory">—</p><div class="equation" id="equation"></div>
         <p class="quiet" id="theory-note">—</p></div>
+      <section class="lesson-block math-fundamentals" id="math-fundamentals">
+        <h3>Three equations to remember</h3>
+        <p><strong>1. Position error:</strong> <code>e = p_goal − p_TCP</code> (3D metres, same world frame).</p>
+        <p><strong>2. Robot Jacobian:</strong> <code>v_TCP = J(q) q̇</code> (a 3×6 map from joint rates to tool velocity).</p>
+        <p><strong>3. Stable inverse:</strong> <code>q̇ = Jᵀ(JJᵀ + λ²I)⁻¹ k e</code>. Here <code>k</code> controls response speed; <code>λ</code> damps near singularities.</p>
+        <p class="quiet">Each computed joint rate is bounded before updating a persistent motor position reference. Then MuJoCo advances physics and the loop measures the new TCP.</p>
+      </section>
       <div class="lesson-block code-study">
         <h3>The important Python code</h3>
         <p>These are the important lines of the <strong>actual Python controller</strong>. MuJoCo supplies the Jacobian and advances the physics.</p>
@@ -127,6 +142,23 @@ velocity = jac.T @ np.linalg.solve(
 )</code></pre>
         <p class="quiet"><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">View the complete working Python controller</a></p>
       </div>
+      <details class="lesson-block controller-walkthrough" id="controller-walkthrough">
+        <summary>Understand the entire control loop — short pseudocode</summary>
+        <pre><code>RESET: place UR10e at home; keep joint references
+REPEAT for every 10 MuJoCo physics steps:
+  goal ← current user XYZ / moving marker
+  TCP  ← measured MuJoCo tool position
+  e    ← goal − TCP                        # metres
+  J    ← MuJoCo translational Jacobian     # 3×6
+  dq   ← damped_inverse(J) × gain × e      # rad/s
+  dq   ← limit_speed(dq, 0.38 rad/s)
+  qref ← limit_tracking_lag(qref + dq × dt)
+  set six joint-position actuator references to qref
+  step real MuJoCo dynamics
+  plot actual robot TCP and target paths
+HOLD: freeze goal, continue the feedback loop</code></pre>
+        <p>This is explanatory pseudocode, not the source. Read the actual <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener noreferrer">full UR10e controller</a>: <code>reset</code>, <code>_jacobian</code>, <code>_dls</code>, <code>_command</code>, <code>step</code>.</p>
+      </details>
       <div class="lesson-block"><h3>Success and failure</h3><p id="success-criterion">—</p>
         <p id="failure-case" class="failure-case">—</p></div>
       <div class="lesson-block"><h3>Knowledge check</h3>
@@ -138,6 +170,9 @@ velocity = jac.T @ np.linalg.solve(
       <div class="lesson-block further"><h3>Read more (optional)</h3>
         <a href="https://mujoco.readthedocs.io/en/4.0.1/python.html" target="_blank" rel="noopener">Official MuJoCo Python API</a>
         <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">UR10e source model and licence</a>
+        <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/velocity-kinematics-and-statics/" target="_blank" rel="noopener noreferrer">Modern Robotics: Jacobian video and intuitive explanation</a>
+        <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-2-numerical-inverse-kinematics-part-1-of-2/" target="_blank" rel="noopener noreferrer">Modern Robotics: numerical inverse kinematics video</a>
+        <a href="https://www.youtube.com/watch?v=VhUA0jf7tI8" target="_blank" rel="noopener noreferrer">YouTube: Numerical inverse kinematics (Lynch & Park)</a>
       </div>
     </aside>
   </div>
