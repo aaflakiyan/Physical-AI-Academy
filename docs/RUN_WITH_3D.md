@@ -22,7 +22,7 @@ The highest-detail UR10e meshes are distributed separately from the base model. 
 
 ## Diagnostics
 
-**The Academy page cannot load:** check Docker Desktop/Engine, `docker compose ps` and `docker compose logs --tail=80 academy`. The image build executes real MuJoCo smoke checks and the Lab 01 API tests.
+**The Academy page cannot load:** check Docker Desktop/Engine, `docker compose ps` and `docker compose logs --tail=80 academy`. The image builds the runtime without running potentially failing tracking/rendering experiments. Once the container is running, test real MuJoCo physics and camera with `docker compose exec academy python -m physical_ai_lab.first_lab_check`. Keep the first failing check output.
 
 **Studio returns HTTP 503:** read the detailed message beneath the Studio button. Common reasons include a missing optional Studio package, a native binary or security-policy restriction, and port `8080` already being in use. The built-in 3D view remains available if physics is working.
 
