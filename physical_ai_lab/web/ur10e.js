@@ -151,6 +151,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   const actualFrame = $("mujoco-frame");
   let actualCameraReady = false, cameraUnavailable = false;
   let cameraBusy = false, cameraDirty = false, lastCameraTime = -1;
+  let lastCameraTarget = "";
   let cameraAzimuth = 135, cameraElevation = -30, cameraDistance = 2.4;
   let previousImageUrl = null;
     const stateCanvas = $("state-view");
@@ -363,8 +364,12 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   function render(data) {
     state = data;
     captureMeasuredTrail(data);
-    if (isFeedbackLab && (data.time_s !== lastCameraTime || cameraDirty)) {
+    const targetKey = Array.isArray(data.target_xyz_m)
+      ? data.target_xyz_m.map(Number).join(",") : "";
+    if (isFeedbackLab && (data.time_s !== lastCameraTime ||
+                          targetKey !== lastCameraTarget || cameraDirty)) {
       lastCameraTime = data.time_s;
+      lastCameraTarget = targetKey;
       requestMuJoCoFrame();
     }
     if (webglViewer && !webglCanvas.hidden) {
