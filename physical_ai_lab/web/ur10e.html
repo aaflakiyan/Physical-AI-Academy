@@ -40,6 +40,7 @@
         <span>Drag the image to orbit · scroll to zoom</span>
       </div>
       <div class="viewer-footer"><span id="viewer-message" role="status">Loading MuJoCo's real camera image…</span>
+      <button id="retry-camera" class="camera-retry" type="button" hidden>Retry real camera</button>
       <span class="scene-legend"><b class="legend-target"></b> Target <b class="legend-tcp"></b> Measured robot TCP</span></div>
       <details class="studio-advanced" id="studio-advanced">
         <summary>Advanced: official MuJoCo Studio mesh viewer (optional)</summary>
@@ -152,7 +153,7 @@ velocity = jac.T @ np.linalg.solve(
       </div>
       <details class="lesson-block full-code-viewer" id="full-code-viewer">
         <summary>Read the entire working Lab 01 Python implementation (highlighted)</summary>
-        <p class="quiet">The code below is loaded directly from the file currently running on the server; it is not a shortened reconstruction. Choose a section to locate its actual implementation.</p>
+        <p class="quiet">This is the entire current <code>ur10e_engine.py</code> (the UR10e controller shared by Labs 01–03), directly from the running server. Highlighted methods are the Lab 01 path; other functions support perception and planning. Use the jump buttons to locate and understand each section.</p>
         <div class="source-navigation" id="source-navigation">
           <button type="button" data-source-focus="__init__">1 · Load real model</button>
           <button type="button" data-source-focus="reset">2 · Reset state</button>
