@@ -162,11 +162,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   if (webglViewer) {
     webglCanvas.hidden = false;
     stateCanvas.hidden = true;
-    $("viewer-message").textContent = "Interactive 3D on port 8000 · measured MuJoCo physics · drag to orbit, scroll to zoom";
+    $("viewer-message").textContent = "Loading actual MuJoCo camera… the drawing is a schematic preview only.";
   } else {
     webglCanvas.hidden = true;
     stateCanvas.hidden = false;
-    $("viewer-message").textContent = "Browser WebGL2 unavailable. Displaying real MuJoCo state in the orbitable Canvas view.";
+    $("viewer-message").textContent = "Loading actual MuJoCo camera… Canvas preview is not MuJoCo rendering.";
   }
   let orbitAzimuth = -0.85, orbitElevation = 0.48, orbitZoom = 1.15;
   let lastPointer = null;
@@ -394,13 +394,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
             : "Compare measured error before and after the next 100 physics steps.";
     }
     $("metric-success").textContent = data.tracking_enabled
-      ? "Following moving marker"
+      ? "Follow command active"
       : data.success ? "Target reached" : "Moving / pending";
     if (isFeedbackLab) {
       $("follow-start").disabled = Boolean(data.tracking_enabled);
       $("follow-hold").disabled = !data.tracking_enabled;
       $("follow-status").textContent = data.tracking_enabled
-        ? "FOLLOW command active. The orange marker moves in MuJoCo simulation time; the UR10e tracks with measured feedback."
+        ? "Follow requested. Compare the orange object with the measured TCP and error to check whether the robot actually follows."
         : "HOLD command: target is stationary. Press Play to finish reaching it, or Follow to resume tracking.";
     }
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
