@@ -31,7 +31,13 @@ def test_offline_fallback_keeps_real_ur10e_mechanics(lesson):
     assert set(ACTUATOR_NAMES).issubset(source_actuators)
     assert len(JOINT_NAMES) == len(ACTUATOR_NAMES) == len(HOME_Q) == 6
     assert all(geom.get("mesh") is None for geom in root.findall(".//geom"))
-    assert root.find("./worldbody/site[@name='academy_target']") is not None
+    if lesson == "01":
+        prop = root.find("./worldbody/body[@name='academy_object']")
+        assert prop is not None and prop.get("mocap") == "true"
+        assert prop.find("./geom[@name='academy_object_visual']") is not None
+        assert prop.find("./site[@name='academy_target']") is not None
+    else:
+        assert root.find("./worldbody/site[@name='academy_target']") is not None
     assert root.find(".//site[@name='attachment_site']") is not None
     obstacle = root.find("./worldbody/geom[@name='academy_obstacle']")
     assert (obstacle is not None) == (lesson == "03")
@@ -52,7 +58,12 @@ def test_ur10e_asset_and_scene_paths_are_declared():
         from physical_ai_lab.ur10e_assets import ROOT
         scene = ET.parse(ROOT / filename).getroot()
         assert scene.find("include").get("file") == "ur10e.xml"
-        assert scene.find("./worldbody/site[@name='academy_target']") is not None
+        if lesson == "01":
+            prop = scene.find("./worldbody/body[@name='academy_object']")
+            assert prop is not None and prop.get("mocap") == "true"
+            assert prop.find("./site[@name='academy_target']") is not None
+        else:
+            assert scene.find("./worldbody/site[@name='academy_target']") is not None
         assert (scene.find("./worldbody/geom[@name='academy_obstacle']") is not None) == (lesson == "03")
 
 
