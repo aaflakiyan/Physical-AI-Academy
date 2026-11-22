@@ -77,7 +77,7 @@ The controller converts those velocities into **bounded joint-position reference
 
 These are *expected qualitative behaviours*, not measured success rates. The 3.5 cm threshold is for instantaneous position error; **continuous moving-target tracking is not guaranteed**. Lab 01 does not perform camera perception, object grasping, orientation control, real-world calibration or safety certification.
 
-**If nothing moves:** check Play, gain, simulation time and the badge. From the cloned repository, follow the [README troubleshooting section](../README.md#troubleshooting--identify-the-failing-layer) and run the UR10e smoke test. A Studio 503 error affects the optional renderer, not necessarily MuJoCo physics.
+**If nothing moves:** check Play, gain, simulation time and the badge. From the cloned repository, follow the [README troubleshooting section](../README.md#when-something-goes-wrong) and run the UR10e smoke test. A Studio 503 error affects the optional renderer, not necessarily MuJoCo physics.
 
 ## 6. Knowledge check
 
