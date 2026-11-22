@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Physical AI Academy | Real UR10e MuJoCo Labs 01–03</title>
+<title>Lab 01 · UR10e feedback control | Physical AI Academy</title>
 <link rel="stylesheet" href="/static/ur10e.css"></head>
 <body>
 <header class="masthead">
@@ -23,18 +23,23 @@
       <div class="viewer-shell" id="viewer-shell">
         <iframe id="studio-frame" title="Official MuJoCo Studio live 3D view of this lesson's UR10e"
             allow="cross-origin-isolated; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+        <canvas id="webgl-view" width="960" height="560" hidden role="img"
+           aria-label="Interactive three-dimensional schematic of actual MuJoCo UR10e joint positions; drag to orbit and scroll to zoom."></canvas>
         <canvas id="state-view" width="960" height="560" role="img"
            aria-label="Orbitable 3-D schematic using real MuJoCo UR10e body positions. Drag to rotate; scroll to zoom.">
            The robot viewer needs a browser supporting Canvas.
         </canvas>
-        <div class="viewer-placeholder" id="viewer-placeholder">
-          <p><strong>3D robot state</strong> · Driven by actual MuJoCo positions, schematic links</p>
-          <button id="start-viewer" type="button" class="btn outline">Open higher-detail MuJoCo Studio</button>
-          <p class="fineprint">Optional: install <code>python -m pip install -e ".[dev,studio]"</code>. The lesson and 3D schematic work without Studio.</p>
-        </div>
       </div>
-      <div class="viewer-footer"><span id="viewer-message" role="status">Built-in 3D follows the real robot state. Drag to orbit, scroll to zoom.</span>
-      <a id="open-viewer" href="#" hidden target="_blank" rel="noopener noreferrer">Open 3D in separate tab</a></div>
+      <div class="viewer-footer"><span id="viewer-message" role="status">Live MuJoCo physics · 3D on this page · drag to orbit, scroll to zoom</span>
+      <span class="scene-legend"><b class="legend-target"></b> Target <b class="legend-tcp"></b> Measured robot TCP</span></div>
+      <details class="studio-advanced" id="studio-advanced">
+        <summary>Advanced: official MuJoCo Studio mesh viewer (optional)</summary>
+        <div class="viewer-placeholder" id="viewer-placeholder">
+          <p>Lab 01 runs entirely here on port 8000. Studio is a separate optional renderer; it may use port 8080 and WebGL/WASM browser features.</p>
+          <button id="start-viewer" type="button" class="btn outline">Try Studio inside this panel</button>
+          <a id="open-viewer" href="#" hidden target="_blank" rel="noopener noreferrer">Open Studio in separate tab</a>
+        </div>
+      </details>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
         <div><strong>Give the robot a command</strong><p>Follow a moving orange target marker with real MuJoCo feedback. No camera or physical object is used.</p></div>
         <div class="follow-actions">
@@ -53,24 +58,32 @@
         <div><span>TCP error</span><strong id="metric-error">—</strong></div>
         <div><span>Outcome</span><strong id="metric-success">—</strong></div>
         <div><span>Simulation time</span><strong id="metric-time">—</strong></div>
-        <div><span>Obstacle contacts</span><strong id="metric-contacts">—</strong></div>
+        <div id="metric-contacts-panel"><span>Obstacle contacts</span><strong id="metric-contacts">—</strong></div>
       </div>
       <section id="error-chart" class="error-chart" aria-label="Measured TCP position error against MuJoCo simulation time">
         <div class="chart-head"><h3>Measured error over time</h3><span>Target: below 3.5 cm</span></div>
         <canvas id="error-plot" width="640" height="155" role="img" aria-label="Plot of real MuJoCo TCP error in centimetres against simulated time in seconds">Measured TCP error plot requires a browser with Canvas.</canvas>
         <p id="error-plot-caption" class="quiet">Press Run or Play to collect measured samples. Orange dashed line is the 3.5 cm criterion.</p>
       </section>
-      <div class="fine-details">
+      <details class="fine-details"><summary>Technical state: six joints and coordinates</summary>
         <p><strong>Six joints (radians):</strong> <code id="joint-values">—</code></p>
         <p><strong>Tool-centre point (metres, world frame):</strong> <code id="tcp-values">—</code></p>
         <p><strong>Target (metres, world frame):</strong> <code id="target-values">—</code></p>
-        <p><strong>Model source:</strong> <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">DeepMind MuJoCo Menagerie (BSD-3-Clause)</a>. Model and servo tuning are simplified; this is not a real-robot safety test.</p>
-      </div>
+      </details>
     </section>
     <aside class="lesson panel" aria-label="Tutorial beside UR10e 3D simulation">
       <span class="eyebrow">HANDS-ON LESSON · READ AND TRY HERE</span>
       <h2 id="lesson-question">How does the robot reach a target?</h2>
       <p id="lesson-intro" class="lesson-intro">Adjust a target and measure closed-loop error.</p>
+      <div class="lab01-story" id="lab01-story">
+        <span class="eyebrow">REAL-WORLD MOTIVATION</span>
+        <p><strong>Imagine a UR10e checking parts on a moving production line.</strong> The tool must stay near an inspection point while the part moves. We begin with the essential skill: tracking a changing 3D target using feedback.</p>
+        <p class="quiet">This lab supplies a synthetic target position directly. It does not detect real parts, operate a conveyor, grasp objects or connect to hardware.</p>
+      </div>
+      <div class="lab01-steps" id="lab01-steps">
+        <strong>Your first four actions</strong>
+        <ol><li>Press <b>Follow moving target</b>.</li><li>Watch the orange goal and teal measured TCP path.</li><li>Change gain or the target offsets; compare error.</li><li>Reset, set gain to 0 and explain what fails.</li></ol>
+      </div>
       <div class="lesson-block"><h3>What you will learn</h3><p id="learning-goal">—</p></div>
       <section class="feedback-visual" id="feedback-visual" aria-label="Live Lab 01 controller feedback-loop diagram">
         <div class="feedback-title"><h3>The control loop</h3><span>Measured MuJoCo state · not an animation</span></div>
@@ -106,7 +119,7 @@
         <p class="quiet" id="theory-note">—</p></div>
       <div class="lesson-block code-study">
         <h3>The important Python code</h3>
-        <p>This excerpt comes from the controller that runs the MuJoCo experiment. The lesson explains what every line means.</p>
+        <p>These are the important lines of the <strong>actual Python controller</strong>. MuJoCo supplies the Jacobian and advances the physics.</p>
         <pre><code id="real-code">jac = self._jacobian(data)
 velocity = jac.T @ np.linalg.solve(
     jac @ jac.T + 0.08**2 * np.eye(3),
@@ -125,10 +138,10 @@ velocity = jac.T @ np.linalg.solve(
       <div class="lesson-block further"><h3>Read more (optional)</h3>
         <a href="https://mujoco.readthedocs.io/en/4.0.1/python.html" target="_blank" rel="noopener">Official MuJoCo Python API</a>
         <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">UR10e source model and licence</a>
-        <a id="full-lesson" href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md">Full written lesson</a>
       </div>
     </aside>
   </div>
 </main>
+<script defer src="/static/ur10e_webgl.js"></script>
 <script defer src="/static/ur10e.js"></script>
 </body></html>

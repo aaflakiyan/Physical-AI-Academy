@@ -1,127 +1,56 @@
 # Physical AI Academy
 
-![Physical AI Academy — 15 illustrated hands-on labs](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/1522680a-7429-4d34-aff6-049f35f42349.png)
+![Physical AI Academy — original 15-lab illustrated learning roadmap](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/1522680a-7429-4d34-aff6-049f35f42349.png)
 
-**Start with Lab 01.** Run a six-joint Universal Robots UR10e in MuJoCo, follow the explanation beside its 3D state view, change one controller parameter and measure the result. There is **one supported course version: `main`**.
+**Learn robotics by making a real UR10e *model* move in MuJoCo.** Start with feedback control, then build towards perception, planning, robot learning and Physical AI. All 15 lessons are accessible from the table below. **Use the `main` branch.**
 
-## 1. Install the prerequisites
+## Start from zero — one installation
 
-- **Git:** to download and update the source.
-- **Docker and Docker Compose:** on Windows or macOS, install and start Docker Desktop. On Linux, install Docker Engine and the Docker Compose plugin (or Docker Desktop). **Windows users must use Linux containers**, with the WSL 2 engine enabled.
-- **Repository access:** this GitHub repository is currently private. Sign in to a GitHub account authorised to clone it (using your usual HTTPS/SSH Git credentials).
+**Requirements:** [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.com/get-docker/) with Docker Compose. On Windows, install **Docker Desktop**, start it and select **Linux containers** (WSL 2 backend). On macOS use Docker Desktop; on Linux use Docker Engine with the Compose plugin. You do not need host Python, a GPU, ROS or a physical robot.
 
-You do **not** need to install Python, MuJoCo, ROS, NVIDIA drivers or paid AI services on the host computer for the Docker learning route.
+This repository is **private** at present: GitHub authentication and repository permission are required.
 
-## 2. Clone the Academy
-
-Open **PowerShell** (Windows) or a **terminal** (macOS/Linux) in any folder where you want to keep the project, then run:
+Open PowerShell (Windows) or Terminal (macOS/Linux) wherever you want the files. On a **first installation**:
 
 ```bash
 git clone https://github.com/aaflakiyan/Physical-AI-Academy.git
 cd Physical-AI-Academy
+docker compose up --build
 ```
 
-The clone checks out the default **`main`** branch. No personal file paths, development branches or downloaded ZIP archives are required.
+The Docker build installs the required Python/MuJoCo packages, loads the UR10e and runs physics and page checks. Keep the terminal open. In your browser on the same computer, open:
 
-If you **already cloned** the Academy, open a terminal inside that existing repository instead. Check `git status --short` and save any local edits before updating:
+**[http://localhost:8000/](http://localhost:8000/)**
+
+You will see **Lab 01 beside an interactive 3D robot**. Click **Follow moving target**, observe real MuJoCo TCP error, change the controller gain, then press **Hold target**. All experiment instructions, maths, code and the knowledge check are on that page.
+
+**There is no need to open port 8080.** The default robot view on **8000** uses MuJoCo's measured joint/body state and renders it locally in browser WebGL2 (with a Canvas fallback). Its geometry is schematic, not the official CAD mesh. MuJoCo Studio on port 8080 is an *optional advanced viewer*, not a prerequisite.
+
+Already cloned the repo? In its existing directory, save any local edits first, then update and rebuild:
 
 ```bash
 git switch main
 git pull --ff-only
-```
-
-Only run `git clone` for a first-time installation.
-
-## 3. Start MuJoCo with Docker
-
-From the **Physical-AI-Academy** directory created above:
-
-```bash
-docker info
-docker compose version
 docker compose up --build
 ```
 
-`docker info` must include a **Server** section. The first build installs dependencies, attempts to fetch verified UR10e mesh assets and runs **actual MuJoCo UR10e physics and Lab 01 API tests**. If required tests fail, the Docker build stops rather than opening a misleading working page. Verified mesh downloads are optional; the simulator falls back to clearly labelled collision geometry.
+### Check that MuJoCo really works
 
-Keep the terminal running and open **[http://localhost:8000/](http://localhost:8000/)** in a browser on the **same computer**. `localhost` is a standard local web address, not a hard-coded directory or someone else's computer.
-
-You should see **Lab 01 — UR10e feedback control**: the 3D robot-state view on the left and the guided lesson on the right. The built-in viewer displays **measured MuJoCo body positions** with schematic links, so it does not depend on opening MuJoCo Studio. The optional higher-detail **MuJoCo Studio** renderer may use port `8080`.
-
-### Confirm that the robot really simulates
-
-Open a **second terminal** in the same repository directory while the Academy is running:
+In a second terminal opened in the cloned repository:
 
 ```bash
 docker compose exec academy python -m physical_ai_lab.ur10e_smoke --steps 400
 ```
 
-The command loads UR10e lessons 01–03, advances actual MuJoCo physics and prints a JSON report. Check for **six joints**, finite error, and **positive simulated time** for Labs 01–02. The smoke test checks simulation, not guaranteed task success or real-robot behaviour.
+This checks real six-joint MuJoCo stepping in Labs 01–03. An increasing simulation-time value and finite measured errors are evidence of running physics; they do not guarantee that every target is reached.
 
-### Try Lab 01 — give the robot a command
+**Stop:** press Ctrl+C in the Docker terminal, then `docker compose down`. Your results remain in the `results/` directory.
 
-1. Rotate the 3D view to see the six-joint robot, the **orange simulated target marker**, and the green tool-centre point (TCP).
-2. Click **Follow moving target**. This is a real user command sent to the Lab 01 API: the orange marker follows a bounded deterministic path, and the UR10e's feedback controller continually commands the six MuJoCo joint actuators. **Play starts automatically.**
-3. Watch the simulated time advance, the target move, the robot change its joint angles, and the **TCP tracking error** update on the graph.
-4. While following, change an XYZ offset slider and release it. This moves the centre of the target path **without resetting physics**. Click **Hold target** to freeze the marker and let the robot reach it.
-5. Compare **gain 2.5** with **gain 0** over the same simulated duration. With zero gain, the controller stops applying feedback correction. Click **Reset** between experiments.
-6. Follow [Lab 01](docs/LESSON_01.md) for the real controller code, theory, measurable experiments and knowledge check.
+## The 15 labs — choose a lesson
 
-**What “follow the object” means here:** the orange shape is a **simulated target site**, not a graspable rigid-body object or a target detected by a camera. This introductory task teaches 3D Cartesian tracking with measured MuJoCo feedback. RGB-D object detection and actual object motion belong in a later perception/physical-interaction extension.
+Each lab link leads to its own explanation and experiment. **Labs 01–03 use UR10e**; Labs 04–15 retain their original specialised MuJoCo simulations until each new robot integration is genuinely tested.
 
-All other lesson links are in the **15-lab table below**. You should not need to search through installation guides between labs.
-
-### Stop or update
-
-Press **Ctrl+C** in the Docker terminal, then run `docker compose down` to stop the containers. The `results/` folder stays in your checkout. To update later, use `git pull --ff-only` on `main`, followed by `docker compose up --build`.
-
-### Troubleshooting — identify the failing layer
-
-Use the first matching symptom below. **Docker daemon errors happen before Python or MuJoCo starts**, so do not reinstall MuJoCo to fix them.
-
-| Symptom | Check or solution |
-| --- | --- |
-| Windows: `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` | **Docker Desktop's Linux engine isn't running or reachable.** Start Docker Desktop, wait for the engine, select Linux containers, and run `docker version`. It must show both **Client** and **Server**. |
-| `docker info` says it cannot connect to the daemon | Run `docker context ls`. If the `desktop-linux` context exists but is not selected, run `docker context use desktop-linux`. Confirm Docker Desktop is running; a context change cannot start a stopped engine. |
-| Windows Docker Desktop remains stuck, with WSL errors | Close Docker Desktop, inspect `wsl --status` and `wsl --list --verbose`. If WSL is stuck, run `wsl --shutdown`, reopen Docker Desktop, then recheck `docker version`. Do **not** disable Windows security or delete WSL distributions. |
-| `git clone` fails with access denied or repository not found | The repository is currently private. Sign in using an authorised GitHub account or suitable Git credentials. |
-| `docker compose up --build` fails installing dependencies or testing MuJoCo | Read the **first failing build step**. A required physics/test failure intentionally stops the image. Copy that traceback before changing packages. A failed **optional Studio** installation is warned about but does not block core MuJoCo. |
-| Port **8000** already in use or `localhost:8000` refuses connection | Stop previous Uvicorn/Docker server processes, then run `docker compose ps` and `docker compose logs --tail=80 academy`. Check for a healthy container. |
-| Robot scene loads but does not move | In Lab 01 click **Follow moving target** (starts Play) or **Run 100 physics steps**. Verify simulated time increases, joint angles change, and gain is above zero. Run the smoke test above if it remains still. |
-| Target does not follow the sliders | Use **Lab 01**. When following, release the XYZ slider to send the new target centre. The orange site is an explicit simulated marker, **not camera-detected object tracking**. |
-| Studio shows a blank frame or `POST /api/studio/start` returns `503` | Studio is optional. Continue with the built-in orbitable 3D view. Only troubleshoot port **8080** if you need original 3D mesh rendering. |
-
-#### Windows Docker engine recovery (for the named-pipe error)
-
-Run these in PowerShell **after opening Docker Desktop**:
-
-```powershell
-docker version
-docker context ls
-wsl --status
-wsl --list --verbose
-```
-
-If `docker version` does not have a **Server** section, Docker is not ready. Check Linux-container mode and the selected Docker context. For a stuck WSL engine, **close Docker Desktop first**, run `wsl --shutdown`, reopen Docker Desktop, then retry `docker version` and `docker compose up --build`.
-
-#### Check that the robot receives commands
-
-Once the app is running, the simulation must be observable through its own API:
-
-```bash
-docker compose exec academy python -m pytest -q tests/test_ur10e_tracking.py
-docker compose exec academy python -m physical_ai_lab.ur10e_smoke --steps 400
-```
-
-The first command exercises the Follow/Hold API plus real robot tracking tests; the second verifies the three introductory MuJoCo scenes. A passing smoke test shows that the core simulator is stepping, **not** that a physical UR10e or pretrained object detector works.
-
-**Alternative for Python developers:** on Linux/macOS, after cloning, use Python 3.11–3.14 and `python -m pip install -e ".[dev]"`, then run the same `python -m physical_ai_lab.ur10e_smoke --steps 400` and `python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000`. Docker remains the recommended reproducible route, particularly on Windows.
-
-## 4. Follow the 15 labs
-
-**Choose a lab in the table.** Its title links to the corresponding learning instructions, code, experiments, expected results and limitations. Labs 01–03 share the UR10e; **Labs 04–15 retain their existing specialised simulations** until a genuine UR10e integration is evaluated.
-
-| Lab / lesson | Main question | Run and measure |
+| Lab / lesson | Main question | What you run or measure |
 | --- | --- | --- |
 | [01 · Feedback control](docs/LESSON_01.md) | How does a UR10e reach a 3D target? | 6-joint MuJoCo arm; TCP error, Jacobian controller, gain and zero-gain control |
 | [02 · Perception uncertainty](docs/UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e) | What happens when observations are noisy or missing? | Same UR10e; **synthetic** Cartesian observations, true error and missing samples |
@@ -139,10 +68,48 @@ The first command exercises the Follow/Hold API plus real robot tracking tests; 
 | [14 · Teleoperation](docs/LESSON_14.md) | How does an operator retain control? | Simulated Cartesian inputs, clutch and deadman |
 | [15 · XR/VR retargeting](docs/LESSON_15.md) | How do tracked poses become robot commands? | Recorded/synthetic 6D poses, frame mapping and bounded actions |
 
-## 5. Understand the Physical AI loop
+## What Lab 01 teaches you
 
-![Physical AI — sensing, reasoning, planning, action and feedback](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/6778ab39-b4d4-45e5-ac49-ddd803bfff00.png)
+![Goal → sensing → reasoning → planning → control → action → feedback](https://d2ol7oe51mr4n9.cloudfront.net/user_3LomayBJrf7Eok7Epyezae1osqJ/6778ab39-b4d4-45e5-ac49-ddd803bfff00.png)
 
-In Lab 01, the target and current tool-centre point (TCP) are expressed in **metres in the same world frame**. The controller calculates their difference, maps Cartesian error to six joint commands with a damped Jacobian, and MuJoCo advances physical dynamics. A new TCP measurement closes the feedback loop. Later lessons add uncertain perception, planning, learned policies and human control.
+The first lab teaches a simple Physical AI loop: **choose a 3D goal → measure the robot's tool position → calculate error → command the six joints → let MuJoCo simulate physics → measure again**.
 
-**Scope and validation:** The UR10e simulation is not a certified Universal Robots controller, a grasping system or a physical-hardware test. Studio is optional and the built-in 3D geometry is schematic. Synthetic inputs, fixture-driven agents and actual pretrained policies are identified in their lessons; no real-world performance is implied. The hosted GitHub Actions checks currently cannot establish a passing release, so local Docker smoke-test evidence matters.
+The real-world analogy is inspecting an item moving past a factory workstation. In Lab 01 the target is a **synthetic moving site**, not a camera-detected part. The measured tool path, controller limits, metres/radians, Jacobian maths, positive and negative controls, and error chart are all explained directly beside the simulator.
+
+## When something goes wrong
+
+<details>
+<summary>Open troubleshooting (Docker, Windows WSL, page, simulator and Studio)</summary>
+
+| Problem | Action |
+| --- | --- |
+| `dockerDesktopLinuxEngine` / `npipe:////./pipe/dockerDesktopLinuxEngine` missing | **Docker's Linux engine is not running.** Start Docker Desktop and choose Linux containers. Check `docker version`: both Client **and Server** must appear before retrying Compose. |
+| Docker daemon unreachable | Run `docker context ls`. If `desktop-linux` exists, you may select it using `docker context use desktop-linux`. A context switch **does not start** Docker Desktop. |
+| Windows WSL backend stuck | Close Docker Desktop, run `wsl --status` and `wsl --list --verbose`. If WSL is stuck, run `wsl --shutdown`, then reopen Docker Desktop. Do not delete WSL distributions or disable security controls. |
+| Git clone denied / repository not found | Confirm an authorised GitHub account and Git authentication: this repository is private. |
+| Docker build fails | Find the **first failing build command**. MuJoCo physics/API tests intentionally block an invalid image; optional Studio failure is not required for the built-in viewer. |
+| `localhost:8000` refuses the connection | From the repository run `docker compose ps` and `docker compose logs --tail=80 academy`. Stop any older process already using port 8000. |
+| Robot does not move | Click **Follow moving target** or Play. Check simulation time advances, joint angles change and gain is above zero. Run the smoke command above. |
+| 3D view is blank | Check the engine status and reload the page. If WebGL2 is not supported, the Canvas schematic should show the same MuJoCo positions. A different browser may help. |
+| Advanced Studio `503` or port 8080 is unreachable | Studio is optional and separate from physics. Use the built-in 3D view on port 8000; the beginner lesson does not require Studio. |
+
+</details>
+
+<details>
+<summary>Alternative: direct Python installation for developers</summary>
+
+After cloning on Linux or macOS, create and activate a Python 3.11–3.14 virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m physical_ai_lab.ur10e_smoke --steps 400
+python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
+```
+
+Docker is the supported reproducible starting route, particularly for Windows.
+
+</details>
+
+**Scope:** physics and feedback use the Menagerie UR10e mechanical model, but the teaching controller and simplified 3D browser geometry are not a manufacturer's safety-tested robot controller or CAD viewer. Later labs clearly distinguish synthetic observations, recorded trajectories, trained models and real-world results. A successful complete Docker/CI test is still required before claiming cross-platform validation.

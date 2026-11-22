@@ -11,22 +11,21 @@
   const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
   const lessons = {
     "01": {
-      title: "Lab 01 · Control a real UR10e model",
-      subtitle: "Command a six-joint UR10e to reach and track a moving simulated target in MuJoCo.",
-      question: "How does a UR10e reach a target?",
-      intro: "Press Follow moving target to send a robot command. MuJoCo then moves the target marker and steps a real six-joint feedback controller.",
-      goal: "Send Follow and Hold commands, measure TCP tracking error and target lag, then compare gain 2.5 against the zero-gain negative control.",
-      prediction: "If the orange target moves but gain is zero, can the robot follow it? Compare the actual TCP trajectory with the target trail.",
-      theory: "The simulator computes the TCP and the 3×6 translational Jacobian from real joint positions. A damped least-squares velocity command is converted into limited joint-position references. The MuJoCo position actuators then produce the physical motion.",
-      equation: "Δq̇ = Jᵀ (J Jᵀ + λ² I)⁻¹ · k · (p_target − p_TCP)",
-      note: "All positions and offsets are in metres; joints are in radians, commanded joint velocities are capped at 0.38 rad/s. This is position feedback only, not full six-dimensional pose control.",
-      criterion: "For a fixed target, aim for <3.5 cm error. While following, compare the two measured trajectories and report error/lag over equal simulated time; no continuous-tracking guarantee.",
-      failure: "Negative control: set gain to zero. The target should still move, but no feedback correction is commanded. A rapid path or a joint limit can cause lag or failure to track.",
+      title: "Lab 01 · Your first Physical AI robot",
+      subtitle: "Make a six-joint UR10e track an inspection point. Real MuJoCo physics; no hardware.",
+      question: "How can a robot follow a moving goal?",
+      intro: "A robot must measure where its tool really is, compare it with the goal and correct its motion. Watch this happen in one MuJoCo experiment.",
+      goal: "Understand the goal → measured state → error → controller → physics → feedback loop. Send a Follow command and compare two measured trajectories.",
+      prediction: "The orange goal moves even if the robot does not. What should happen when you set the feedback gain to zero?",
+      theory: "Subtract current tool-centre point (TCP) from goal to get a 3D error in metres. MuJoCo calculates a 3×6 Jacobian: how six joint rates affect TCP velocity. Damped least squares turns that error into bounded joint commands; MuJoCo integrates the resulting motion.",
+      equation: "e = p_goal − p_TCP   ·   q̇ = Jᵀ(JJᵀ + λ²I)⁻¹ k e",
+      note: "World-frame positions: metres (m). Joint positions: radians (rad). Joint velocity limit: 0.38 rad/s. The loop commands 3D tool position, not wrist orientation or force.",
+      criterion: "For a fixed goal, success means measured TCP error below 3.5 cm. For a moving goal, compare orange and teal paths and the error over the same simulated duration; lag is expected.",
+      failure: "Set gain = 0. The target continues moving, but the robot receives no feedback correction. A fast or unreachable goal can also cause lag or failure to converge.",
       quiz: "What does the 3×6 Jacobian map in this exercise?",
       choices: ["Six joint velocities to three TCP linear velocities", "RGB pixels to object labels", "Forces to motor temperature"],
       answer: 0,
       answerWhy: "The translational Jacobian relates the UR10e's six joint rates to the TCP's 3D linear velocity.",
-      original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-01--3d-feedback-reaching",
     },
     "02": {
       title: "Lab 02 · UR10e perception and uncertainty",
@@ -44,7 +43,6 @@
       choices: ["The noisy sampled target", "The target stored in MuJoCo's world state", "The current motor command"],
       answer: 1,
       answerWhy: "The MuJoCo target site provides truth for evaluation; the controller receives a separately corrupted measurement.",
-      original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e",
     },
     "03": {
       title: "Lab 03 · UR10e collision-aware motion",
@@ -62,7 +60,6 @@
       choices: ["It proves continuous-time safety", "A collision can occur between sampled configurations", "It removes the need for real robot limits"],
       answer: 1,
       answerWhy: "Discrete sampling can miss collisions between configurations. This is a controlled demonstration, not certified protection.",
-      original: "/blob/academy/ur10e-learning-path-2026-11/docs/UR10E_LEARNING_PATH.md#lab-03--obstacle-and-bounded-waypoint-planning",
     },
   };
   const codeSnippets = {
@@ -70,7 +67,7 @@
 damping = 0.08
 velocity = jac.T @ np.linalg.solve(
     jac @ jac.T + damping**2 * np.eye(3),
-    self.gain * error,
+    float(self.gain if gain is None else gain) * error,
 )
 return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)`,
     "02": `observed = self.target.copy()
@@ -92,6 +89,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-question").textContent = cfg.question;
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
+  $("lab01-story").hidden = !isFeedbackLab;
+  $("lab01-steps").hidden = !isFeedbackLab;
+  $("metric-contacts-panel").hidden = lesson !== "03";
   $("real-code").textContent = codeSnippets[lesson];
   $("learning-goal").textContent = cfg.goal;
   $("prediction").textContent = cfg.prediction;
@@ -101,9 +101,6 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("success-criterion").textContent = cfg.criterion;
   $("failure-case").textContent = cfg.failure;
   $("quiz-question").textContent = cfg.quiz;
-  $("full-lesson").href = isFeedbackLab
-    ? "https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md"
-    : "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original.replace("/blob/academy/ur10e-learning-path-2026-11/", "/blob/main/");
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
   $("follow-command").hidden = !isFeedbackLab;
@@ -150,6 +147,18 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   // The official Studio viewer is optional; this works in a normal 2-D Canvas browser.
   const stateCanvas = $("state-view");
   const stateCtx = stateCanvas && stateCanvas.getContext("2d");
+  // No 8080 connection is needed: WebGL renders MuJoCo API state on 8000.
+  const webglCanvas = $("webgl-view");
+  const webglViewer = window.AcademyWebGLViewer?.create(webglCanvas) || null;
+  if (webglViewer) {
+    webglCanvas.hidden = false;
+    stateCanvas.hidden = true;
+    $("viewer-message").textContent = "Interactive 3D on port 8000 · measured MuJoCo physics · drag to orbit, scroll to zoom";
+  } else {
+    webglCanvas.hidden = true;
+    stateCanvas.hidden = false;
+    $("viewer-message").textContent = "Browser WebGL2 unavailable. Displaying real MuJoCo state in the orbitable Canvas view.";
+  }
   let orbitAzimuth = -0.85, orbitElevation = 0.48, orbitZoom = 1.15;
   let lastPointer = null;
   // Only samples returned by MuJoCo API, not interpolated/fabricated paths.
@@ -333,15 +342,24 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       }
     }
     drawErrorPlot();
-    $("error-plot-caption").textContent = errorTrace.length + " measured sample(s). " +
-      "Current TCP error " + (100 * data.error_m).toFixed(1) + " cm. " +
-      "Dashed orange line: 3.5 cm success criterion.";
+    const sampleCount = errorTrace.length;
+    const meanErrorCm = sampleCount ? 100 * errorTrace.reduce((sum,p) => sum+p.error_m,0)/sampleCount : 0;
+    const peakErrorCm = sampleCount ? 100 * Math.max(...errorTrace.map(p => p.error_m)) : 0;
+    $("error-plot-caption").textContent =
+      sampleCount + " measured API samples · mean " + meanErrorCm.toFixed(1) +
+      " cm · peak " + peakErrorCm.toFixed(1) + " cm · current " +
+      (100 * data.error_m).toFixed(1) +
+      " cm. Orange dashed line = 3.5 cm positional tolerance.";
   }
   window.addEventListener("resize", drawErrorPlot);
   function render(data) {
     state = data;
     captureMeasuredTrail(data);
-    drawStateView(data);
+    if (webglViewer && !webglCanvas.hidden) {
+      webglViewer.render(data, measuredTargetTrail, measuredTcpTrail);
+    } else {
+      drawStateView(data);
+    }
     recordMeasuredError(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
     if (isFeedbackLab) {
@@ -485,7 +503,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
           }));
         }
         const result = await request(endpoint + "/step", {
-          method: "POST", body: JSON.stringify({steps: 60}),
+          method: "POST", body: JSON.stringify({steps: isFeedbackLab ? 30 : 60}),
         });
         render(result);
         // An instantaneous goal hit must not stop continuous target tracking.
@@ -494,7 +512,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       } catch (error) {
         playing = false; message(error.message);
       } finally { busy = false; }
-      await wait(90);
+      await wait(isFeedbackLab ? 40 : 90);
     }
     $("play").textContent = "Play";
   });
@@ -534,7 +552,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
         "If this panel says 'localhost refused to connect', check " +
         "http://localhost:" + data.port +
         "/ directly and use Open 3D in separate tab. " +
-        "The Academy tutorial remains at http://localhost:8000/.";
+        "Your lesson, controls and built-in 3D remain together on this page (port 8000).";
     } catch (error) {
       $("viewer-message").textContent =
         "Studio unavailable: " + error.message + ". The built-in 3D view is still showing measured MuJoCo physics; the tutorial works without Studio.";
