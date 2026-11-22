@@ -76,6 +76,8 @@ def test_first_lab_teaches_core_ideas_without_dumping_the_whole_source():
     assert 'id="lesson-fast-track"' in page
     assert 'id="math-fundamentals"' in page
     assert 'id="code-study"' in page
+    assert 'id="code-study-other"' in page
+    assert 'id="code-other"' in page
     assert 'id="lesson-takeaways"' in page
     assert 'id="jog-controls"' in page
     assert 'id="camera-quality"' in page
@@ -85,6 +87,8 @@ def test_first_lab_teaches_core_ideas_without_dumping_the_whole_source():
     assert 'href="/api/ur10e/01/controller.py"' in page
     assert 'id="source-complete-code"' not in page
     assert 'renderSourceHighlights' in js
+    assert '$("code-study-other").hidden = isFeedbackLab' in js
+    assert '$("code-other").textContent = codeSnippets[lesson]' in js
     assert 'source-complete-code' not in js
     assert '.lesson-fast-track' in css and '.code-focus-line' in css
 
