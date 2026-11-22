@@ -172,7 +172,6 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   let cameraBusy = false, cameraDirty = false, lastCameraTime = -1;
   let lastCameraTarget = "";
   let cameraAzimuth = 135, cameraElevation = -30, cameraDistance = 2.4;
-  let cameraQuality = $("camera-quality").value;
   let previousImageUrl = null;
     const stateCanvas = $("state-view");
   const stateCtx = stateCanvas && stateCanvas.getContext("2d");
@@ -468,7 +467,6 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
         azimuth: cameraAzimuth.toFixed(2),
         elevation: cameraElevation.toFixed(2),
         distance: cameraDistance.toFixed(2),
-        quality: cameraQuality,
       });
       const response = await fetch(endpoint + "/frame.jpg?" + query, {cache:"no-store"});
       if (!response.ok) {
@@ -501,8 +499,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       $("real-camera-label").hidden = false;
       $("retry-camera").hidden = true;
       $("viewer-message").textContent =
-        "Actual MuJoCo camera · " + cameraQuality +
-        " resolution · drag to orbit, scroll to zoom. Quality affects image detail, not physics.";
+        "Actual MuJoCo RGB camera · stable CPU renderer · drag to orbit, scroll to zoom.";
       if (state) $("visual-mode").textContent = state.mesh_assets_verified
         ? "Actual MuJoCo · UR10e visual meshes"
         : "Actual MuJoCo · UR10e collision geometry";
@@ -529,13 +526,6 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   $("retry-camera").addEventListener("click", () => {
     cameraUnavailable = false;cameraDirty = true;requestMuJoCoFrame();
-  });
-  $("camera-quality").addEventListener("change", () => {
-    cameraQuality = $("camera-quality").value;
-    if (!["fast", "balanced", "sharp"].includes(cameraQuality)) return;
-    cameraUnavailable = false;
-    cameraDirty = true;
-    requestMuJoCoFrame();
   });
   for (const control of document.querySelectorAll("[data-camera-view]")) {
     control.addEventListener("click", () => {

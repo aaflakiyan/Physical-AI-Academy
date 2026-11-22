@@ -80,7 +80,7 @@ def test_first_lab_teaches_core_ideas_without_dumping_the_whole_source():
     assert 'id="code-other"' in page
     assert 'id="lesson-takeaways"' in page
     assert 'id="jog-controls"' in page
-    assert 'id="camera-quality"' in page
+    assert 'id="camera-quality"' not in page
     assert page.index('id="lesson-fast-track"') < page.index('id="math-fundamentals"')
     assert page.index('id="math-fundamentals"') < page.index('id="code-study"')
     # Full source is accessible without printing hundreds of lines inline.
