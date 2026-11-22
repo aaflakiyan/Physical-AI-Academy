@@ -91,6 +91,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
   $("math-fundamentals").hidden = !isFeedbackLab;
+  $("code-study").hidden = !isFeedbackLab;
+  $("code-study-other").hidden = isFeedbackLab;
+  $("code-other").textContent = codeSnippets[lesson];
   $("lesson-fast-track").hidden = !isFeedbackLab;
   $("lesson-takeaways").hidden = !isFeedbackLab;
   $("camera-view-tools").hidden = !isFeedbackLab;
