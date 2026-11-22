@@ -26,6 +26,9 @@ def test_follow_and_hold_command_routes_without_physics(monkeypatch):
         def sync(self, scene, source):
             self.last_scene = scene
 
+        def stop(self):
+            pass
+
     engine = FakeLab()
     studio = FakeStudio()
     monkeypatch.setattr(app_module, "ur10e_lab", lambda lesson: engine)
