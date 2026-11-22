@@ -22,6 +22,8 @@
       <span class="small-pill" id="visual-mode">Real UR10e physics</span></div>
       <div class="scene-jog-layout"><div class="scene-visual">
       <div class="viewer-shell" id="viewer-shell">
+        <img id="mujoco-frame" alt="Actual MuJoCo offscreen RGB render of the UR10e and movable orange inspection object" hidden>
+        <div id="real-camera-label" class="real-camera-label" hidden>MuJoCo RGB · actual model and camera</div>
         <iframe id="studio-frame" title="Official MuJoCo Studio live 3D view of this lesson's UR10e"
             allow="cross-origin-isolated; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
         <canvas id="webgl-view" width="960" height="560" hidden role="img"
@@ -31,7 +33,13 @@
            The robot viewer needs a browser supporting Canvas.
         </canvas>
       </div>
-      <div class="viewer-footer"><span id="viewer-message" role="status">Live MuJoCo physics · 3D on this page · drag to orbit, scroll to zoom</span>
+      <div class="camera-view-tools" id="camera-view-tools" aria-label="MuJoCo real camera controls">
+        <button type="button" data-camera-view="front">Front</button>
+        <button type="button" data-camera-view="side">Side</button>
+        <button type="button" data-camera-view="top">Top</button>
+        <span>Drag the image to orbit · scroll to zoom</span>
+      </div>
+      <div class="viewer-footer"><span id="viewer-message" role="status">Loading MuJoCo's real camera image…</span>
       <span class="scene-legend"><b class="legend-target"></b> Target <b class="legend-tcp"></b> Measured robot TCP</span></div>
       <details class="studio-advanced" id="studio-advanced">
         <summary>Advanced: official MuJoCo Studio mesh viewer (optional)</summary>
@@ -44,7 +52,7 @@
       </div>
       <div class="controls jog-controls" id="jog-controls">
         <h3>Jog the goal</h3>
-        <p class="quiet">Move the orange simulated goal in world-frame XYZ, relative to the home TCP. Each button nudges 1 cm. The robot should follow when Play or Follow is active.</p>
+        <p class="quiet">Move the orange MuJoCo inspection object in world-frame XYZ relative to the robot's starting TCP. Buttons nudge by 1 cm; the real simulated robot should respond to the changing goal.</p>
         <label for="dx">Target X offset <output id="dx-out">+0.10 m</output></label>
         <input id="dx" type="range" min="-0.18" max="0.18" value="0.10" step="0.01">
         <label for="dy">Target Y offset <output id="dy-out">0.00 m</output></label>
@@ -68,7 +76,7 @@
       </div>
       </div>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
-        <div><strong>Give the robot a command</strong><p>Follow a moving orange target marker with real MuJoCo feedback. No camera or physical object is used.</p></div>
+        <div><strong>Give the robot a command</strong><p>Track the orange MuJoCo inspection object. Its path is deliberately commanded; Lab 01 does not use an object detector or a grasp.</p></div>
         <div class="follow-actions">
           <button id="follow-start" type="button" class="btn primary">Follow moving target</button>
           <button id="follow-hold" type="button" class="btn outline" disabled>Hold target</button>
@@ -133,15 +141,32 @@
         <p class="quiet">Each computed joint rate is bounded before updating a persistent motor position reference. Then MuJoCo advances physics and the loop measures the new TCP.</p>
       </section>
       <div class="lesson-block code-study">
-        <h3>The important Python code</h3>
+        <h3>Real Python: start with the controller</h3>
         <p>These are the important lines of the <strong>actual Python controller</strong>. MuJoCo supplies the Jacobian and advances the physics.</p>
         <pre><code id="real-code">jac = self._jacobian(data)
 velocity = jac.T @ np.linalg.solve(
     jac @ jac.T + 0.08**2 * np.eye(3),
     self.gain * error,
 )</code></pre>
-        <p class="quiet"><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener">View the complete working Python controller</a></p>
+        <p class="quiet">This excerpt comes from <code>_dls()</code>. The full simulator file below includes scene loading, measuring the target, Jacobians, motor commands, physics stepping and measured results.</p>
       </div>
+      <details class="lesson-block full-code-viewer" id="full-code-viewer">
+        <summary>Read the entire working Lab 01 Python implementation (highlighted)</summary>
+        <p class="quiet">The code below is loaded directly from the file currently running on the server; it is not a shortened reconstruction. Choose a section to locate its actual implementation.</p>
+        <div class="source-navigation" id="source-navigation">
+          <button type="button" data-source-focus="__init__">1 · Load real model</button>
+          <button type="button" data-source-focus="reset">2 · Reset state</button>
+          <button type="button" data-source-focus="_place_target">3 · Jog object</button>
+          <button type="button" data-source-focus="_jacobian">4 · Measure Jacobian</button>
+          <button type="button" data-source-focus="_dls">5 · Inverse control</button>
+          <button type="button" data-source-focus="_command">6 · Motor commands</button>
+          <button type="button" data-source-focus="step">7 · MuJoCo stepping</button>
+          <button type="button" data-source-focus="snapshot">8 · Evaluation</button>
+        </div>
+        <p id="source-explanation" class="source-explanation" role="status">Select a section to see why it matters.</p>
+        <pre class="source-complete"><code id="source-complete-code">Open to load the exact Python code…</code></pre>
+        <p><a href="/api/ur10e/01/controller.py" target="_blank" rel="noopener noreferrer">Open complete Python file in a new tab</a></p>
+      </details>
       <details class="lesson-block controller-walkthrough" id="controller-walkthrough">
         <summary>Understand the entire control loop — short pseudocode</summary>
         <pre><code>RESET: place UR10e at home; keep joint references
@@ -169,6 +194,7 @@ HOLD: freeze goal, continue the feedback loop</code></pre>
       </div>
       <div class="lesson-block further"><h3>Read more (optional)</h3>
         <a href="https://mujoco.readthedocs.io/en/4.0.1/python.html" target="_blank" rel="noopener">Official MuJoCo Python API</a>
+        <a href="https://mujoco.readthedocs.io/en/4.0.1/programming/rendering.html" target="_blank" rel="noopener noreferrer">MuJoCo: real camera rendering and scene frames</a>
         <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e" target="_blank" rel="noopener">UR10e source model and licence</a>
         <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/velocity-kinematics-and-statics/" target="_blank" rel="noopener noreferrer">Modern Robotics: Jacobian video and intuitive explanation</a>
         <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-2-numerical-inverse-kinematics-part-1-of-2/" target="_blank" rel="noopener noreferrer">Modern Robotics: numerical inverse kinematics video</a>
