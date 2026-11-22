@@ -450,6 +450,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       await perform(() => request(endpoint + "/config", {
         method: "POST", body: JSON.stringify(config()),
       }));
+      // A user jog is a real command, so resume the physics feedback loop
+      // even when the goal moves by only 1 cm (within the teaching tolerance).
+      if (isFeedbackLab && ["dx", "dy", "dz"].includes(id) && !playing) {
+        $("play").click();
+      }
     });
   }
   // A 1 cm nudge updates the same bounded XYZ slider and API route.
@@ -526,7 +531,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
         });
         render(result);
         // An instantaneous goal hit must not stop continuous target tracking.
-        if ((result.success && !result.tracking_enabled) || result.stopped_on_contact)
+        // In Lab 01 Play stays live even inside the 3.5 cm success zone:
+        // otherwise a 1 cm goal jog would be ignored as "already reached".
+        // Learners pause deliberately; other labs preserve stop-on-success.
+        if (result.stopped_on_contact || (lesson !== "01" && result.success))
           playing = false;
       } catch (error) {
         playing = false; message(error.message);
