@@ -8,9 +8,9 @@
 
 Imagine a robot inspecting a product moving past a workstation. To stay aligned with an inspection point, the robot needs to know **where the goal is**, **where its tool is now**, and **how to correct the difference**.
 
-Our first experiment isolates this essential skill. The UR10e is a **real six-joint robot model simulated by MuJoCo physics**, with position actuators, dynamics and joint limits. The moving orange target is a **synthetic site whose coordinates are supplied directly**. There is no camera detection, conveyor mechanism, gripper or physical robot in this lab.
+Our first experiment isolates this essential skill. The UR10e is a **real six-joint robot model simulated by MuJoCo physics**, with position actuators, dynamics and joint limits. The orange inspection object is a **kinematically moved MuJoCo body** whose position is explicitly commanded by the learner or a known trajectory. Its centre site provides the controller's 3D goal. It is *not* detected by a camera, physically grasped or driven by a conveyor.
 
-The **green/teal point** is the measured tool-centre point (**TCP**), where a tool would attach. The 3D view on port **8000** uses actual MuJoCo body positions; its link geometry is a teaching schematic, not original CAD. The optional Studio viewer uses port 8080 and is **not needed**.
+The **green/teal point** is the measured tool-centre point (**TCP**), where a tool would attach. The 3D view on port **8000** now shows **actual MuJoCo RGB camera rendering** of the arm and orange inspection object, using CPU software OpenGL in Docker. Verified Menagerie visual meshes appear when installed, otherwise the MuJoCo collision geometry is shown. A clearly labelled schematic fallback appears only if camera rendering fails. Optional Studio on port 8080 is not needed.
 
 ## 2. Try it first — four steps
 
@@ -50,7 +50,7 @@ Here \(k\) is the feedback gain and \(\lambda=0.08\) is the damping. Damping red
 
 ## 4. The working code
 
-The following is an actual excerpt from [`UR10eLab._dls`](../physical_ai_lab/ur10e_engine.py), not a fictional robot programme:
+The browser also contains the **entire current UR10e Python source file** with highlighted key methods, section navigation and explanations. The following is an actual excerpt from [`UR10eLab._dls`](../physical_ai_lab/ur10e_engine.py), not a fictional robot programme:
 
 ```python
 jac = self._jacobian(data)                  # 3 x 6, from MuJoCo
