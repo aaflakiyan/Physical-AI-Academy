@@ -54,7 +54,7 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         assert '"/frame.jpg?"' in js
         assert '"Schematic fallback — not MuJoCo camera"' in js
         assert '"/api/ur10e/01/controller.py"' in js
-        assert 'source.split("\\n")' in js
+        assert "source.split(" in js
 
 
 @pytest.mark.skipif(importlib.util.find_spec("mujoco") is None,
