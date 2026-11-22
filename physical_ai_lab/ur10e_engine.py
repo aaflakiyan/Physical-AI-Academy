@@ -68,9 +68,20 @@ def collision_fallback_xml(lesson: str) -> str:
     ET.SubElement(world, "geom", name="academy_floor", type="plane",
                   size="2.4 2.4 0.04", pos="0 0 -0.06",
                   rgba="0.85 0.9 0.96 1", contype="0", conaffinity="0")
-    ET.SubElement(world, "site", name="academy_target", type="sphere",
-                  pos="0.3 -0.5 0.7", size="0.045",
-                  rgba="0.97 0.38 0.1 0.85", group="0")
+    if lesson == "01":
+        prop = ET.SubElement(world, "body", name="academy_object",
+                             mocap="true", pos="0.3 -0.5 0.7")
+        ET.SubElement(prop, "geom", name="academy_object_visual",
+                      type="box", size="0.035 0.035 0.035",
+                      rgba="0.97 0.40 0.13 1",
+                      contype="0", conaffinity="0")
+        ET.SubElement(prop, "site", name="academy_target",
+                      type="sphere", pos="0 0 0", size="0.009",
+                      rgba="1 0.95 0.65 1", group="0")
+    else:
+        ET.SubElement(world, "site", name="academy_target", type="sphere",
+                      pos="0.3 -0.5 0.7", size="0.045",
+                      rgba="0.97 0.38 0.1 0.85", group="0")
     if lesson == "03":
         ET.SubElement(world, "geom", name="academy_obstacle",
                       type="box", pos="-0.55 -0.35 0.48",
@@ -102,6 +113,16 @@ class UR10eLab:
         self.target_site_id = int(mujoco.mj_name2id(
             self.model, mujoco.mjtObj.mjOBJ_SITE, "academy_target"
         ))
+        self.object_mocap_id = -1
+        if self.lesson == "01":
+            body_id = mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_BODY, "academy_object"
+            )
+            if body_id < 0:
+                raise ValueError("Lab 01 must contain its real MuJoCo target object")
+            self.object_mocap_id = int(self.model.body_mocapid[body_id])
+            if self.object_mocap_id < 0:
+                raise ValueError("Lab 01 target object must be MuJoCo mocap-driven")
         self.tcp_site_id = int(mujoco.mj_name2id(
             self.model, mujoco.mjtObj.mjOBJ_SITE, "attachment_site"
         ))
@@ -142,6 +163,18 @@ class UR10eLab:
         self.tracking_start_time_s = 0.0
         self.reset(seed=seed)
 
+    def _place_target(self, target) -> None:
+        """Move the MuJoCo object (Lab 01) or legacy site (Labs 02–03).
+
+        A mocap prop is kinematic: visibly real MuJoCo geometry, but not
+        a dynamic object the robot can grab. Its site measures the exact goal.
+        """
+        self.target = np.asarray(target, dtype=float).copy()
+        if self.object_mocap_id >= 0:
+            self.data.mocap_pos[self.object_mocap_id] = self.target
+        else:
+            self._place_target(self.target)
+
     def _q(self) -> np.ndarray:
         return np.asarray(self.data.qpos[self.qpos_idx], dtype=float).copy()
 
@@ -168,9 +201,7 @@ class UR10eLab:
         self.data.ctrl[self.actuator_ids] = self.command_q
         self.mujoco.mj_forward(self.model, self.data)
         self.home_tcp = self._tcp()
-        self.target = self.home_tcp + self.offset_m
-        self.model.site_pos[self.target_site_id] = self.target
-        self.mujoco.mj_forward(self.model, self.data)
+        self._place_target(self.home_tcp + self.offset_m)
         self.ticks = 0
         self.observation_count = self.missed_observations = self.contact_steps = 0
         self.last_observation = None
@@ -222,8 +253,7 @@ class UR10eLab:
             # A new slider command re-centres the active moving trajectory.
             self.tracking_start_time_s = float(self.data.time)
             self._update_moving_target()
-        self.model.site_pos[self.target_site_id] = self.target
-        self.mujoco.mj_forward(self.model, self.data)
+        self._place_target(self.target)
         if self.lesson == "03":
             self.waypoints = []
             self.plan_state = {"planned": False, "reason": "Target changed. Replan."}
@@ -245,8 +275,7 @@ class UR10eLab:
             self.tracking_start_time_s = float(self.data.time)
             self._update_moving_target()
         # When disabled, freeze the marker in place rather than teleporting.
-        self.model.site_pos[self.target_site_id] = self.target
-        self.mujoco.mj_forward(self.model, self.data)
+        self._place_target(self.target)
         return self.snapshot()
 
     def _update_moving_target(self) -> None:
@@ -275,8 +304,7 @@ class UR10eLab:
         distance = float(np.linalg.norm(candidate))
         if distance > 1.4:
             candidate = candidate * (1.4 / distance)
-        self.target = candidate
-        self.model.site_pos[self.target_site_id] = candidate
+        self._place_target(candidate)
 
     def _dls(self, error: np.ndarray, data=None, gain=None) -> np.ndarray:
         jac = self._jacobian(data)
@@ -470,7 +498,8 @@ class UR10eLab:
             "target_xyz_m": self.target.round(5).tolist(),
             "target_offset_xyz_m": self.offset_m.round(5).tolist(),
             "tracking_enabled": self.tracking_enabled,
-            "target_source": "deterministic moving site (no perception)" if self.tracking_enabled else "learner-specified stationary site",
+            "target_source": "MuJoCo kinematic object (no perception)" if self.lesson == "01" else "synthetic target site",
+            "target_object_mocap": self.lesson == "01",
             "error_m": round(error, 5),
             "success": bool(error < SUCCESS_TOLERANCE_M),
             "time_s": round(float(self.data.time), 4),
