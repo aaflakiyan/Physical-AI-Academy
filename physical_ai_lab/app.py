@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import RLock
-from typing import Literal, Optional
+from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -260,7 +260,6 @@ async def ur10e_camera_frame(
     azimuth: float = Query(135, ge=-360, le=360),
     elevation: float = Query(-30, ge=-85, le=-5),
     distance: float = Query(2.4, ge=1.0, le=4.0),
-    quality: Literal["fast", "balanced", "sharp"] = "balanced",
 ):
     """A *real MuJoCo offscreen RGB camera frame*, served on port 8000.
 
@@ -280,7 +279,6 @@ async def ur10e_camera_frame(
             lambda: render_camera_jpeg(
                 engine, _scene_lock,
                 azimuth=azimuth, elevation=elevation, distance=distance,
-                quality=quality,
             )
         )
     except (MuJoCoRenderUnavailable, RuntimeError, OSError, ValueError) as exc:
