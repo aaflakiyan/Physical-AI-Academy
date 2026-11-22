@@ -256,16 +256,21 @@ class UR10eLab:
             return
         elapsed = float(self.data.time) - self.tracking_start_time_s
         phase = 0.9 * elapsed  # radians per simulated second
-        centre = self.home_tcp + self.offset_m
-        # From the commanded centre, move by at most 4 cm in X/Y and 2 cm in Z.
+        # Relative to the learner's selected target centre, move at most\n        # 4 cm in X/Y and 2 cm in Z.
         movement = np.array([
             0.04 * math.sin(phase),
-            0.04 * (1.0 - math.cos(phase)),
+            0.02 * (1.0 - math.cos(phase)),
             0.02 * math.sin(phase),
         ], dtype=float)
-        candidate = centre + movement
-        # Explicit world-frame teaching workspace and finite-value checks.
+        # Keep the marker within the same bounded world-frame teaching
+        # workspace as the learner's manually entered target offset.
+        candidate = self.home_tcp + np.clip(
+            self.offset_m + movement, -0.18, 0.18
+        )
         candidate[2] = max(0.12, candidate[2])
+        distance = float(np.linalg.norm(candidate))
+        if distance > 1.4:
+            candidate = candidate * (1.4 / distance)
         self.target = candidate
         self.model.site_pos[self.target_site_id] = candidate
 
