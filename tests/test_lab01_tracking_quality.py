@@ -82,6 +82,18 @@ def test_servo_setpoint_is_not_rebuilt_from_gravity_driven_joint_position():
     np.testing.assert_allclose(lab.command_q, home_reference, atol=1e-9)
     np.testing.assert_allclose(lab.data.ctrl[lab.actuator_ids],
                                home_reference, atol=1e-9)
+    # A large measured deviation under gravity is more revealing: the
+    # reference must still NOT creep towards the falling joint.
+    lab.data.qpos[lab.qpos_idx] = home_reference + np.array(
+        [0.18, -0.22, 0.19, 0, 0, 0]
+    )
+    lab.mujoco.mj_forward(lab.model, lab.data)
+    lab._command(np.zeros(6), 10 * lab.model.opt.timestep)
+    np.testing.assert_allclose(lab.command_q, home_reference, atol=1e-9)
+    # When a joint is already lagging, block more command in that direction.
+    lab._command(np.array([-0.25, 0.25, -0.25, 0, 0, 0]),
+                 10 * lab.model.opt.timestep)
+    np.testing.assert_allclose(lab.command_q, home_reference, atol=1e-9)
     lab.reset()
     np.testing.assert_allclose(lab.command_q, home_reference, atol=1e-9)
 
