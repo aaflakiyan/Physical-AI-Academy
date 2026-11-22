@@ -35,6 +35,14 @@
       </div>
       <div class="viewer-footer"><span id="viewer-message" role="status">Built-in 3D follows the real robot state. Drag to orbit, scroll to zoom.</span>
       <a id="open-viewer" href="#" hidden target="_blank" rel="noopener noreferrer">Open 3D in separate tab</a></div>
+      <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
+        <div><strong>Give the robot a command</strong><p>Follow a moving orange target marker with real MuJoCo feedback. No camera or physical object is used.</p></div>
+        <div class="follow-actions">
+          <button id="follow-start" type="button" class="btn primary">Follow moving target</button>
+          <button id="follow-hold" type="button" class="btn outline" disabled>Hold target</button>
+        </div>
+        <p id="follow-status" class="follow-status" role="status">Target is stationary. Press Follow to start tracking.</p>
+      </section>
       <div class="transport">
         <button id="step" class="btn primary">Run 100 physics steps</button>
         <button id="play" class="btn outline">Play</button>
@@ -77,7 +85,7 @@
       <div class="lesson-block"><h3>First, predict</h3><p id="prediction">—</p></div>
       <div class="controls">
         <h3>Change the experiment</h3>
-        <p class="quiet">XYZ offsets are relative to the UR10e home tool pose, in metres. Move one slider, then run and compare.</p>
+        <p class="quiet">XYZ offsets set the user target in metres relative to the UR10e home tool pose. While following, adjust a slider to move the centre of the target path without resetting physics.</p>
         <label for="dx">Target X offset <output id="dx-out">+0.10 m</output></label>
         <input id="dx" type="range" min="-0.18" max="0.18" value="0.10" step="0.01">
         <label for="dy">Target Y offset <output id="dy-out">0.00 m</output></label>
