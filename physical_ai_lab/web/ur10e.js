@@ -342,9 +342,14 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       }
     }
     drawErrorPlot();
-    $("error-plot-caption").textContent = errorTrace.length + " measured sample(s). " +
-      "Current TCP error " + (100 * data.error_m).toFixed(1) + " cm. " +
-      "Dashed orange line: 3.5 cm success criterion.";
+    const sampleCount = errorTrace.length;
+    const meanErrorCm = sampleCount ? 100 * errorTrace.reduce((sum,p) => sum+p.error_m,0)/sampleCount : 0;
+    const peakErrorCm = sampleCount ? 100 * Math.max(...errorTrace.map(p => p.error_m)) : 0;
+    $("error-plot-caption").textContent =
+      sampleCount + " measured API samples · mean " + meanErrorCm.toFixed(1) +
+      " cm · peak " + peakErrorCm.toFixed(1) + " cm · current " +
+      (100 * data.error_m).toFixed(1) +
+      " cm. Orange dashed line = 3.5 cm positional tolerance.";
   }
   window.addEventListener("resize", drawErrorPlot);
   function render(data) {
