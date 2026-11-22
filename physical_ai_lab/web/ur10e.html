@@ -150,24 +150,8 @@ velocity = jac.T @ np.linalg.solve(
     self.gain * error,
 )</code></pre>
         <p class="quiet">This excerpt comes from <code>_dls()</code>. The full simulator file below includes scene loading, measuring the target, Jacobians, motor commands, physics stepping and measured results.</p>
+        <p><a class="full-code-link" href="#full-code-viewer">Explore the entire working controller — eight highlighted sections</a></p>
       </div>
-      <details class="lesson-block full-code-viewer" id="full-code-viewer">
-        <summary>Read the entire working Lab 01 Python implementation (highlighted)</summary>
-        <p class="quiet">This is the entire current <code>ur10e_engine.py</code> (the UR10e controller shared by Labs 01–03), directly from the running server. Highlighted methods are the Lab 01 path; other functions support perception and planning. Use the jump buttons to locate and understand each section.</p>
-        <div class="source-navigation" id="source-navigation">
-          <button type="button" data-source-focus="__init__">1 · Load real model</button>
-          <button type="button" data-source-focus="reset">2 · Reset state</button>
-          <button type="button" data-source-focus="_place_target">3 · Jog object</button>
-          <button type="button" data-source-focus="_jacobian">4 · Measure Jacobian</button>
-          <button type="button" data-source-focus="_dls">5 · Inverse control</button>
-          <button type="button" data-source-focus="_command">6 · Motor commands</button>
-          <button type="button" data-source-focus="step">7 · MuJoCo stepping</button>
-          <button type="button" data-source-focus="snapshot">8 · Evaluation</button>
-        </div>
-        <p id="source-explanation" class="source-explanation" role="status">Select a section to see why it matters.</p>
-        <pre class="source-complete"><code id="source-complete-code">Open to load the exact Python code…</code></pre>
-        <p><a href="/api/ur10e/01/controller.py" target="_blank" rel="noopener noreferrer">Open complete Python file in a new tab</a></p>
-      </details>
       <details class="lesson-block controller-walkthrough" id="controller-walkthrough">
         <summary>Understand the entire control loop — short pseudocode</summary>
         <pre><code>RESET: place UR10e at home; keep joint references
@@ -203,6 +187,25 @@ HOLD: freeze goal, continue the feedback loop</code></pre>
       </div>
     </aside>
   </div>
+  <section class="source-lab-wide" aria-label="Complete annotated Lab 01 source">
+    <details class="lesson-block full-code-viewer" id="full-code-viewer" open>
+        <summary>Entire working UR10e controller — complete, highlighted Python source</summary>
+        <p class="quiet">This is the entire current <code>ur10e_engine.py</code> (the UR10e controller shared by Labs 01–03), directly from the running server. Highlighted methods are the Lab 01 path; other functions support perception and planning. Use the jump buttons to locate and understand each section.</p>
+        <div class="source-navigation" id="source-navigation">
+          <button type="button" data-source-focus="__init__">1 · Load real model</button>
+          <button type="button" data-source-focus="reset">2 · Reset state</button>
+          <button type="button" data-source-focus="_place_target">3 · Jog object</button>
+          <button type="button" data-source-focus="_jacobian">4 · Measure Jacobian</button>
+          <button type="button" data-source-focus="_dls">5 · Inverse control</button>
+          <button type="button" data-source-focus="_command">6 · Motor commands</button>
+          <button type="button" data-source-focus="step">7 · MuJoCo stepping</button>
+          <button type="button" data-source-focus="snapshot">8 · Evaluation</button>
+        </div>
+        <p id="source-explanation" class="source-explanation" role="status">Select a section to see why it matters.</p>
+        <pre class="source-complete"><code id="source-complete-code">Loading the entire real Python source…</code></pre>
+        <p><a href="/api/ur10e/01/controller.py" target="_blank" rel="noopener noreferrer">Open complete Python file in a new tab</a></p>
+      </details>
+  </section>
 </main>
 <script defer src="/static/ur10e_webgl.js"></script>
 <script defer src="/static/ur10e.js"></script>
