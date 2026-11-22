@@ -91,6 +91,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
   $("math-fundamentals").hidden = !isFeedbackLab;
+  $("full-code-viewer").hidden = !isFeedbackLab;
   $("controller-walkthrough").hidden = !isFeedbackLab;
   $("lab01-story").hidden = !isFeedbackLab;
   $("lab01-steps").hidden = !isFeedbackLab;
@@ -581,6 +582,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("full-code-viewer").addEventListener("toggle",()=>{
     if ($("full-code-viewer").open) loadCompleteSource();
   });
+  if (isFeedbackLab && $("full-code-viewer").open) loadCompleteSource();
   for (const button of document.querySelectorAll("[data-source-focus]")) {
     button.addEventListener("click", async ()=>{
       await loadCompleteSource();
