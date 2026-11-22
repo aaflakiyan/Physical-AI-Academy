@@ -130,12 +130,12 @@ After cloning on Linux or macOS, create and activate a Python 3.11–3.14 virtua
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,render]"
 python -m physical_ai_lab.ur10e_smoke --steps 400
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Docker is the supported reproducible starting route, particularly for Windows.
+The direct Python route also needs a working host OpenGL/OSMesa context for MuJoCo camera images; Docker supplies it automatically. Docker is the supported reproducible starting route, particularly for Windows.
 
 </details>
 
