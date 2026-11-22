@@ -158,3 +158,27 @@ h3{font-size:.99rem;margin:0 0 10px;color:#264b61}
 .fine-details p{margin:9px 0;font-size:.75rem;overflow-wrap:anywhere}
 .fine-details code{word-break:break-word}
 @media(max-width:650px){.scene-legend{white-space:normal;font-size:.72rem}.studio-advanced .viewer-placeholder{flex-direction:column;align-items:start}.lab01-story{padding:12px}}
+
+/* Lab 01: put manual XYZ target jogging directly alongside the 3D scene.
+   Other labs can still use the same controls without duplicate DOM IDs. */
+.scene-jog-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.42fr);gap:15px;align-items:start}
+.scene-visual{min-width:0}
+.simulation .jog-controls{border:1px solid #bfdde3;background:#f5fafb;border-radius:13px;padding:15px;min-width:0}
+.simulation .jog-controls h3{font-size:.98rem;margin:0 0 6px;color:#1c596c}
+.simulation .jog-controls .quiet{font-size:.73rem!important;line-height:1.4;margin:0 0 7px}
+.simulation .jog-controls label{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:.79rem;font-weight:600;margin:10px 0 5px;color:#335f6e}
+.simulation .jog-controls output{color:#126b88;font-size:.76rem;font-variant-numeric:tabular-nums}
+.simulation .jog-controls input[type=range]{display:block;width:100%;accent-color:#16839e;margin:4px 0 8px}
+.simulation .jog-controls .action-message{font-size:.71rem;min-height:20px;margin:8px 0 0}
+.jog-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 14px}
+.jog-buttons button{font:600 .75rem/1.2 inherit;border:1px solid #c2dce4;background:#fff;border-radius:7px;padding:9px 5px;cursor:pointer;color:#1c6476}
+.jog-buttons button:hover{background:#e3f4f5;border-color:#7bc2cf}
+.jog-buttons button:focus-visible{outline:2px solid #1f7d98;outline-offset:2px}
+.math-fundamentals p{font-size:.83rem;line-height:1.55;margin:10px 0}
+.math-fundamentals code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:#1a657b}
+.controller-walkthrough{border-top:1px solid #e1e9ef;padding-top:12px}
+.controller-walkthrough summary{cursor:pointer;font-weight:700;color:#28566a}
+.controller-walkthrough pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,Consolas,monospace;background:#172e3d;color:#eff9f9;border-radius:10px;padding:13px}
+.controller-walkthrough p{font-size:.8rem;line-height:1.5}
+@media(max-width:1450px){.scene-jog-layout{grid-template-columns:1fr}.simulation .jog-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}.simulation .jog-controls>h3,.simulation .jog-controls>.quiet,.simulation .jog-controls>.jog-buttons,.simulation .jog-controls>#action-message{grid-column:1/-1}.simulation .jog-controls label{margin-top:7px}.simulation .jog-controls .jog-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.simulation .jog-controls{display:block}.simulation .jog-controls .jog-buttons{grid-template-columns:repeat(2,1fr)}}
