@@ -98,7 +98,7 @@ Each lab link leads to its own explanation and experiment. **Labs 01–03 use UR
 
 The first lab teaches a simple Physical AI loop: **choose a 3D goal → measure the robot's tool position → calculate error → command the six joints → let MuJoCo simulate physics → measure again**.
 
-The real-world analogy is inspecting an item moving past a factory workstation. In Lab 01 the target is a **synthetic moving site**, not a camera-detected part. The measured tool path, controller limits, metres/radians, Jacobian maths, positive and negative controls, and error chart are all explained directly beside the simulator.
+The real-world analogy is inspecting an item moving past a factory workstation. In Lab 01 the target is an **orange kinematic MuJoCo object** moved by the learner or a known trajectory, not a camera-detected part. The measured tool path, controller limits, metres/radians, Jacobian maths, positive and negative controls, and error chart are all explained directly beside the simulator.
 
 ## When something goes wrong
 
