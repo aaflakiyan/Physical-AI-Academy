@@ -72,7 +72,8 @@ def test_one_canonical_install_guide_and_fifteen_lab_links():
     start = (root / "docs" / "START_HERE.md").read_text(encoding="utf-8")
     lesson = (root / "docs" / "LESSON_01.md").read_text(encoding="utf-8")
     assert readme.count("git clone https://github.com/aaflakiyan/Physical-AI-Academy.git") == 1
-    assert "docker compose up --build" in readme
+    assert "docker compose up -d --build" in readme
+    assert "No local Python" in readme
     assert "http://localhost:8000/" in readme
     assert "dockerDesktopLinuxEngine" in readme
     assert len([line for line in readme.splitlines() if line.startswith("| [")
