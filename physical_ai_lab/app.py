@@ -20,19 +20,28 @@ WEB = Path(__file__).resolve().parent / "web"
 _lab: Optional[ReachingLab] = None
 _scene_lock = RLock()  # one trusted user; protect models and 3D snapshots
 _studio = StudioBridge()
-_camera_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mujoco-rgb")
+_camera_executor: ThreadPoolExecutor | None = None
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Shut down the optional 3D viewer when the web server exits."""
+    """Own one camera-render worker for this app lifetime.
+
+    TestClient starts/stops the same app repeatedly, so the executor must
+    be recreated every lifespan rather than left permanently shut down.
+    """
+    global _camera_executor
+    _camera_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mujoco-rgb")
     try:
         yield
     finally:
         _studio.stop()
-        loop = asyncio.get_running_loop()
-        await loop.run_in_executor(_camera_executor, close_renderers)
-        _camera_executor.shutdown(wait=True)
+        executor = _camera_executor
+        if executor is not None:
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(executor, close_renderers)
+            executor.shutdown(wait=True)
+        _camera_executor = None
 
 
 app = FastAPI(
@@ -261,6 +270,9 @@ async def ur10e_camera_frame(
         raise HTTPException(status_code=404, detail="Actual RGB camera view is a Lab 01 exercise")
     engine = ur10e_lab(lesson)
     loop = asyncio.get_running_loop()
+    global _camera_executor
+    if _camera_executor is None:
+        _camera_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mujoco-rgb")
     try:
         frame = await loop.run_in_executor(
             _camera_executor,
