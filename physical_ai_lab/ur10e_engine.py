@@ -141,6 +141,13 @@ class UR10eLab:
             self.joint_ids, self.qpos_idx, self.dof_idx, self.actuator_ids
         )) or self.target_site_id < 0 or self.tcp_site_id < 0:
             raise ValueError("Official UR10e model is missing an expected joint, site or actuator")
+        if self.lesson == "01":
+            # Visual teaching marker only: make the real tool attachment site
+            # visible in MuJoCo's RGB camera, without changing frames,
+            # physics, collision shapes, masses or actuator commands.
+            self.model.site_size[self.tcp_site_id] = (0.018, 0.018, 0.018)
+            self.model.site_rgba[self.tcp_site_id] = (0.08, 0.87, 0.65, 1.0)
+            self.model.site_group[self.tcp_site_id] = 0
         self.obstacle_geom_id = (
             int(mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, "academy_obstacle"))
             if lesson == "03" else -1
