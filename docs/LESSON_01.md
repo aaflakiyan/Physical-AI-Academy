@@ -62,7 +62,7 @@ velocity = jac.T @ np.linalg.solve(
 return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)
 ```
 
-The controller converts those velocities into **bounded, persistent joint-position references** (`self.command_q`) for six MuJoCo position actuators. It integrates the commanded velocity into the existing reference rather than rebuilding a new reference from a joint that may have sagged under gravity. The reference stays within joint limits and at most 0.14 rad from the measured joint angle (anti-windup bound). Inside `UR10eLab.step()`, `self.mujoco.mj_step(self.model, self.data)` advances actual rigid-body dynamics.
+The controller converts those velocities into **bounded, persistent joint-position references** (`self.command_q`) for six MuJoCo position actuators. It integrates the commanded velocity into the existing reference rather than rebuilding a new reference from a joint that may have sagged under gravity. The reference stays within joint limits; if a joint is already lagging by 0.14 rad, the controller blocks **additional commands that increase the lag**. It does not move the held reference towards a joint sagging under gravity. This is a teaching servo safeguard, not a hardware stability guarantee. Inside `UR10eLab.step()`, `self.mujoco.mj_step(self.model, self.data)` advances actual rigid-body dynamics.
 
 **Compact full-loop pseudocode:**
 
