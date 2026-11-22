@@ -120,3 +120,29 @@ def test_html_retains_one_jog_area_directly_beside_the_real_camera():
         assert any("scene-jog-layout" in cls for _, cls in parser.ancestors["jog-controls"])
         css = client.get("/static/ur10e.css").text
         assert "@media(min-width:760px)" in css
+
+
+@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None,
+                    reason="Requires native MuJoCo models")
+@pytest.mark.parametrize("lesson", ("01", "02", "03"))
+def test_target_updates_use_correct_mujoco_state_in_all_beginner_labs(lesson):
+    from physical_ai_lab.ur10e_engine import UR10eLab
+
+    lab = UR10eLab(lesson, seed=42)
+    previous = lab.snapshot()["target_xyz_m"]
+    lab.configure(offsets_m=(0.04, 0.02, 0.07))
+    current = lab.snapshot()["target_xyz_m"]
+    assert np.linalg.norm(np.asarray(current) - np.asarray(previous)) > 0.01
+    np.testing.assert_allclose(
+        lab.data.site_xpos[lab.target_site_id], lab.target, atol=1e-6
+    )
+    if lesson == "01":
+        assert lab.object_mocap_id >= 0
+        np.testing.assert_allclose(
+            lab.data.mocap_pos[lab.object_mocap_id], lab.target, atol=1e-6
+        )
+    else:
+        assert lab.object_mocap_id == -1
+        np.testing.assert_allclose(
+            lab.model.site_pos[lab.target_site_id], lab.target, atol=1e-6
+        )
