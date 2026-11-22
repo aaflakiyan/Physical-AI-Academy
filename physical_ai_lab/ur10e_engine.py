@@ -261,11 +261,11 @@ class UR10eLab:
         return self.snapshot()
 
     def set_target_tracking(self, enabled: bool) -> dict:
-        """Accept a learner command to follow/hold a *simulated marker*.
+        """Follow/hold a kinematic inspection object in actual MuJoCo.
 
-        The target marker follows a bounded deterministic XYZ trajectory.
-        It is neither a simulated rigid object nor camera/VLM detection.
-        The UR10e joint commands still come from real MuJoCo state feedback.
+        The prop is visible MuJoCo rigid geometry but mocap-driven: there
+        is no object perception, physical conveyor or grasping in Lab 01.
+        The robot still acts through six simulated MuJoCo position servos.
         """
         if self.lesson != "01":
             raise ValueError("Moving-target tracking is currently a Lab 01 exercise")
@@ -280,10 +280,10 @@ class UR10eLab:
         return self.snapshot()
 
     def _update_moving_target(self) -> None:
-        """Move only the simulated target site; never overwrite robot poses.
+        """Move the MuJoCo inspection object without teleporting the robot.
 
-        Time is measured in MuJoCo seconds. The small elliptical trajectory
-        remains inside the offset and height limits for the home pose.
+        Motion uses simulation time and stays in the teaching workspace.
+        Kinematic prop motion is not physical contact interaction.
         """
         if not self.tracking_enabled:
             return
