@@ -45,7 +45,9 @@ Docker Compose starts the **academy** container automatically. `docker compose p
 
 ### 4. Open and follow Lab 01
 
-Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The real MuJoCo scene, goal jog and complete highlighted source-code viewer appear together.
+Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The real MuJoCo scene, goal jog, short annotated controller excerpts and link to the complete working Python source appear together.
+
+**Lab 01 visuals:** The default camera is now **Balanced · 960 × 540**, with **Fast · 640 × 360** for slower CPUs and **Sharp · 1280 × 720** for more detail. These are real MuJoCo images; selecting quality changes the image only, not robot physics. If the arm looks like simple cylinders, run the mesh-asset check described below—verified visual meshes may be missing. The code lesson shows important real lines with explanations and links to the [complete source](physical_ai_lab/ur10e_engine.py).
 
 **Port 8080 is not needed.** The default Lab 01 view on port **8000** shows **actual MuJoCo RGB camera images** rendered in the Docker container using CPU software OpenGL (OSMesa). The orange inspection object is a *kinematic MuJoCo body* moved by the XYZ jog controls; the robot follows its position using measured feedback. Real visual meshes are shown when verified assets are available; otherwise MuJoCo draws its collision geometry. If the MuJoCo camera cannot run, the browser explicitly labels the older diagram a **schematic fallback**, not the MuJoCo scene. Studio remains optional.
 
