@@ -39,7 +39,8 @@ RUN python -m pytest -q -ra \
       tests/test_ur10e_builtin_view.py \
       tests/test_ur10e_lesson_contract.py \
       tests/test_ur10e_tracking.py \
-      tests/test_lab01_one_page.py
+      tests/test_lab01_one_page.py \
+      tests/test_lab01_tracking_quality.py
 RUN python -c "from fastapi.testclient import TestClient; from physical_ai_lab.app import app; assert TestClient(app).get('/api/ur10e/health').status_code == 200"
 
 EXPOSE 8000 8080
