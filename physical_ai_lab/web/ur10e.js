@@ -504,7 +504,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
           }));
         }
         const result = await request(endpoint + "/step", {
-          method: "POST", body: JSON.stringify({steps: 60}),
+          method: "POST", body: JSON.stringify({steps: isFeedbackLab ? 30 : 60}),
         });
         render(result);
         // An instantaneous goal hit must not stop continuous target tracking.
@@ -513,7 +513,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       } catch (error) {
         playing = false; message(error.message);
       } finally { busy = false; }
-      await wait(90);
+      await wait(isFeedbackLab ? 40 : 90);
     }
     $("play").textContent = "Play";
   });
