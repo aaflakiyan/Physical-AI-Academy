@@ -12,16 +12,16 @@
   const lessons = {
     "01": {
       title: "Lab 01 · Control a real UR10e model",
-      subtitle: "Move a six-joint Universal Robots UR10e in MuJoCo with feedback control.",
+      subtitle: "Command a six-joint UR10e to reach and track a moving simulated target in MuJoCo.",
       question: "How does a UR10e reach a target?",
-      intro: "The robot repeatedly measures its tool-centre point, calculates error and commands six bounded joint-position references.",
-      goal: "Identify the six revolute joints, the base/world frame, the tool-centre point (TCP) and the measured 3D position error. Observe the effect of control gain.",
-      prediction: "With gain = 0, the robot should hold its current position. With a moderate gain, will the TCP error decrease?",
+      intro: "Press Follow moving target to send a robot command. MuJoCo then moves the target marker and steps a real six-joint feedback controller.",
+      goal: "Send Follow and Hold commands, measure TCP tracking error and target lag, then compare gain 2.5 against the zero-gain negative control.",
+      prediction: "If the orange target moves but gain is zero, can the robot follow it? Compare the actual TCP trajectory with the target trail.",
       theory: "The simulator computes the TCP and the 3×6 translational Jacobian from real joint positions. A damped least-squares velocity command is converted into limited joint-position references. The MuJoCo position actuators then produce the physical motion.",
       equation: "Δq̇ = Jᵀ (J Jᵀ + λ² I)⁻¹ · k · (p_target − p_TCP)",
       note: "All positions and offsets are in metres; joints are in radians, commanded joint velocities are capped at 0.38 rad/s. This is position feedback only, not full six-dimensional pose control.",
-      criterion: "Aim for < 3.5 cm actual TCP error. Report initial and final error, simulation time and whether joint motion appears smooth.",
-      failure: "Negative control: set gain to zero and run the same steps. The TCP should not converge. A target too far from the home pose may fail local IK.",
+      criterion: "For a fixed target, aim for <3.5 cm error. While following, compare the two measured trajectories and report error/lag over equal simulated time; no continuous-tracking guarantee.",
+      failure: "Negative control: set gain to zero. The target should still move, but no feedback correction is commanded. A rapid path or a joint limit can cause lag or failure to track.",
       quiz: "What does the 3×6 Jacobian map in this exercise?",
       choices: ["Six joint velocities to three TCP linear velocities", "RGB pixels to object labels", "Forces to motor temperature"],
       answer: 0,
@@ -85,6 +85,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   const cfg = lessons[lesson];
   const isFeedbackLab = lesson === "01";
   let playing = false, busy = false, state = null;
+  let pendingConfiguration = null;
   $("nav-" + lesson)?.classList.add("active");
   $("lab-title").textContent = cfg.title;
   $("lab-subtitle").textContent = cfg.subtitle;
@@ -105,6 +106,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     : "https://github.com/aaflakiyan/Physical-AI-Academy" + cfg.original.replace("/blob/academy/ur10e-learning-path-2026-11/", "/blob/main/");
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
+  $("follow-command").hidden = !isFeedbackLab;
   $("quiz-choices").replaceChildren(...cfg.choices.map((choice, index) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -150,6 +152,23 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   const stateCtx = stateCanvas && stateCanvas.getContext("2d");
   let orbitAzimuth = -0.85, orbitElevation = 0.48, orbitZoom = 1.15;
   let lastPointer = null;
+  // Only samples returned by MuJoCo API, not interpolated/fabricated paths.
+  let measuredTargetTrail = [], measuredTcpTrail = [];
+  let lastTrailTime = -1, trailActive = false;
+  function captureMeasuredTrail(data) {
+    if (data.time_s < lastTrailTime) {
+      measuredTargetTrail = []; measuredTcpTrail = []; trailActive = false;
+    }
+    if (data.tracking_enabled) trailActive = true;
+    if (trailActive && data.time_s !== lastTrailTime) {
+      measuredTargetTrail.push(data.target_xyz_m.slice());
+      measuredTcpTrail.push(data.tcp_xyz_m.slice());
+      if (measuredTargetTrail.length > 180) measuredTargetTrail.shift();
+      if (measuredTcpTrail.length > 180) measuredTcpTrail.shift();
+    }
+    lastTrailTime = data.time_s;
+  }
+
   function drawStateView(data) {
     if (!stateCtx || !data || !Array.isArray(data.links_xyz_m)) return;
     const w = stateCanvas.clientWidth || 800, h = stateCanvas.clientHeight || 450;
@@ -204,6 +223,17 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     text("X", [.32, 0, 0], "#9a3936");
     text("Y", [0, .32, 0], "#1a665c");
     text("Z", [0, 0, .32], "#385c92");
+    function drawMeasuredTrace(samples, color) {
+      if (samples.length < 2) return;
+      ctx.beginPath();
+      samples.forEach((point, i) => {
+        const p = project(point);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      });
+      ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+    }
+    drawMeasuredTrace(measuredTargetTrail, "#e27e39");
+    drawMeasuredTrace(measuredTcpTrail, "#159681");
     for (let i = 1; i < pts.length; i++) {
       // A thick schematic link joins consecutive MuJoCo frame origins.
       line(pts[i - 1], pts[i], "#284f62", 19 - Math.min(i, 6) * 1.2);
@@ -218,6 +248,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     text("TCP", tcp, "#116a58", 11, 17);
     ctx.font = "12px system-ui"; ctx.fillStyle = "#3b6e7a";
     ctx.fillText("MEASURED MUJOCO STATE · METRES", 15, 23);
+    if (trailActive) ctx.fillText("Orange = target path   Teal = actual TCP path", 15, 43);
     ctx.fillText("Drag to orbit · Scroll to zoom", 15, h - 24);
   }
   if (stateCanvas && stateCtx) {
@@ -242,7 +273,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   // Plot ONLY observed MuJoCo API snapshots; never invent interpolated physics.
   const errorPlot = $("error-plot"), errorContext = errorPlot.getContext("2d");
-  let errorTrace = [], previousPlotTime = -1, previousTargetKey = "";
+  let errorTrace = [], previousPlotTime = -1, previousTargetKey = "", previousTracking = false;
   function drawErrorPlot() {
     if (!errorContext) return;
     const w = errorPlot.clientWidth || 640, h = errorPlot.clientHeight || 155;
@@ -288,7 +319,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   function recordMeasuredError(data) {
     const key = data.target_xyz_m.join(",");
-    if (data.time_s < previousPlotTime || key !== previousTargetKey) errorTrace = [];
+    const following = Boolean(data.tracking_enabled);
+    if (data.time_s < previousPlotTime || following !== previousTracking ||
+        (!following && key !== previousTargetKey)) errorTrace = [];
+    previousTracking = following;
     previousPlotTime = data.time_s;
     previousTargetKey = key;
     if (Number.isFinite(data.error_m) && Number.isFinite(data.time_s)) {
@@ -306,6 +340,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   window.addEventListener("resize", drawErrorPlot);
   function render(data) {
     state = data;
+    captureMeasuredTrail(data);
     drawStateView(data);
     recordMeasuredError(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
@@ -315,13 +350,24 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       $("loop-tcp").textContent = fmtPoint(data.tcp_xyz_m);
       $("loop-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
       $("loop-gain").textContent = "Gain " + Number(data.gain).toFixed(1);
-      $("loop-result").textContent = data.success
-        ? "Target reached: measured TCP error is below 3.5 cm."
-        : Number(data.gain) === 0
-          ? "Gain = 0: no feedback correction; the servos may still settle."
-          : "Compare measured error before and after the next 100 physics steps.";
+      $("loop-result").textContent = data.tracking_enabled
+        ? "FOLLOW command: compare orange target path and teal measured TCP path."
+        : data.success
+          ? "Target reached: instantaneous TCP error is below 3.5 cm."
+          : Number(data.gain) === 0
+            ? "Gain = 0: no feedback correction; the servos may still settle."
+            : "Compare measured error before and after the next 100 physics steps.";
     }
-    $("metric-success").textContent = data.success ? "Target reached" : "Moving / pending";
+    $("metric-success").textContent = data.tracking_enabled
+      ? "Following moving marker"
+      : data.success ? "Target reached" : "Moving / pending";
+    if (isFeedbackLab) {
+      $("follow-start").disabled = Boolean(data.tracking_enabled);
+      $("follow-hold").disabled = !data.tracking_enabled;
+      $("follow-status").textContent = data.tracking_enabled
+        ? "FOLLOW command active. The orange marker moves in MuJoCo simulation time; the UR10e tracks with measured feedback."
+        : "HOLD command: target is stationary. Press Play to finish reaching it, or Follow to resume tracking.";
+    }
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
     $("metric-contacts").textContent = String(data.obstacle_contact_steps);
     $("joint-values").textContent = data.q_rad.map(x => fmt(x, 2)).join(", ");
@@ -373,6 +419,13 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   for (const id of ["dx", "dy", "dz", "gain", "noise", "occlusion"]) {
     $(id).addEventListener("input", sliderText);
     $(id).addEventListener("change", async () => {
+      // Let learners issue target-centre commands while MuJoCo is following.
+      // Only the Play loop sends API updates, avoiding competing physics requests.
+      if (isFeedbackLab && playing) {
+        pendingConfiguration = config();
+        message("New user target queued; continuing real MuJoCo tracking.");
+        return;
+      }
       playing = false;
       $("play").textContent = "Play";
       await perform(() => request(endpoint + "/config", {
@@ -380,6 +433,29 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       }));
     });
   }
+  async function commandFollow(enabled) {
+    if (!isFeedbackLab) return;
+    // Serialize Follow/Hold against the outstanding physics request.
+    while (busy) await wait(35);
+    busy = true;
+    try {
+      const result = await request(endpoint + "/follow", {
+        method: "POST", body: JSON.stringify({enabled}),
+      });
+      render(result);
+      message(enabled
+        ? "FOLLOW accepted: robot tracking the moving simulated target. Change XYZ sliders to steer its centre."
+        : "HOLD accepted: the target marker is now frozen; the robot can finish reaching it.");
+    } catch (error) {
+      message("Robot command rejected: " + error.message);
+      return;
+    } finally {
+      busy = false;
+    }
+    if (enabled && !playing) $("play").click();
+  }
+  $("follow-start").addEventListener("click", () => commandFollow(true));
+  $("follow-hold").addEventListener("click", () => commandFollow(false));
   $("step").addEventListener("click", () =>
     perform(() => request(endpoint + "/step", {method: "POST", body: JSON.stringify({steps: 100})}))
   );
@@ -401,11 +477,20 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       if (busy) { await wait(80); continue; }
       busy = true;
       try {
+        if (pendingConfiguration) {
+          const update = pendingConfiguration;
+          pendingConfiguration = null;
+          render(await request(endpoint + "/config", {
+            method: "POST", body: JSON.stringify(update),
+          }));
+        }
         const result = await request(endpoint + "/step", {
           method: "POST", body: JSON.stringify({steps: 60}),
         });
         render(result);
-        if (result.success || result.stopped_on_contact) playing = false;
+        // An instantaneous goal hit must not stop continuous target tracking.
+        if ((result.success && !result.tracking_enabled) || result.stopped_on_contact)
+          playing = false;
       } catch (error) {
         playing = false; message(error.message);
       } finally { busy = false; }

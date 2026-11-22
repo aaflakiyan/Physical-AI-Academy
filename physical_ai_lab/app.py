@@ -7,7 +7,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
@@ -268,6 +268,22 @@ def ur10e_config(lesson: str, config: UR10eConfiguration):
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+class UR10eTargetTracking(BaseModel):
+    enabled: StrictBool
+
+
+@app.post("/api/ur10e/{lesson}/follow")
+def ur10e_follow(lesson: str, command: UR10eTargetTracking):
+    """Learner's explicit Follow/Hold command for Lab 01's moving site."""
+    if lesson not in SCENE_FILES:
+        raise HTTPException(status_code=404, detail="Unknown UR10e lesson")
+    if lesson != "01":
+        raise HTTPException(status_code=404, detail="Moving-target follow is a Lab 01 exercise")
+    with _scene_lock:
+        engine = ur10e_lab(lesson)
+        return _apply("ur10e01", engine, "set_target_tracking", command.enabled)
 
 
 @app.post("/api/ur10e/{lesson}/step")

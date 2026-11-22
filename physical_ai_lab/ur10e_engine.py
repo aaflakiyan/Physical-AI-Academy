@@ -136,6 +136,8 @@ class UR10eLab:
         self.waypoints: list[np.ndarray] = []
         self.waypoint_index = 0
         self.stopped_on_contact = False
+        self.tracking_enabled = False
+        self.tracking_start_time_s = 0.0
         self.reset(seed=seed)
 
     def _q(self) -> np.ndarray:
@@ -172,6 +174,8 @@ class UR10eLab:
         self.waypoints = []
         self.waypoint_index = 0
         self.stopped_on_contact = False
+        self.tracking_enabled = False
+        self.tracking_start_time_s = 0.0
         self.plan_state = {
             "planned": False,
             "reason": "Run the planner first" if self.lesson == "03" else "",
@@ -211,12 +215,65 @@ class UR10eLab:
         self.offset_m = new_offsets.copy()
         self.gain, self.noise_m, self.occlusion = new_gain, new_noise, new_occlusion
         self.target = self.home_tcp + self.offset_m
+        if self.tracking_enabled:
+            # A new slider command re-centres the active moving trajectory.
+            self.tracking_start_time_s = float(self.data.time)
+            self._update_moving_target()
         self.model.site_pos[self.target_site_id] = self.target
         self.mujoco.mj_forward(self.model, self.data)
         if self.lesson == "03":
             self.waypoints = []
             self.plan_state = {"planned": False, "reason": "Target changed. Replan."}
         return self.snapshot()
+
+    def set_target_tracking(self, enabled: bool) -> dict:
+        """Accept a learner command to follow/hold a *simulated marker*.
+
+        The target marker follows a bounded deterministic XYZ trajectory.
+        It is neither a simulated rigid object nor camera/VLM detection.
+        The UR10e joint commands still come from real MuJoCo state feedback.
+        """
+        if self.lesson != "01":
+            raise ValueError("Moving-target tracking is currently a Lab 01 exercise")
+        if not isinstance(enabled, bool):
+            raise ValueError("Tracking enabled must be a boolean")
+        self.tracking_enabled = enabled
+        if enabled:
+            self.tracking_start_time_s = float(self.data.time)
+            self._update_moving_target()
+        # When disabled, freeze the marker in place rather than teleporting.
+        self.model.site_pos[self.target_site_id] = self.target
+        self.mujoco.mj_forward(self.model, self.data)
+        return self.snapshot()
+
+    def _update_moving_target(self) -> None:
+        """Move only the simulated target site; never overwrite robot poses.
+
+        Time is measured in MuJoCo seconds. The small elliptical trajectory
+        remains inside the offset and height limits for the home pose.
+        """
+        if not self.tracking_enabled:
+            return
+        elapsed = float(self.data.time) - self.tracking_start_time_s
+        phase = 0.9 * elapsed  # radians per simulated second
+        # Relative to the selected target centre, move at most 4 cm in X/Y
+        # and 2 cm in Z.
+        movement = np.array([
+            0.04 * math.sin(phase),
+            0.02 * (1.0 - math.cos(phase)),
+            0.02 * math.sin(phase),
+        ], dtype=float)
+        # Keep the marker within the same bounded world-frame teaching
+        # workspace as the learner's manually entered target offset.
+        candidate = self.home_tcp + np.clip(
+            self.offset_m + movement, -0.18, 0.18
+        )
+        candidate[2] = max(0.12, candidate[2])
+        distance = float(np.linalg.norm(candidate))
+        if distance > 1.4:
+            candidate = candidate * (1.4 / distance)
+        self.target = candidate
+        self.model.site_pos[self.target_site_id] = candidate
 
     def _dls(self, error: np.ndarray, data=None, gain=None) -> np.ndarray:
         jac = self._jacobian(data)
@@ -325,6 +382,7 @@ class UR10eLab:
             raise ValueError("Create a collision-checked plan before running Lab 03")
         dt = float(self.model.opt.timestep)
         for _ in range(steps):
+            self._update_moving_target()
             if self._has_obstacle_contact():
                 self.contact_steps += 1
                 self.stopped_on_contact = True
@@ -357,6 +415,9 @@ class UR10eLab:
                         )
             self.mujoco.mj_step(self.model, self.data)
             self.ticks += 1
+        if self.tracking_enabled:
+            self._update_moving_target()
+            self.mujoco.mj_forward(self.model, self.data)
         return self.snapshot()
 
     def snapshot(self) -> dict:
@@ -382,6 +443,8 @@ class UR10eLab:
             "tcp_xyz_m": tcp.round(5).tolist(),
             "target_xyz_m": self.target.round(5).tolist(),
             "target_offset_xyz_m": self.offset_m.round(5).tolist(),
+            "tracking_enabled": self.tracking_enabled,
+            "target_source": "deterministic moving site (no perception)" if self.tracking_enabled else "learner-specified stationary site",
             "error_m": round(error, 5),
             "success": bool(error < SUCCESS_TOLERANCE_M),
             "time_s": round(float(self.data.time), 4),

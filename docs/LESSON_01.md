@@ -34,6 +34,21 @@ flowchart LR
 
 The lesson marks success only when true TCP position error is below **0.035 m (3.5 cm)**. This threshold is an *educational* tolerance, not an industrial UR10e accuracy claim. Some target changes may not converge; report that honestly.
 
+### New experiment — command the UR10e to follow a moving target
+
+A stationary reach does not demonstrate following a moving target. The browser's **Give the robot a command** panel now has two controls:
+
+- **Follow moving target:** sends `POST /api/ur10e/01/follow` with `{"enabled": true}`, then starts Play. The orange marker follows a bounded deterministic world-frame trajectory. The real MuJoCo TCP state drives six joint-position actuators through feedback control.
+- **Hold target:** sends `{"enabled": false}`, freezing the orange marker at its current location. The controller can continue moving towards the stationary goal. **Reset** disables following and resets the robot.
+
+While Follow is active, releasing an **XYZ target offset** slider moves the centre of the marker's path without resetting joint state or simulation time. The 3D view and error graph display measured MuJoCo state after every physics-step request.
+
+**Experiment:** Reset, set gain 2.5, press **Follow moving target**, and observe at least five simulated seconds. Check that the target, TCP and joint angles change, and record the tracking-error range. Press **Hold target**, then observe whether error decreases. Reset and repeat with gain 0 over the same simulated time as the negative control. A moving orange marker alone is not evidence that the robot is tracking it.
+
+The marker moves along a small deterministic curved path based on **MuJoCo simulation time**, with angular frequency 0.9 rad/s, no more than 4 cm horizontal and 2 cm vertical displacement, clipped to the teaching workspace. It is a **synthetic moving target site**, not a MuJoCo rigid object, camera measurement, trained detector, natural-language robot instruction, or actual physical UR10e.
+
+Success is evidence of **measured TCP movement towards a changing goal**, not guaranteed tracking within 3.5 cm at every instant. Record lag and periods of large error. The displayed 3.5 cm line remains a positional tolerance for instantaneous goal error, not continuous-tracking certification.
+
 ## 3. The controller, explained
 
 The position error is
