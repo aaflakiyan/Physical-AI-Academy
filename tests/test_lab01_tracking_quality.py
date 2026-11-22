@@ -114,3 +114,30 @@ def test_fixed_target_feedback_reduces_position_error_vs_zero_gain():
         f"Feedback did not beat no-feedback baseline: "
         f"control {controlled_error:.3f} m, zero gain {negative_control_error:.3f} m"
     )
+
+
+@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None,
+                    reason="Requires actual MuJoCo six-joint physics")
+def test_following_moving_target_beats_open_loop_no_feedback():
+    from physical_ai_lab.ur10e_engine import UR10eLab
+
+    def measured_errors(gain):
+        lab = UR10eLab("01", seed=42)
+        lab.configure(offsets_m=(0.07, 0, 0.04), gain=gain)
+        lab.set_target_tracking(True)
+        errors = []
+        for _ in range(18):
+            lab.step(100)
+            result = lab.snapshot()
+            assert result["tracking_enabled"]
+            assert np.isfinite(result["error_m"])
+            errors.append(result["error_m"])
+        return np.asarray(errors)
+
+    feedback = measured_errors(2.5)
+    zero_gain = measured_errors(0)
+    # Compare identical seeded target paths over equal MuJoCo duration.
+    assert feedback.mean() < zero_gain.mean() - 0.008, (
+        f"Moving target was not followed better than the zero-gain control: "
+        f"feedback mean {feedback.mean():.3f}, no-feedback mean {zero_gain.mean():.3f}"
+    )
