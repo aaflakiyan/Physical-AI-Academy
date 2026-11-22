@@ -6,6 +6,7 @@ and the software OpenGL backend provided by the Docker image.
 from __future__ import annotations
 
 from io import BytesIO
+import os
 from pathlib import Path
 import importlib.util
 from threading import RLock
@@ -58,8 +59,10 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         assert "source.split(" in js
 
 
-@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None,
-                    reason="Requires actual MuJoCo and CPU offscreen renderer")
+@pytest.mark.skipif(
+    importlib.util.find_spec("mujoco") is None or os.environ.get("MUJOCO_GL") != "osmesa",
+    reason="Actual RGB camera test requires the Docker CPU/OSMesa rendering environment",
+)
 def test_real_mujoco_renders_its_object_and_pixels_change_when_jogged():
     from physical_ai_lab.ur10e_engine import UR10eLab
     from physical_ai_lab.ur10e_camera import render_camera_jpeg, close_renderers
