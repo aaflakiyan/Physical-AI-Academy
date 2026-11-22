@@ -152,6 +152,23 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   const stateCtx = stateCanvas && stateCanvas.getContext("2d");
   let orbitAzimuth = -0.85, orbitElevation = 0.48, orbitZoom = 1.15;
   let lastPointer = null;
+  // Only samples returned by MuJoCo API, not interpolated/fabricated paths.
+  let measuredTargetTrail = [], measuredTcpTrail = [];
+  let lastTrailTime = -1, trailActive = false;
+  function captureMeasuredTrail(data) {
+    if (data.time_s < lastTrailTime) {
+      measuredTargetTrail = []; measuredTcpTrail = []; trailActive = false;
+    }
+    if (data.tracking_enabled) trailActive = true;
+    if (trailActive && data.time_s !== lastTrailTime) {
+      measuredTargetTrail.push(data.target_xyz_m.slice());
+      measuredTcpTrail.push(data.tcp_xyz_m.slice());
+      if (measuredTargetTrail.length > 180) measuredTargetTrail.shift();
+      if (measuredTcpTrail.length > 180) measuredTcpTrail.shift();
+    }
+    lastTrailTime = data.time_s;
+  }
+
   function drawStateView(data) {
     if (!stateCtx || !data || !Array.isArray(data.links_xyz_m)) return;
     const w = stateCanvas.clientWidth || 800, h = stateCanvas.clientHeight || 450;
@@ -206,6 +223,17 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     text("X", [.32, 0, 0], "#9a3936");
     text("Y", [0, .32, 0], "#1a665c");
     text("Z", [0, 0, .32], "#385c92");
+    function drawMeasuredTrace(samples, color) {
+      if (samples.length < 2) return;
+      ctx.beginPath();
+      samples.forEach((point, i) => {
+        const p = project(point);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      });
+      ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+    }
+    drawMeasuredTrace(measuredTargetTrail, "#e27e39");
+    drawMeasuredTrace(measuredTcpTrail, "#159681");
     for (let i = 1; i < pts.length; i++) {
       // A thick schematic link joins consecutive MuJoCo frame origins.
       line(pts[i - 1], pts[i], "#284f62", 19 - Math.min(i, 6) * 1.2);
@@ -220,6 +248,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     text("TCP", tcp, "#116a58", 11, 17);
     ctx.font = "12px system-ui"; ctx.fillStyle = "#3b6e7a";
     ctx.fillText("MEASURED MUJOCO STATE · METRES", 15, 23);
+    if (trailActive) ctx.fillText("Orange = target path   Teal = actual TCP path", 15, 43);
     ctx.fillText("Drag to orbit · Scroll to zoom", 15, h - 24);
   }
   if (stateCanvas && stateCtx) {
@@ -311,6 +340,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   window.addEventListener("resize", drawErrorPlot);
   function render(data) {
     state = data;
+    captureMeasuredTrail(data);
     drawStateView(data);
     recordMeasuredError(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
