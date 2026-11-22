@@ -19,6 +19,17 @@ from fastapi.testclient import TestClient
 from physical_ai_lab import app as app_module
 
 
+def test_cpu_camera_quality_presets_are_explicit_and_bounded():
+    from physical_ai_lab.ur10e_camera import QUALITY_PRESETS
+
+    assert QUALITY_PRESETS == {
+        "fast": (640, 360, 78),
+        "balanced": (960, 540, 88),
+        "sharp": (1280, 720, 92),
+    }
+    assert all(width / height == 16 / 9 for width, height, _ in QUALITY_PRESETS.values())
+
+
 def sample_jpeg() -> bytes:
     buffer = BytesIO()
     Image.new("RGB", (4, 4), (223, 120, 44)).save(buffer, format="JPEG")
@@ -85,6 +96,9 @@ def test_real_mujoco_renders_its_object_and_pixels_change_when_jogged():
 
     lab = UR10eLab("01", seed=42)
     assert lab.object_mocap_id >= 0
+    # Real TCP visual site is visible in RGB but changes no robot geometry.
+    assert lab.model.site_group[lab.tcp_site_id] == 0
+    assert lab.model.site_size[lab.tcp_site_id, 0] >= 0.018
     goal0 = lab.data.mocap_pos[lab.object_mocap_id].copy()
     first = render_camera_jpeg(lab, RLock())
     img0 = np.asarray(Image.open(BytesIO(first)).convert("RGB"))
