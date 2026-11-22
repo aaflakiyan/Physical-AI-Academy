@@ -141,3 +141,25 @@ def test_following_moving_target_beats_open_loop_no_feedback():
         f"Moving target was not followed better than the zero-gain control: "
         f"feedback mean {feedback.mean():.3f}, no-feedback mean {zero_gain.mean():.3f}"
     )
+
+
+@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None,
+                    reason="Requires real MuJoCo gravity and actuator dynamics")
+def test_gravity_does_not_cause_sustained_arm_collapse_with_zero_feedback():
+    from physical_ai_lab.ur10e_engine import UR10eLab
+
+    lab = UR10eLab("01", seed=42)
+    initial_q = lab._q().copy()
+    initial_tcp = lab.snapshot()["tcp_xyz_m"]
+    # Test position-servo holding under gravity, independent of target IK.
+    lab.configure(offsets_m=(0, 0, 0), gain=0)
+    for _ in range(20):
+        lab.step(100)
+    current = lab.snapshot()
+    assert np.max(np.abs(lab._q() - initial_q)) < 0.11, (
+        "UR10e joint servos sagged more than 0.11 rad under gravity"
+    )
+    assert abs(current["tcp_xyz_m"][2] - initial_tcp[2]) < 0.12, (
+        "UR10e TCP dropped more than 12 cm despite zero feedback setpoint hold"
+    )
+    np.testing.assert_allclose(lab.command_q, initial_q, atol=1e-8)
