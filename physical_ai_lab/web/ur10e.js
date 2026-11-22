@@ -63,7 +63,8 @@
     },
   };
   const codeSnippets = {
-    "01": `jac = self._jacobian(data)
+    "01": `# UR10eLab._dls(): convert TCP error to joint rates
+jac = self._jacobian(data)
 damping = 0.08
 velocity = jac.T @ np.linalg.solve(
     jac @ jac.T + damping**2 * np.eye(3),
@@ -89,6 +90,8 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-question").textContent = cfg.question;
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
+  $("math-fundamentals").hidden = !isFeedbackLab;
+  $("controller-walkthrough").hidden = !isFeedbackLab;
   $("lab01-story").hidden = !isFeedbackLab;
   $("lab01-steps").hidden = !isFeedbackLab;
   $("metric-contacts-panel").hidden = lesson !== "03";
@@ -449,6 +452,29 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       await perform(() => request(endpoint + "/config", {
         method: "POST", body: JSON.stringify(config()),
       }));
+      // A user jog is a real command, so resume the physics feedback loop
+      // even when the goal moves by only 1 cm (within the teaching tolerance).
+      if (isFeedbackLab && ["dx", "dy", "dz"].includes(id) && !playing) {
+        $("play").click();
+      }
+    });
+  }
+  // A 1 cm nudge updates the same bounded XYZ slider and API route.
+  // No direct manipulation of rendered geometry: only MuJoCo state can move it.
+  for (const control of document.querySelectorAll("[data-jog]")) {
+    control.addEventListener("click", () => {
+      const [axis, direction] = control.dataset.jog.split(":");
+      const slider = $(axis);
+      const next = Math.min(Number(slider.max), Math.max(
+        Number(slider.min), Number(slider.value) + Number(direction) * 0.01
+      ));
+      if (next === Number(slider.value)) {
+        message("Jog limit reached. Change direction or Reset.");
+        return;
+      }
+      slider.value = next.toFixed(2);
+      slider.dispatchEvent(new Event("input", {bubbles:true}));
+      slider.dispatchEvent(new Event("change", {bubbles:true}));
     });
   }
   async function commandFollow(enabled) {
@@ -507,7 +533,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
         });
         render(result);
         // An instantaneous goal hit must not stop continuous target tracking.
-        if ((result.success && !result.tracking_enabled) || result.stopped_on_contact)
+        // In Lab 01 Play stays live even inside the 3.5 cm success zone:
+        // otherwise a 1 cm goal jog would be ignored as "already reached".
+        // Learners pause deliberately; other labs preserve stop-on-success.
+        if (result.stopped_on_contact || (lesson !== "01" && result.success))
           playing = false;
       } catch (error) {
         playing = false; message(error.message);

@@ -16,7 +16,7 @@ The **green/teal point** is the measured tool-centre point (**TCP**), where a to
 
 1. **Follow:** press **Follow moving target**. The target moves along a known bounded path; the six-joint arm uses feedback to follow it. Play starts automatically.
 2. **Observe:** rotate the 3D scene and compare the **orange target path** with the **teal measured TCP path**. Watch simulation time, joint angles and TCP error (cm).
-3. **Change:** release an XYZ target-offset slider while Follow is active. This shifts the moving path's centre. Press **Hold target** to freeze the goal, letting the robot finish reaching it.
+3. **Jog:** use the **XYZ sliders or ±1 cm buttons directly beside the 3D robot**. They adjust the goal in world-frame metres, without resetting the running robot. Press **Hold target** to freeze the goal.
 4. **Test a failure:** press Reset, change gain from **2.5 to 0**, then follow again for the same simulated duration. Does the target move? Does the robot receive any correction?
 
 **Record:** initial/final TCP error, the error plot over time, simulated time and whether the robot's joint angles change. Compare conditions at equal *simulated* durations. Increasing gain can increase responsiveness but may also worsen oscillation or lag.
@@ -62,7 +62,23 @@ velocity = jac.T @ np.linalg.solve(
 return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)
 ```
 
-The controller converts those velocities into **bounded joint-position references** for six MuJoCo position actuators. Inside `UR10eLab.step()`, `self.mujoco.mj_step(self.model, self.data)` advances the actual rigid-body dynamics. The moving target position is updated using **MuJoCo simulation time**, not a pre-rendered video.
+The controller converts those velocities into **bounded, persistent joint-position references** (`self.command_q`) for six MuJoCo position actuators. It integrates the commanded velocity into the existing reference rather than rebuilding a new reference from a joint that may have sagged under gravity. The reference stays within joint limits and at most 0.14 rad from the measured joint angle (anti-windup bound). Inside `UR10eLab.step()`, `self.mujoco.mj_step(self.model, self.data)` advances actual rigid-body dynamics.
+
+**Compact full-loop pseudocode:**
+
+```text
+goal ← current user XYZ (or moving marker)
+tcp, q ← MuJoCo measured tool position and six joint angles
+error ← goal − tcp                               [metres]
+J ← MuJoCo site translational Jacobian           [3 × 6]
+dq ← clip(Jᵀ(JJᵀ + λ²I)⁻¹ k error, joint rates)  [rad/s]
+q_ref ← bounded(q_ref + dq × control_dt)          [radians]
+MuJoCo actuator controls ← q_ref
+mj_step(model, data)                             [advance physics]
+repeat and measure real TCP error
+```
+
+The browser contains the short pseudocode and a link to the [complete Python controller source](../physical_ai_lab/ur10e_engine.py). The moving target position is updated using **MuJoCo simulation time**, not a pre-rendered video.
 
 **Try in the source:** find `_jacobian()`, `_command()`, `step()` and `set_target_tracking()`. What changes if gain is zero? Which calls are robot-control decisions and which call advances physics?
 
@@ -92,3 +108,6 @@ These are *expected qualitative behaviours*, not measured success rates. The 3.5
 
 - [MuJoCo Python API](https://mujoco.readthedocs.io/en/4.0.1/python.html)
 - [Official UR10e source model — MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur10e)
+- [Modern Robotics — Jacobian and velocity kinematics (video)](https://modernrobotics.northwestern.edu/nu-gm-book-resource/velocity-kinematics-and-statics/)
+- [Modern Robotics — numerical inverse kinematics (video)](https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-2-numerical-inverse-kinematics-part-1-of-2/)
+- [YouTube — numerical inverse kinematics, Kevin Lynch and Frank Park](https://www.youtube.com/watch?v=VhUA0jf7tI8)

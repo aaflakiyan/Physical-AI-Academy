@@ -30,6 +30,8 @@ HOME_Q = np.array([-math.pi / 2, -math.pi / 2, math.pi / 2,
                    -math.pi / 2, -math.pi / 2, 0], dtype=float)
 INITIAL_OFFSET = np.array([0.10, 0.0, 0.06])
 MAX_Q_SPEED_RAD_S = 0.38
+# Servo setpoints must not follow a sagging measured joint position.
+MAX_SERVO_FOLLOWING_ERROR_RAD = 0.14
 SUCCESS_TOLERANCE_M = 0.035
 
 
@@ -162,7 +164,8 @@ class UR10eLab:
         self.rng = np.random.default_rng(self.seed)
         self.mujoco.mj_resetData(self.model, self.data)
         self.data.qpos[self.qpos_idx] = HOME_Q
-        self.data.ctrl[self.actuator_ids] = HOME_Q
+        self.command_q = np.clip(HOME_Q.copy(), self.ctrl_limits[:, 0], self.ctrl_limits[:, 1])
+        self.data.ctrl[self.actuator_ids] = self.command_q
         self.mujoco.mj_forward(self.model, self.data)
         self.home_tcp = self._tcp()
         self.target = self.home_tcp + self.offset_m
@@ -285,10 +288,29 @@ class UR10eLab:
         return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)
 
     def _command(self, dq: np.ndarray, control_dt: float) -> None:
-        desired_q = self._q() + dq * control_dt
-        self.data.ctrl[self.actuator_ids] = np.clip(
+        """Integrate bounded IK velocities into persistent servo references.
+
+        Previously the setpoint was rebuilt as measured_q + dq*dt at every
+        update. As the arm sagged under gravity the *command* sagged too,
+        producing an unstable-looking follower even for a fixed target.
+        Holding a persistent position reference avoids that positive drift.
+        """
+        if not np.all(np.isfinite(dq)) or not np.isfinite(control_dt):
+            raise ValueError("Non-finite UR10e joint command")
+        actual_q = self._q()
+        desired_q = self.command_q + np.clip(
+            dq, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S
+        ) * control_dt
+        # Bound setpoint-to-actual lag so a saturated joint cannot wind up
+        # an arbitrarily distant position command.
+        desired_q = np.clip(
+            desired_q, actual_q - MAX_SERVO_FOLLOWING_ERROR_RAD,
+            actual_q + MAX_SERVO_FOLLOWING_ERROR_RAD,
+        )
+        self.command_q = np.clip(
             desired_q, self.ctrl_limits[:, 0], self.ctrl_limits[:, 1]
         )
+        self.data.ctrl[self.actuator_ids] = self.command_q
 
     def _collision_at(self, q: np.ndarray, probe) -> bool:
         probe.qpos[self.qpos_idx] = q
@@ -431,6 +453,10 @@ class UR10eLab:
             "mesh_assets_verified": self.visual_meshes,
             "joint_names": list(JOINT_NAMES),
             "q_rad": self._q().round(5).tolist(),
+            "joint_reference_rad": self.command_q.round(5).tolist(),
+            "max_joint_following_error_rad": round(
+                float(np.max(np.abs(self._q() - self.command_q))), 5
+            ),
             # Positions measured from MuJoCo body transforms, for the
             # GPU-free 3-D teaching view when optional Studio is unavailable.
             # The drawing is schematic; the geometry is not a rendered mesh.
