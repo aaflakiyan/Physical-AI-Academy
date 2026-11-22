@@ -194,6 +194,12 @@ return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)</code></pre>
         <p class="quiet">The full file also contains target jogging (<code>_place_target</code>), measured Jacobians (<code>_jacobian</code>), persistent servo references (<code>_command</code>), state reset and evaluation (<code>snapshot</code>). Code above is excerpted from the working controller, not a separate runnable script.</p>
         <p><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener noreferrer">Browse the complete source and tests on GitHub</a></p>
       </section>
+      <section class="lesson-block code-study-other" id="code-study-other" hidden>
+        <h3>Working Python excerpt</h3>
+        <p>These are real source lines for this lab's measurement or planning experiment. Read the lesson explanation, run the simulation and compare the measured results.</p>
+        <pre><code id="code-other">Lesson-specific Python excerpt loads here.</code></pre>
+        <p><a href="/api/ur10e/01/controller.py" target="_blank" rel="noopener noreferrer">Open the full UR10e engine source</a></p>
+      </section>
       <details class="lesson-block controller-walkthrough" id="controller-walkthrough">
         <summary>Understand the entire control loop — short pseudocode</summary>
         <pre><code>RESET: place UR10e at home; keep joint references
