@@ -173,7 +173,8 @@ class UR10eLab:
         if self.object_mocap_id >= 0:
             self.data.mocap_pos[self.object_mocap_id] = self.target
         else:
-            self._place_target(self.target)
+            self.model.site_pos[self.target_site_id] = self.target
+        self.mujoco.mj_forward(self.model, self.data)
 
     def _q(self) -> np.ndarray:
         return np.asarray(self.data.qpos[self.qpos_idx], dtype=float).copy()
