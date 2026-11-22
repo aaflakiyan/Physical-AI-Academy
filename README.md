@@ -139,4 +139,4 @@ Docker is the supported reproducible starting route, particularly for Windows.
 
 </details>
 
-**Scope:** physics and feedback use the Menagerie UR10e mechanical model, but the teaching controller and simplified 3D browser geometry are not a manufacturer's safety-tested robot controller or CAD viewer. Later labs clearly distinguish synthetic observations, recorded trajectories, trained models and real-world results. A successful complete Docker/CI test is still required before claiming cross-platform validation.
+**Scope:** the default Lab 01 image is rendered by MuJoCo itself (verified Menagerie visual meshes when installed, otherwise MuJoCo collision shapes). The teaching controller, kinematically moved inspection object and optional schematic fallback are not a manufacturer's safety-tested physical robot controller, object detector or CAD model. Later labs clearly distinguish synthetic observations, recorded trajectories, trained models and real-world results. A successful complete Docker/CI test is still required before claiming cross-platform validation.
