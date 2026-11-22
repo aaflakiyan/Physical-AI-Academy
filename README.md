@@ -115,7 +115,7 @@ The real-world analogy is inspecting an item moving past a factory workstation. 
 | Image builds but Academy container stops / is unhealthy | Run `docker compose ps` and `docker compose logs --tail=100 academy`. Start it with `docker compose up -d` from the cloned repository, not by manually running the image. |
 | Port **8000** is occupied / browser says connection refused | Check `docker compose ps`, inspect `docker compose logs --tail=100 academy`, and stop old Uvicorn or another container already using port 8000. |
 | The robot is still | Click **Follow moving target** or Play. Ensure simulated time increases, gain is above zero, and joint positions change. Run the smoke command below. |
-| Browser 3D is blank | Inspect the Academy health status and reload. The default viewer uses WebGL2 with a Canvas fallback; try another modern browser if necessary. |
+| MuJoCo camera is blank or shows **Schematic fallback** | The actual image renderer failed. Check the error beneath the scene and the Docker build's OSMesa camera smoke test. Rebuild with `docker compose up -d --build`, then press **Retry real camera**. The fallback sketch is not the MuJoCo scene. |
 | Optional Studio `503` or port 8080 unavailable | Ignore Studio for Lab 01; the core course requires only port 8000. Developers can explicitly build with `docker compose build --build-arg INSTALL_STUDIO=1 academy`, then `docker compose up -d`. |
 
 **Keep any build failure evidence:** `docker compose --progress plain build academy` shows the actual failing Dockerfile step. A missing document in a test, a package-install error and a MuJoCo runtime error require different fixes; the last line `exit code: 1` cannot distinguish them.
