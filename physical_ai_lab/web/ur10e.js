@@ -63,17 +63,14 @@
     },
   };
   const codeSnippets = {
-    "01": `jac = self._jacobian(data)
+    "01": `# UR10eLab._dls(): convert TCP error to joint rates
+jac = self._jacobian(data)
+damping = 0.08
 velocity = jac.T @ np.linalg.solve(
-    jac @ jac.T + 0.08**2 * np.eye(3),
-    self.gain * error,
+    jac @ jac.T + damping**2 * np.eye(3),
+    float(self.gain if gain is None else gain) * error,
 )
-velocity = np.clip(velocity, -0.38, 0.38)
-# Persistent q_ref prevents the commanded pose sagging with gravity:
-self.command_q = np.clip(
-    self.command_q + velocity * control_dt, lower, upper
-)
-self.data.ctrl[self.actuator_ids] = self.command_q`,
+return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)`,
     "02": `observed = self.target.copy()
 if self.lesson == "02" and self.noise_m:
     observed += self.rng.normal(0, self.noise_m, 3)
