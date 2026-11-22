@@ -90,6 +90,8 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("lesson-question").textContent = cfg.question;
   $("lesson-intro").textContent = cfg.intro;
   $("feedback-visual").hidden = !isFeedbackLab;
+  $("math-fundamentals").hidden = !isFeedbackLab;
+  $("controller-walkthrough").hidden = !isFeedbackLab;
   $("lab01-story").hidden = !isFeedbackLab;
   $("lab01-steps").hidden = !isFeedbackLab;
   $("metric-contacts-panel").hidden = lesson !== "03";
