@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+/* System-font first: whole Academy remains usable fully offline. */
 :root{
  --ink:#1c3036;--mute:#61727a;--subtle:#899aa0;--line:#e3e9e8;--line-strong:#d5dfdc;
  --canvas:#f7f9f7;--paper:#fff;--soft:#eff5f2;--teal:#117e77;--teal-dark:#125d58;
