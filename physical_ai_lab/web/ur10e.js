@@ -867,6 +867,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
         await request(endpoint+"/config",{
           method:"POST",body:JSON.stringify(config())
         });
+        // Reset hides the old green estimate. Refresh the real camera even
+        // if the reset occurs while MuJoCo time is still at zero.
+        cameraDirty = true;
         render(await request(endpoint+"/reset",{method:"POST"}));
         $("lab02-preset-status").textContent=
           "Preset applied; MuJoCo reset to seed 42. σ="+
