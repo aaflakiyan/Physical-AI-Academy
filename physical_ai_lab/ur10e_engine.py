@@ -80,8 +80,20 @@ def collision_fallback_xml(lesson: str) -> str:
                       rgba="1 0.95 0.65 1", group="0")
     else:
         ET.SubElement(world, "site", name="academy_target", type="sphere",
-                      pos="0.3 -0.5 0.7", size="0.045",
+                      pos="0.3 -0.5 0.7", size="0.009" if lesson == "02" else "0.045",
                       rgba="0.97 0.38 0.1 0.85", group="0")
+    if lesson == "02":
+        # The two visual bodies never collide. Neither is a camera detection.
+        truth = ET.SubElement(world, "body", name="academy_truth_object",
+                              mocap="true", pos="0.3 -0.5 0.7")
+        ET.SubElement(truth, "geom", name="academy_truth_visual", type="box",
+                      size="0.035 0.035 0.035", rgba="0.98 0.43 0.16 1",
+                      contype="0", conaffinity="0", group="0")
+        seen = ET.SubElement(world, "body", name="academy_observed_marker",
+                             mocap="true", pos="0 0 -4")
+        ET.SubElement(seen, "geom", name="academy_observed_visual", type="sphere",
+                      size="0.018", rgba="0.10 0.85 0.76 0.95",
+                      contype="0", conaffinity="0", group="0")
     if lesson == "03":
         ET.SubElement(world, "geom", name="academy_obstacle",
                       type="box", pos="-0.55 -0.35 0.48",
@@ -123,6 +135,21 @@ class UR10eLab:
             self.object_mocap_id = int(self.model.body_mocapid[body_id])
             if self.object_mocap_id < 0:
                 raise ValueError("Lab 01 target object must be MuJoCo mocap-driven")
+        # Lab 02 visualises truth versus synthetic observation using real
+        # kinematic MuJoCo geoms; neither changes the UR10e dynamics.
+        self.truth_mocap_id = -1
+        self.observation_mocap_id = -1
+        if self.lesson == "02":
+            for name, attribute in (
+                ("academy_truth_object", "truth_mocap_id"),
+                ("academy_observed_marker", "observation_mocap_id"),
+            ):
+                body_id = mujoco.mj_name2id(
+                    self.model, mujoco.mjtObj.mjOBJ_BODY, name
+                )
+                if body_id < 0 or self.model.body_mocapid[body_id] < 0:
+                    raise ValueError(f"Lab 02 missing real MuJoCo mocap body {name}")
+                setattr(self, attribute, int(self.model.body_mocapid[body_id]))
         self.tcp_site_id = int(mujoco.mj_name2id(
             self.model, mujoco.mjtObj.mjOBJ_SITE, "attachment_site"
         ))
@@ -174,6 +201,8 @@ class UR10eLab:
             self.data.mocap_pos[self.object_mocap_id] = self.target
         else:
             self.model.site_pos[self.target_site_id] = self.target
+            if self.truth_mocap_id >= 0:
+                self.data.mocap_pos[self.truth_mocap_id] = self.target
         # During physics stepping mj_step itself updates the complete
         # kinematics/dynamics. Repeating mj_forward for the mocap target
         # on every substep needlessly doubles expensive CPU work.
@@ -210,6 +239,10 @@ class UR10eLab:
         self.ticks = 0
         self.observation_count = self.missed_observations = self.contact_steps = 0
         self.last_observation = None
+        if self.observation_mocap_id >= 0:
+            # Hidden marker means no noisy sample has been received yet.
+            self.data.mocap_pos[self.observation_mocap_id] = [0, 0, -4]
+            self.mujoco.mj_forward(self.model, self.data)
         self.waypoints = []
         self.waypoint_index = 0
         self.stopped_on_contact = False
@@ -267,12 +300,13 @@ class UR10eLab:
     def set_target_tracking(self, enabled: bool) -> dict:
         """Follow/hold a kinematic inspection object in actual MuJoCo.
 
-        The prop is visible MuJoCo rigid geometry but mocap-driven: there
-        is no object perception, physical conveyor or grasping in Lab 01.
-        The robot still acts through six simulated MuJoCo position servos.
+        The orange prop is mocap-driven in Labs 01 and 02: it is
+        a noncolliding kinematic object, not an image detection or grasp.
+        Lab 02 separately simulates noisy/missing Cartesian observations.
+        Both labs use the same six real MuJoCo position actuators.
         """
-        if self.lesson != "01":
-            raise ValueError("Moving-target tracking is currently a Lab 01 exercise")
+        if self.lesson not in ("01", "02"):
+            raise ValueError("Moving-target tracking is a Lab 01/02 exercise")
         if not isinstance(enabled, bool):
             raise ValueError("Tracking enabled must be a boolean")
         self.tracking_enabled = enabled
@@ -464,12 +498,18 @@ class UR10eLab:
                     if self.lesson == "02" and self.rng.random() < self.occlusion:
                         self.missed_observations += 1
                         self.last_observation = None
-                        self.data.ctrl[self.actuator_ids] = self._q()
+                        if self.observation_mocap_id >= 0:
+                            self.data.mocap_pos[self.observation_mocap_id] = [0, 0, -4]
+                        # Keep the last commanded servo reference under
+                        # gravity. No new perception or IK correction occurs.
+                        self.data.ctrl[self.actuator_ids] = self.command_q
                     else:
                         observed = self.target.copy()
                         if self.lesson == "02" and self.noise_m:
                             observed += self.rng.normal(0, self.noise_m, 3)
-                        self.last_observation = observed
+                        self.last_observation = observed.copy()
+                        if self.observation_mocap_id >= 0:
+                            self.data.mocap_pos[self.observation_mocap_id] = observed
                         self._command(
                             self._dls(observed - self._tcp()), 10 * dt
                         )
@@ -508,8 +548,20 @@ class UR10eLab:
             "target_xyz_m": self.target.round(5).tolist(),
             "target_offset_xyz_m": self.offset_m.round(5).tolist(),
             "tracking_enabled": self.tracking_enabled,
-            "target_source": "MuJoCo kinematic object (no perception)" if self.lesson == "01" else "synthetic target site",
-            "target_object_mocap": self.lesson == "01",
+            "target_source": (
+                "MuJoCo kinematic object (no perception)" if self.lesson == "01"
+                else "MuJoCo ground-truth object; synthetic Cartesian observations"
+                if self.lesson == "02" else "synthetic target site"
+            ),
+            "target_object_mocap": self.lesson in ("01", "02"),
+            "observation_source": "seeded synthetic Cartesian noise/dropout" if self.lesson == "02" else "exact goal",
+            "observation_valid": self.last_observation is not None,
+            "observation_error_m": (
+                None if self.last_observation is None else round(
+                    float(np.linalg.norm(self.last_observation - self.target)), 5
+                )
+            ),
+            "observations_received": self.observation_count - self.missed_observations,
             "error_m": round(error, 5),
             "success": bool(error < SUCCESS_TOLERANCE_M),
             "time_s": round(float(self.data.time), 4),
