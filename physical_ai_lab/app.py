@@ -75,6 +75,12 @@ def lab():
     return _lab
 
 
+@app.get("/course")
+def academy_course_home():
+    """Course syllabus: client-only filters and checklist, no simulator state changed."""
+    return FileResponse(WEB / "course.html")
+
+
 @app.get("/")
 def _ur10e_page():
     # Cross-origin isolation is needed when embedding threaded WebAssembly
