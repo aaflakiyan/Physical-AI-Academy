@@ -136,6 +136,40 @@ def evaluate() -> tuple[dict, bool]:
             "pixel_variation": round(float(img.std()), 2),
         }
     stage("05_real_cpu_mujoco_rgb_camera", rgb)
+
+    def image_perception():
+        from .ur10e_engine import UR10eLab
+        from .ur10e_camera import render_lab02_rgb_sensor, close_renderers
+        from .rgb_perception import describe_real_image
+
+        lab = UR10eLab("02", seed=42)
+        try:
+            rgb, camera_pos, camera_rot, fovy, truth, height, stamp = (
+                render_lab02_rgb_sensor(lab, RLock())
+            )
+            report = describe_real_image(
+                rgb, camera_pos, camera_rot, fovy, height, truth, stamp
+            )
+            detected = report["detection"]
+            return {
+                "passed": bool(detected is not None
+                               and report["localisation_error_m"] is not None
+                               and report["localisation_error_m"] < 0.4),
+                "named_camera": report["camera_name"],
+                "pixel_centroid": (
+                    detected["centroid_uv_px"] if detected else None
+                ),
+                "segmented_pixel_count": (
+                    detected["pixel_count"] if detected else 0
+                ),
+                "estimated_xyz_m": report["estimated_target_xyz_m"],
+                "localisation_error_m": report["localisation_error_m"],
+                "details": report["detail"],
+            }
+        finally:
+            close_renderers()
+
+    stage("06_fixed_rgb_camera_and_real_pixel_detection", image_perception)
     return results, valid
 
 

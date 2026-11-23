@@ -709,7 +709,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       "Select Missing · 100%, press Follow, and inspect received/missed counts and true tracking error."],
     compare: ["Measure, don't guess",
       "Use the recorded experiment notebook. The error metric is computed from the robot's true TCP, not from the corrupted observations.",
-      "Run each preset for the same simulated time after Reset. Record Clean first, then one degraded condition."]
+      "Run each preset for the same simulated time after Reset. Record Clean first, then one degraded condition."],
+    camera: ["Build a real RGB perception pipeline",
+      "A fixed MuJoCo camera produces pixels. A colour threshold detects the orange box. A calibrated ray intersects an assumed-height plane to estimate XYZ.",
+      "Go to the RGB camera workshop under the real 3D viewer. Press Capture & detect, then jog Z and capture again. Watch 3D localisation error grow when the height assumption fails."]
   };
   const perceptionPresets = {
     clean:{noise:0, loss:0}, mild:{noise:0.01, loss:0},
@@ -731,6 +734,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("lab02-stage-description").textContent=stage[1];
     $("lab02-stage-task").textContent=stage[2];
     $("lab02-notebook").hidden=name!=="compare";
+    if (name==="camera") {
+      $("lab02-rgb-workshop").scrollIntoView({behavior:"smooth",block:"center"});
+    }
   }
   document.querySelectorAll("[data-lab02-step]").forEach(button => {
     button.addEventListener("click",()=>lab02Stage(button.dataset.lab02Step));
@@ -884,6 +890,54 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     });
   }
   if(isPerceptionLab)lab02Stage("see");
+
+  // An independent IMAGE-BASED perception exercise: capture a real RGB
+  // frame from a named MuJoCo camera and process its pixels on the server.
+  // It does not replace the core Lab 02 synthetic XYZ feedback controller.
+  $("rgb-capture").addEventListener("click", async () => {
+    if (!isPerceptionLab) return;
+    const button = $("rgb-capture");
+    button.disabled = true;
+    $("rgb-status").textContent = "Rendering the fixed MuJoCo RGB camera and detecting orange pixels…";
+    try {
+      const report = await request(endpoint + "/rgb-inspect");
+      if (!report.uses_rgb_pixels || !report.rgb_jpeg_base64)
+        throw Error("The camera returned no real RGB image");
+      const picture = $("rgb-photo");
+      const mask = $("rgb-mask");
+      picture.src = "data:image/jpeg;base64," + report.rgb_jpeg_base64;
+      mask.src = "data:image/png;base64," + report.segmentation_png_base64;
+      picture.hidden = false;
+      mask.hidden = false;
+      $("rgb-photo-empty").hidden = true;
+      $("rgb-mask-empty").hidden = true;
+      const detection = report.detection;
+      $("rgb-uv").textContent = detection
+        ? detection.centroid_uv_px.map(v => Number(v).toFixed(1)).join(", ") + " px"
+        : "Not detected";
+      $("rgb-count").textContent = detection
+        ? String(detection.pixel_count) + " pixels" : "0";
+      $("rgb-xyz").textContent = report.estimated_target_xyz_m
+        ? report.estimated_target_xyz_m.map(v => Number(v).toFixed(3)).join(", ")
+        : "Unknown";
+      $("rgb-error").textContent = report.localisation_error_m !== null
+        ? (100 * report.localisation_error_m).toFixed(2) + " cm" : "Not measurable";
+      $("rgb-plane").textContent =
+        "Assumed target plane Z = " + report.assumed_plane_z_m.toFixed(3) +
+        " m. The detector uses RGB pixels only; the simulator's true XYZ is used only for evaluation. " +
+        "Moving the target along Z violates this plane assumption.";
+      $("rgb-status").textContent =
+        (report.status === "detected" ? "Detected" : "No detection") +
+        " · MuJoCo simulation time " + report.simulation_time_s.toFixed(2) +
+        " s (snapshot, not a live camera stream). " + report.detail;
+    } catch (error) {
+      $("rgb-status").textContent =
+        "Real MuJoCo RGB perception unavailable: " + error.message +
+        ". The rest of Lab 02 and the UR10e remain usable.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   function sliderText() {
     for (const id of ["dx", "dy", "dz"]) {

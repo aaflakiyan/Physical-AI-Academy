@@ -50,11 +50,17 @@ deviation `σ` (metres), and optional missed observations. The robot
 uses the noisy estimate, while the evaluator measures error against
 MuJoCo truth.
 
-**Important:** this is **synthetic Cartesian observation noise**, not
-a detector operating on MuJoCo camera frames. The Academy's older
-2D image-vision exercise is preserved at `/legacy/lab02`. Rendering
-a physical camera and comparing detections is a separate, testable
-upgrade.
+**Two deliberately separate perception exercises:** the main UR10e
+feedback loop uses **synthetic Cartesian observation noise**. Lab 02 now
+also offers a real **MuJoCo fixed RGB camera** at
+`academy_rgb_camera`: click **Capture & detect** to render real pixels,
+threshold the orange object's colour, measure a pixel centroid and
+intersect the camera ray with an explicitly assumed target-height plane.
+The RGB result is evaluated against simulator truth but **does not yet
+replace the controller's noisy XYZ input**. This avoids confusing a
+successful colour detector with a validated image-driven policy.
+The original synthetic image projection/segmentation exercise is
+preserved at `/legacy/lab02`.
 
 **Try:** compare noise `σ=0`, `0.01` and `0.03` m at the same target
 and seed. With 100% missing observations the controller must hold

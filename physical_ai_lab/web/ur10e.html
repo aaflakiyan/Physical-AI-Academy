@@ -101,6 +101,46 @@
         <canvas id="observation-error-plot" width="640" height="148" role="img"
           aria-label="Plot of the latest non-dropped synthetic observation error against MuJoCo simulation time"></canvas>
         <p class="quiet">The green marker is a seeded Cartesian observation, not an image detector. Its observation-error metric is evaluated against truth at the sample time; the marker can lag a moving target between samples. When observation is lost, it disappears and the robot keeps its previous servo reference.</p>
+        <section class="rgb-camera-workshop" id="lab02-rgb-workshop" aria-labelledby="rgb-workshop-title">
+          <div class="rgb-workshop-head">
+            <div>
+              <span class="eyebrow">REAL RGB CAMERA · IMAGE PERCEPTION</span>
+              <h3 id="rgb-workshop-title">Make MuJoCo take a picture.</h3>
+              <p>Capture pixels from a fixed camera inside the MuJoCo scene, detect the orange object, and convert the pixel centre into metres using a known-height plane.</p>
+            </div>
+            <button type="button" class="btn primary" id="rgb-capture">Capture &amp; detect</button>
+          </div>
+          <div class="rgb-pipeline" aria-label="Image perception pipeline">
+            <span>MJCF camera</span><i>→</i><span>Real RGB pixels</span><i>→</i><span>Colour mask</span><i>→</i><span>Centroid (u, v)</span><i>→</i><span>Ray + known plane</span><i>→</i><span>XYZ estimate</span>
+          </div>
+          <details class="rgb-tutorial-note">
+            <summary>How does one RGB pixel become a world position?</summary>
+            <p>MuJoCo's fixed camera looks along local −Z. A pixel (u,v), the camera vertical field of view and image size define a ray; the calibrated camera pose rotates that ray into the world frame. A single RGB image provides <strong>no unique depth</strong>, so this lab intersects the ray with a fixed known-height plane. Jog the object up in Z to see this assumption fail.</p>
+            <p><code>f = (height/2) / tan(fovy/2)</code> · <code>ray_camera = [(u-cx)/f, -(v-cy)/f, -1]</code> · <code>point = C + t × (R @ ray_camera)</code></p>
+          </details>
+          <p class="quiet" id="rgb-status" role="status">Press Capture to run the actual MuJoCo RGB camera and pixel detector. This diagnostic does not command the robot.</p>
+          <div class="rgb-two-views">
+            <figure>
+              <div class="rgb-photo-shell"><img id="rgb-photo" alt="RGB pixels from the real MuJoCo fixed overhead camera" hidden/><span id="rgb-photo-empty">Awaiting MuJoCo camera image</span></div>
+              <figcaption><strong>01 · Camera frame</strong><span>RGB pixels, 640 × 360</span></figcaption>
+            </figure>
+            <figure>
+              <div class="rgb-photo-shell"><img id="rgb-mask" alt="Colour-threshold segmentation mask with detected orange object bounding box and pixel centroid" hidden/><span id="rgb-mask-empty">Awaiting segmentation mask</span></div>
+              <figcaption><strong>02 · Colour detection</strong><span>Orange mask + pixel centroid</span></figcaption>
+            </figure>
+          </div>
+          <div class="rgb-measurements">
+            <div><small>Centroid (u, v)</small><strong id="rgb-uv">—</strong></div>
+            <div><small>Detected pixels</small><strong id="rgb-count">—</strong></div>
+            <div><small>Estimated XYZ (m)</small><strong id="rgb-xyz">—</strong></div>
+            <div><small>Localisation error</small><strong id="rgb-error">—</strong></div>
+          </div>
+          <p class="rgb-plane-note" id="rgb-plane">Depth assumption: calibrated fixed target-height plane. Jogging the object up or down will introduce estimation error, even when detection succeeds.</p>
+          <div class="rgb-source-links">
+            <a href="/api/ur10e/02/rgb-perception.py" target="_blank" rel="noopener noreferrer">View the complete working RGB detector</a>
+            <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/models/ur10e/academy_vision.xml" target="_blank" rel="noopener noreferrer">See the MuJoCo camera XML</a>
+          </div>
+        </section>
       </section>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
         <div><strong>Give the robot a command</strong><p id="follow-description">Track the orange MuJoCo inspection object. Its motion is commanded; this exercise does not use an image detector or a grasp.</p></div>
@@ -146,6 +186,7 @@
           <button class="guided-tab" data-lab02-step="noise" aria-pressed="false" type="button"><b>02</b> Add noise</button>
           <button class="guided-tab" data-lab02-step="drop" aria-pressed="false" type="button"><b>03</b> Lose data</button>
           <button class="guided-tab" data-lab02-step="compare" aria-pressed="false" type="button"><b>04</b> Compare</button>
+          <button class="guided-tab" data-lab02-step="camera" aria-pressed="false" type="button"><b>05</b> RGB camera</button>
         </div>
         <div class="guided-content" aria-live="polite">
           <strong id="lab02-stage-title">Start with a perfectly observed target</strong>

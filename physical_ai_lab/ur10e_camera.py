@@ -84,6 +84,62 @@ def render_camera_jpeg(lab, scene_lock: RLock, *,
     return destination.getvalue()
 
 
+
+def render_lab02_rgb_sensor(lab, scene_lock: RLock):
+    """Capture pixels from the named MuJoCo camera using the EXISTING renderer.
+
+    Call only on the same single-thread OpenGL executor as render_camera_jpeg.
+    A second GL context/Renderer is deliberately NOT created when the Lab 02
+    overview has already initialised its renderer. The result includes the
+    fixed camera pose and the world-frame target for evaluation only.
+    """
+    if lab.lesson != "02":
+        raise ValueError("The image-perception camera belongs to Lab 02")
+    import mujoco
+
+    with scene_lock:
+        camera_id = mujoco.mj_name2id(
+            lab.model, mujoco.mjtObj.mjOBJ_CAMERA, "academy_rgb_camera"
+        )
+        if camera_id < 0:
+            raise MuJoCoRenderUnavailable("Lab 02 RGB camera missing in MJCF")
+        key = lab.lesson
+        cached = _RENDERERS.get(key)
+        if cached is None or cached[0] is not lab.model:
+            if cached is not None:
+                cached[1].close()
+            try:
+                renderer = mujoco.Renderer(lab.model, height=_HEIGHT, width=_WIDTH)
+            except Exception as exc:
+                raise MuJoCoRenderUnavailable(
+                    f"MuJoCo OSMesa camera unavailable: {exc}"
+                ) from exc
+            _RENDERERS[key] = (lab.model, renderer)
+        renderer = _RENDERERS[key][1]
+        try:
+            renderer.update_scene(lab.data, camera="academy_rgb_camera")
+            rgb = renderer.render().copy()
+        except Exception as exc:
+            raise MuJoCoRenderUnavailable(
+                f"MuJoCo named RGB camera failed: {exc}"
+            ) from exc
+
+        pose = lab.data.cam_xpos[camera_id].copy()
+        rotation = lab.data.cam_xmat[camera_id].reshape(3, 3).copy()
+        fovy = float(lab.model.cam_fovy[camera_id])
+        truth = lab.target.copy()  # evaluator ONLY, never an input to detection
+        # A known, calibrated reference plane established at the home pose.
+        # Moving the target along Z intentionally violates this assumption.
+        plane_z = float(lab.home_tcp[2] + 0.06)
+        stamp = float(lab.data.time)
+
+    if rgb.shape != (_HEIGHT, _WIDTH, 3):
+        raise MuJoCoRenderUnavailable(
+            f"RGB camera produced unexpected pixel shape {rgb.shape!r}"
+        )
+    return rgb, pose, rotation, fovy, truth, plane_z, stamp
+
+
 def close_renderers() -> None:
     """Call on the SAME renderer worker thread during application shutdown."""
     while _RENDERERS:
