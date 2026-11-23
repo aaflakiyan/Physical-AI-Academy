@@ -42,7 +42,7 @@
       </div>
       <div class="viewer-footer"><span id="viewer-message" role="status">Loading MuJoCo's real camera image…</span>
       <button id="retry-camera" class="camera-retry" type="button" hidden>Retry real camera</button>
-      <span class="scene-legend"><b class="legend-target"></b> Target <b class="legend-tcp"></b> Measured robot TCP</span></div>
+      <span class="scene-legend" id="scene-legend"><b class="legend-target"></b> Target <b class="legend-tcp"></b> Measured robot TCP</span></div>
       <details class="studio-advanced" id="studio-advanced">
         <summary>Advanced: official MuJoCo Studio mesh viewer (optional)</summary>
         <div class="viewer-placeholder" id="viewer-placeholder">
@@ -54,7 +54,7 @@
       </div>
       <div class="controls jog-controls" id="jog-controls">
         <h3>Jog the goal</h3>
-        <p class="quiet">Move the orange MuJoCo inspection object in world-frame XYZ relative to the robot's starting TCP. Buttons nudge by 1 cm; the real simulated robot should respond to the changing goal.</p>
+        <p class="quiet" id="jog-description">Move the orange MuJoCo inspection object in world-frame XYZ relative to the robot's starting TCP. Buttons nudge by 1 cm; the real simulated robot should respond to the changing goal.</p>
         <label for="dx">Target X offset <output id="dx-out">+0.10 m</output></label>
         <input id="dx" type="range" min="-0.18" max="0.18" value="0.10" step="0.01">
         <label for="dy">Target Y offset <output id="dy-out">0.00 m</output></label>
@@ -103,7 +103,7 @@
         <p class="quiet">The green marker is created from seeded Cartesian Gaussian noise, not an image detector. When an observation is lost, the green marker disappears and the robot retains its previous motor reference.</p>
       </section>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
-        <div><strong>Give the robot a command</strong><p>Track the orange MuJoCo inspection object. Its path is deliberately commanded; Lab 01 does not use an object detector or a grasp.</p></div>
+        <div><strong>Give the robot a command</strong><p id="follow-description">Track the orange MuJoCo inspection object. Its motion is commanded; this exercise does not use an image detector or a grasp.</p></div>
         <div class="follow-actions">
           <button id="follow-start" type="button" class="btn primary">Follow moving target</button>
           <button id="follow-hold" type="button" class="btn outline" disabled>Hold target</button>
