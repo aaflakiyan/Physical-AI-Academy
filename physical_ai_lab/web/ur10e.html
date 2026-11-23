@@ -142,27 +142,19 @@
           <p id="notebook-summary" class="notebook-summary" role="status">The table stores only measurements you explicitly record; it does not score a run automatically.</p>
         </div>
       </section>
-      <section class="lesson-fast-track" id="lesson-fast-track">
-        <span class="eyebrow">START HERE · ONE SHORT EXPERIMENT</span>
-        <h3>Make the robot follow the orange object</h3>
-        <p>Observe a genuine six-joint MuJoCo robot. Learn <strong>position error</strong>, <strong>Jacobians</strong>, <strong>damped inverse kinematics</strong> and <strong>feedback control</strong> by changing one goal.</p>
-        <div class="fast-track-steps" aria-label="Four actions to complete the exercise">
-          <span><b>1</b> Follow</span>
-          <span><b>2</b> Jog the goal</span>
-          <span><b>3</b> Compare error</span>
-          <span><b>4</b> Try gain = 0</span>
-        </div>
-        <a href="#jog-controls">Find the XYZ controls beside the scene</a>
-      </section>
-            <div class="lab01-story" id="lab01-story">
+      <details class="lesson-context" id="lesson-fast-track">
+        <summary>What is simulated, and what is real?</summary>
+        <p>The six-joint UR10e model follows MuJoCo rigid-body physics. The orange goal is a kinematic MuJoCo prop supplied directly to the controller, not a camera detection, conveyor or grasped object. The measured TCP and error come from the simulation state.</p>
+      </details>
+      <details class="lesson-context lab01-story" id="lab01-story">
+        <summary>Why this matters on a production line</summary>
         <span class="eyebrow">REAL-WORLD MOTIVATION</span>
-        <p>Imagine a UR10e tracking an inspection point on a moving item. The robot must measure its tool position and continually correct the gap to the goal.</p>
-        <p class="quiet">This lab supplies a synthetic target position directly. It does not detect real parts, operate a conveyor, grasp objects or connect to hardware.</p>
-      </div>
-      <div class="lab01-steps" id="lab01-steps">
-        <strong>Run the comparison</strong>
-        <ol><li>With gain 2.5, press <b>Follow moving target</b>.</li><li>Jog XYZ and watch <b>TCP error (cm)</b> and the graph.</li><li>Press <b>Hold target</b>; see whether error settles.</li><li><b>Reset</b>, set gain to 0 and repeat for a comparable simulation duration.</li></ol>
-      </div>
+        <p>Imagine a UR10e inspecting a point on a moving item. The robot has to measure its tool location and continually correct the gap to the goal. This experiment isolates that feedback skill without introducing perception errors or hardware.</p>
+      </details>
+      <details class="lesson-context lab01-steps" id="lab01-steps">
+        <summary>Full four-step exercise protocol</summary>
+        <ol><li>With gain 2.5, press <b>Follow moving target</b>.</li><li>Jog the XYZ goal and watch measured TCP error.</li><li>Press <b>Hold target</b> and record when the error settles.</li><li><b>Reset</b>, change gain to 0 and repeat for the same simulated time.</li></ol>
+      </details>
       <div class="lesson-block"><h3>What you will learn</h3><p id="learning-goal">—</p></div>
       <section class="feedback-visual" id="feedback-visual" aria-label="Live Lab 01 controller feedback-loop diagram">
         <div class="feedback-title"><h3>The control loop</h3><span>Measured MuJoCo state · not an animation</span></div>
