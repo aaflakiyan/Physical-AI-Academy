@@ -214,3 +214,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #16a2
  .course-footer{justify-content:flex-start}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button,.lab-card,#review-fill{transition:none!important}}
+
+/* External pathways are explicitly optional and never block core experiments. */
+.further-paths{margin-top:55px}
+.further-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
+.further-card{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:1px solid #dde8e2;border-radius:11px;padding:19px;min-width:0;transition:border-color .15s,transform .15s}
+.further-card:hover{border-color:#a8cdbd;transform:translateY(-2px)}
+.further-number{font:800 10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.07em;color:#178477}
+.further-card strong{font-family:Manrope,system-ui,sans-serif;font-size:15px;letter-spacing:-.03em;margin:12px 0 7px;color:#284943}
+.further-card p{color:#778c84;font-size:12px;line-height:1.6;margin:0 0 15px;flex:1}
+.further-card>span:last-child{font-size:11px;font-weight:800;color:#198074}
+@media(max-width:790px){.further-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.further-grid{grid-template-columns:1fr}}
