@@ -133,6 +133,12 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("plan").hidden = lesson !== "03";
   $("follow-command").hidden = !isCameraLab;
   if (isPerceptionLab) {
+    $("scene-legend").textContent =
+      "Orange box: true MuJoCo object · Green sphere: synthetic observation · UR10e: simulated robot";
+    $("follow-description").textContent =
+      "The orange target moves in MuJoCo. The green marker shows a separately sampled noisy XYZ observation that guides the robot; missing samples provide no new goal.";
+    $("jog-description").textContent =
+      "Move the orange ground-truth object in world-frame XYZ; adjust noise or observation loss separately to change what the robot receives.";
     $("follow-start").textContent = "Follow with uncertain observations";
     $("follow-hold").textContent = "Hold true target";
     $("real-camera-label").textContent = "Actual MuJoCo RGB · truth (orange) / synthetic observation (green)";
