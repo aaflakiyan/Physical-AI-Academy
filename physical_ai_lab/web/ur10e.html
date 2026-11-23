@@ -97,10 +97,10 @@
           <span>Observation RMSE: <strong id="perception-rmse">—</strong></span>
           <span>Mean true TCP error: <strong id="perception-tracking-mean">—</strong></span>
         </div>
-        <div class="observation-plot-head"><strong>Synthetic observation error over time</strong><span>Metres → centimetres · gaps mean dropped samples</span></div>
+        <div class="observation-plot-head"><strong>Synthetic observation error over time</strong><span>Latest sample per API update · dropped samples are not interpolated</span></div>
         <canvas id="observation-error-plot" width="640" height="148" role="img"
           aria-label="Plot of the latest non-dropped synthetic observation error against MuJoCo simulation time"></canvas>
-        <p class="quiet">The green marker is created from seeded Cartesian Gaussian noise, not an image detector. When an observation is lost, the green marker disappears and the robot retains its previous motor reference.</p>
+        <p class="quiet">The green marker is a seeded Cartesian observation, not an image detector. Its observation-error metric is evaluated against truth at the sample time; the marker can lag a moving target between samples. When observation is lost, it disappears and the robot keeps its previous servo reference.</p>
       </section>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
         <div><strong>Give the robot a command</strong><p id="follow-description">Track the orange MuJoCo inspection object. Its motion is commanded; this exercise does not use an image detector or a grasp.</p></div>
@@ -283,7 +283,8 @@ return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)</code></pre>
         <div class="code-insight"><span class="code-insight-index">02</span><div><strong>Use only what was observed</strong><code>self._dls(observed - self._tcp())</code><small>Actual Jacobian control runs on the synthetic sensor estimate, not simulator truth.</small></div></div>
         <div class="code-insight"><span class="code-insight-index">03</span><div><strong>Evaluate against truth</strong><code>np.linalg.norm(self._tcp() - self.target)</code><small>Ground truth is allowed for scoring but never substituted for a missing sensor sample.</small></div></div>
         <p><a class="source-open" href="/api/ur10e/01/controller.py" target="_blank" rel="noopener noreferrer">Read the entire working UR10e controller</a></p>
-        <p class="quiet">Limitation: this lesson does not train a neural network or process pixels. A real perception pipeline additionally needs camera calibration, projection, detection, timestamps, confidence and frame transformations. Those are separate experiments.</p>
+        <p class="quiet">Limitation: this core experiment does not process image pixels or train a neural network. A real perception pipeline additionally needs camera calibration, projection, detection, timestamps and frame transformations.</p>
+        <p><a href="/legacy/lab02">Optional next exercise: pixel-based RGB colour segmentation and camera calibration</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_02.md" target="_blank" rel="noopener noreferrer">Complete Lab 02 theory and troubleshooting</a></p>
       </section>
       <section class="lesson-block code-study-other" id="code-study-other" hidden>
         <h3>Working Python excerpt</h3>
