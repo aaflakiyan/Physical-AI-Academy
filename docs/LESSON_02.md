@@ -180,7 +180,7 @@ python -m pytest -q
 python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000/lab02**. Run the robot with vision enabled and compare the orange *true* target marker with the blue dashed *camera estimate*. The estimate is computed from pixels, while the true position is exposed only to the visualisation and evaluator. You can return to Lab 01 at the root URL.
+Open **http://127.0.0.1:8000/legacy/lab02** for this archived pixel-level exercise. Run the robot with vision enabled and compare the orange *true* target marker with the blue dashed *camera estimate*. The estimate is computed from pixels, while the true position is exposed only to the visualisation and evaluator. You can return to Lab 01 at the root URL.
 
 ## The real data path
 
