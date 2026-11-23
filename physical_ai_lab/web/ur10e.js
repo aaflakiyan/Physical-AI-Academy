@@ -597,6 +597,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("guided-step-title").textContent = stage.title;
     $("guided-step-description").textContent = stage.description;
     $("guided-step-task").textContent = stage.task;
+    // Keep first steps short: expose the real measurement notebook only
+    // when learners reach the comparison experiment.
+    $("experiment-notebook").hidden = id !== "measure";
   }
   document.querySelectorAll("[data-guided-step]").forEach(button => {
     button.addEventListener("click", () => showGuide(button.dataset.guidedStep));
