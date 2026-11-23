@@ -173,6 +173,28 @@ def test_lab02_noise_is_observable_and_full_dropout_has_no_new_ik():
     assert np.linalg.norm(missing.target - start_goal) > 0.001
 
 
+@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None,
+                    reason="Requires real MuJoCo joint actuators")
+def test_dropout_after_real_observation_keeps_previous_motor_reference():
+    from physical_ai_lab.ur10e_engine import UR10eLab
+
+    lab = UR10eLab("02", seed=42)
+    lab.configure(offsets_m=(0.12, 0, 0.06), noise_m=0, occlusion=0)
+    for _ in range(2):
+        lab.step(100)
+    assert lab.snapshot()["observations_received"] > 0
+    reference = lab.command_q.copy()
+    lab.configure(occlusion=1.0)
+    for _ in range(2):
+        lab.step(100)
+    lost = lab.snapshot()
+    assert lost["last_observation_xyz_m"] is None
+    assert not lost["observation_valid"]
+    np.testing.assert_allclose(lab.command_q, reference, atol=1e-9)
+    np.testing.assert_allclose(lab.data.ctrl[lab.actuator_ids],
+                               reference, atol=1e-9)
+
+
 @pytest.mark.skipif(importlib.util.find_spec("mujoco") is None
                     or os.environ.get("MUJOCO_GL") != "osmesa",
                     reason="Needs real MuJoCo software OpenGL camera")
