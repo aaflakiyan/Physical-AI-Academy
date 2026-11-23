@@ -4,6 +4,8 @@
 
 **Learn robotics by making a real UR10e *model* move in MuJoCo.** Start with feedback control, then build towards perception, planning, robot learning and Physical AI. All 15 lessons are accessible from the table below. **Use the `main` branch.**
 
+**Explore the new interactive course:** after starting Docker, open **[http://localhost:8000/course](http://localhost:8000/course)** for a searchable, four-chapter map of all 15 existing labs, accurate experiment labels and an optional manual review checklist. **[http://localhost:8000/](http://localhost:8000/)** still opens the working MuJoCo Lab 01 directly. The syllabus never replaces or reimplements the simulator.
+
 ## Start from zero — one installation
 
 **You need:** [Git](https://git-scm.com/downloads) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS), or Docker Engine with the Compose plugin (Linux). **No local Python, `pip install`, MuJoCo installation, GPU, paid service or physical robot is needed** for the Docker course.
@@ -43,9 +45,9 @@ docker compose ps
 
 Docker Compose starts the **academy** container automatically. `docker compose ps` should show it as **Up**, eventually **healthy**. Docker Desktop should show the same running container; if it is stopped, use `docker compose up -d` in the repository rather than separately launching the image with different port settings.
 
-### 4. Open and follow Lab 01
+### 4. Open the course and run Lab 01
 
-Visit **[http://localhost:8000/](http://localhost:8000/)** on the same computer. Press **Follow moving target**, use the **XYZ sliders or ±1 cm goal-jog buttons beside the 3D robot**, compare the measured TCP error with gain 2.5 and gain 0, then press **Hold target**. The real MuJoCo scene, goal jog, short annotated controller excerpts and link to the complete working Python source appear together.
+Open **[http://localhost:8000/course](http://localhost:8000/course)** for the course learning path, then select **Lab 01** (or open **[http://localhost:8000/](http://localhost:8000/)** directly). Follow the four guided experiment stages: **Observe → Predict → Explain → Compare**. Press **Follow moving target**, jog the goal with XYZ controls beside the real MuJoCo scene, and record the measured TCP error twice (gain 2.5 and gain 0) at comparable simulation times. Each recorded value comes from the simulation API, not a mock score. The lesson also contains the three key equations, important real Python lines and a link to the complete controller.
 
 **Lab 01 visuals:** The camera uses the **last working MuJoCo offscreen renderer (640 × 360)**. A later experimental resolution switch caused rendering problems and has been removed. The visual quality is intentionally conservative to keep CPU-only rendering reliable. If the arm looks like simple cylinders, verified visual meshes may be missing. The code lesson still highlights the important real lines and links to the [complete source](physical_ai_lab/ur10e_engine.py).
 
