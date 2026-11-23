@@ -2,7 +2,15 @@
 
 **Learning goal:** control the same six-joint UR10e in MuJoCo while telling apart the *true target*, a *noisy observation* and the *measured robot tool position*. Evaluate the effect of lost observations without assuming that a simulated marker is a camera detector.
 
-**Prerequisites:** complete [Lab 01](LESSON_01.md), understand metres, radians and feedback. **Run:** follow the [README's one-time Docker setup](../README.md) and open [http://localhost:8000/lab02](http://localhost:8000/lab02). The whole core experiment runs on CPU without a physical UR10e, NVIDIA GPU, model download or paid service.
+**Prerequisites:** complete [Lab 01](LESSON_01.md), understand metres, radians and feedback. Start Docker Desktop, then in your Academy repository run:
+
+```bash
+git switch main
+git pull --ff-only
+docker compose up -d --build
+```
+
+Open [http://localhost:8000/lab02](http://localhost:8000/lab02). See the [README](../README.md) for the first-time installation. The core experiment runs entirely on CPU without a physical UR10e, NVIDIA GPU, model download or paid service.
 
 The earlier pixel-based Lab 02 is **preserved below**, with its original material and standalone interface at [http://localhost:8000/legacy/lab02](http://localhost:8000/legacy/lab02).
 
@@ -118,9 +126,10 @@ For each comparison, keep **the same starting pose, target offsets, gain, tracki
 - **Runs appear inconsistent:** compare the same seeded initial state, target offsets, trajectory and simulated time. Look at observation error and true TCP error separately.
 - **Performance is slow:** the real image comes from CPU OpenGL/OSMesa. The lesson does not require a GPU.
 
-Run the Lab 02 regression tests after updating:
+Run the single-command real MuJoCo diagnostic and the Lab 02 regression tests after updating:
 
 ```bash
+docker compose exec academy python -m physical_ai_lab.second_lab_check
 docker compose exec academy python -m pytest -q tests/test_lab02_perception_mujoco.py
 ```
 
