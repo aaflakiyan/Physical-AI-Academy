@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Learn Physical AI through 15 hands-on robotics labs. Start with a six-axis UR10e in CPU-only MuJoCo and build towards robot learning, planning and physical intelligence.">
+  <title>Learn Physical AI · Physical AI Academy</title>
+  <link rel="stylesheet" href="/static/course.css">
+  <script defer src="/static/course.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#curriculum">Skip to course content</a>
+<header class="topbar">
+  <a class="brand" href="/course" aria-label="Physical AI Academy course home">
+    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span>Physical AI <strong>Academy</strong></span>
+  </a>
+  <nav class="toplinks" aria-label="Main navigation">
+    <a class="active" href="/course" aria-current="page">Course</a>
+    <a href="/">Live lab</a>
+    <a href="/learn">Tools &amp; resources</a>
+    <a href="https://github.com/aaflakiyan/Physical-AI-Academy" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+  <a class="top-cta" href="/">Open MuJoCo lab <span aria-hidden="true">→</span></a>
+</header>
+
+<div class="course-shell">
+  <aside class="course-sidebar" aria-label="Course chapters">
+    <div class="sidebar-top">
+      <p class="micro-label">YOUR LEARNING PATH</p>
+      <h2>Course contents</h2>
+      <p>Build a working understanding, one measured experiment at a time.</p>
+    </div>
+    <button type="button" class="phase-option selected" data-phase="all" aria-pressed="true">
+      <span class="phase-number">◎</span><span>All 15 labs<small>Full curriculum</small></span><span class="phase-arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="phase-option" data-phase="foundation" aria-pressed="false">
+      <span class="phase-number">01</span><span>Robot foundations<small>Labs 01–03</small></span><span class="phase-arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="phase-option" data-phase="learning" aria-pressed="false">
+      <span class="phase-number">02</span><span>Learning by doing<small>Labs 04–07</small></span><span class="phase-arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="phase-option" data-phase="intelligence" aria-pressed="false">
+      <span class="phase-number">03</span><span>Policies &amp; reasoning<small>Labs 08–13</small></span><span class="phase-arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="phase-option" data-phase="human" aria-pressed="false">
+      <span class="phase-number">04</span><span>Human–robot control<small>Labs 14–15</small></span><span class="phase-arrow" aria-hidden="true">›</span>
+    </button>
+
+    <div class="sidebar-rule"></div>
+    <div class="progress-block">
+      <div class="progress-title"><span>Personal checklist</span><span id="review-count">0 / 15</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Labs marked as reviewed" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="review-progress"><span id="review-fill"></span></div>
+      <p>Tick a lab after you complete its exercise. This is a local checklist, not an automated skills assessment.</p>
+      <button type="button" id="reset-review" class="text-button">Clear my checklist</button>
+    </div>
+    <div class="sidebar-bottom">
+      <span class="tiny-indicator" aria-hidden="true"></span>
+      <p><strong>Run on your computer</strong><br>MuJoCo first. No GPU, paid API or physical robot for the core path.</p>
+    </div>
+  </aside>
+
+  <main id="curriculum" class="course-main">
+    <div class="breadcrumbs"><span>Physical AI Academy</span><span aria-hidden="true">/</span><strong>Course overview</strong></div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="signal-dot" aria-hidden="true"></span> PRACTICAL ROBOTICS · SIMULATION FIRST</div>
+        <h1 id="hero-title">Make robots <em>perceive, decide</em> and act.</h1>
+        <p class="hero-lede">Learn the ideas behind Physical AI by building them. Start with a real six-joint robot model in MuJoCo, test what works, then study learning, policies and reasoning.</p>
+        <div class="hero-actions">
+          <a href="/" class="button button-primary">Start Lab 01 <span aria-hidden="true">↗</span></a>
+          <a href="#pathway" class="button button-secondary">Explore the syllabus <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-quickfacts"><span>15 practical labs</span><span>Python + MuJoCo</span><span>CPU-friendly core</span></div>
+      </div>
+
+      <div class="hero-visual" role="img" aria-label="Concept diagram: a six-axis robotic arm moves its tool towards a target while feedback links measured position to correction. This is an illustration, not live MuJoCo rendering.">
+        <div class="visual-cap"><span class="live-square"></span> CONTROL LOOP / CONCEPT VIEW <span>01—03</span></div>
+        <svg viewBox="0 0 540 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><pattern id="cgrid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#d9e4e0" stroke-width="0.7"/></pattern>
+            <linearGradient id="armmetal" x1="0" x2="1"><stop stop-color="#173d4a"/><stop offset="1" stop-color="#47717c"/></linearGradient>
+          </defs>
+          <rect x="0" y="0" width="540" height="340" fill="#f7faf8"/>
+          <rect width="540" height="340" fill="url(#cgrid)"/>
+          <path d="M40 283H494" stroke="#bccfc9" stroke-width="2"/>
+          <path d="M102 282L102 166" stroke="#b8cbc9" stroke-width="1.4" stroke-dasharray="5 5"/>
+          <path d="M102 280H500" stroke="#cedcda" stroke-dasharray="4 5"/>
+          <path d="M102 278V243L161 216L204 164L296 192L359 115L404 123" fill="none" stroke="url(#armmetal)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M102 278V243L161 216L204 164L296 192L359 115L404 123" fill="none" stroke="#7b9ba2" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/>
+          <rect x="56" y="279" width="93" height="16" rx="5" fill="#163d4b"/>
+          <rect x="67" y="294" width="71" height="13" rx="3" fill="#678892"/>
+          <g fill="#eef5f2" stroke="#173e4b" stroke-width="8"><circle cx="102" cy="243" r="14"/><circle cx="161" cy="216" r="15"/><circle cx="204" cy="164" r="14"/><circle cx="296" cy="192" r="14"/><circle cx="359" cy="115" r="13"/></g>
+          <path d="M404 123L428 136" stroke="#173d4b" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="430" cy="138" r="12" fill="#21a49c" stroke="#f7faf8" stroke-width="5"/>
+          <circle cx="460" cy="108" r="16" fill="#f5a763" opacity=".18"/>
+          <circle cx="460" cy="108" r="7" fill="#df7e3d"/>
+          <path d="M431 136L457 110" stroke="#e28a4b" stroke-width="2" stroke-dasharray="6 4"/>
+          <path d="M461 85V65H395" fill="none" stroke="#d28555" stroke-width="1.3"/>
+          <rect x="365" y="43" width="129" height="28" rx="5" fill="#fff6ed" stroke="#f1d3be"/>
+          <text x="376" y="61" fill="#99552e" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Goal position</text>
+          <path d="M430 151V190H356" fill="none" stroke="#1b918f" stroke-width="1.2"/>
+          <rect x="286" y="182" width="120" height="27" rx="5" fill="#e7f6f4" stroke="#bfdfd9"/>
+          <text x="296" y="200" fill="#186f71" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Measured TCP</text>
+          <path d="M460 122C506 160 506 233 451 254C398 278 270 279 207 253" fill="none" stroke="#6f9aa0" stroke-width="1.7" stroke-dasharray="5 5"/>
+          <path d="M204 253l11 -2l-7 10" fill="none" stroke="#6f9aa0" stroke-width="1.7"/>
+          <rect x="208" y="240" width="119" height="32" rx="8" fill="#fff" stroke="#d0e0de"/>
+          <text x="223" y="260" fill="#345965" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Feedback error</text>
+          <g transform="translate(26 20)"><circle cx="6" cy="6" r="3" fill="#2aa49b"/><text x="18" y="10" fill="#54727b" font-family="system-ui,sans-serif" font-size="11">6-DOF CONTROL</text></g>
+          <text x="31" y="325" font-family="ui-monospace,monospace" font-size="10" fill="#688992">ILLUSTRATIVE KINEMATIC SCHEMATIC</text>
+          <text x="420" y="325" font-family="ui-monospace,monospace" font-size="10" fill="#688992">XYZ / METRES</text>
+        </svg>
+        <div class="visual-foot"><span><i class="foot-dot target"></i> Target</span><span><i class="foot-dot tcp"></i> Robot tool</span><span class="foot-note">Visual explanation · not simulation</span></div>
+      </div>
+    </section>
+
+    <section class="principle-strip" aria-label="How to learn">
+      <div><span class="principle-id">01</span><strong>See it</strong><p>Start with a visible robotics problem.</p></div>
+      <div><span class="principle-id">02</span><strong>Change it</strong><p>Modify a meaningful parameter or action.</p></div>
+      <div><span class="principle-id">03</span><strong>Measure it</strong><p>Inspect errors and compare a baseline.</p></div>
+      <div><span class="principle-id">04</span><strong>Understand it</strong><p>Read the equations and real source.</p></div>
+    </section>
+
+    <section id="pathway" class="pathway" aria-labelledby="pathway-heading">
+      <div class="section-head">
+        <div><span class="micro-label">THE LEARNING PATH</span><h2 id="pathway-heading">15 labs. One connected skill set.</h2>
+          <p>Choose a chapter or search for the topic you need. Every card opens an existing lesson.</p></div>
+        <label class="search" for="lab-search"><span aria-hidden="true">⌕</span><input id="lab-search" type="search" placeholder="Find control, RL, VLA, teleoperation…" autocomplete="off" aria-label="Search the 15 labs"></label>
+      </div>
+      <div class="path-tools"><span id="result-count" aria-live="polite">Showing 15 labs</span><button type="button" id="clear-filters" class="text-button">Show all</button></div>
+      <div id="phase-sections" class="phase-sections"></div>
+      <p id="no-matches" class="no-matches" hidden>No labs match that search. Try a broader robotics concept.</p>
+    </section>
+
+    <section class="featured-next" aria-labelledby="feature-heading">
+      <div><span class="micro-label">YOUR FIRST REAL EXPERIMENT</span><h2 id="feature-heading">Make a six-joint UR10e follow an object.</h2><p>Run the existing MuJoCo scene, move the orange target, measure the TCP error and repeat with zero gain. Then open the exact Python source to understand the controller.</p>
+      <div class="feature-actions"><a class="button button-primary" href="/">Launch the working lab <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_01.md" target="_blank" rel="noopener noreferrer">Read lesson notes ↗</a></div></div>
+      <div class="feature-schema" aria-label="The feedback chain: goal, error, Jacobian, six actuator references and MuJoCo measurements">
+        <span>Goal (metres)</span><i>↓</i><span>Target − measured TCP</span><i>↓</i><span>Jacobian + damped inverse</span><i>↓</i><span>Joint references → MuJoCo</span><i>↺ measure again</i>
+      </div>
+    </section>
+
+    <footer class="course-footer"><span>Physical AI Academy</span><span>Core path: free tools · CPU simulation · reproducible experiments.</span><a href="https://github.com/aaflakiyan/Physical-AI-Academy" target="_blank" rel="noopener noreferrer">Source &amp; contributing ↗</a></footer>
+  </main>
+</div>
+</body>
+</html>
