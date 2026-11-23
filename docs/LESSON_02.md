@@ -40,7 +40,115 @@ In the browser, follow **See → Add noise → Lose data → Compare**:
 
 Use the XYZ jogging controls to change the true target, and the noise `σ` and loss sliders to change what the robot *receives*. Press **Reset** before controlled comparisons. A preset resets the experiment at seed 42; press **Follow** or **Play** afterwards.
 
-## 3. Understand the three equations
+## 3. Build your first real MuJoCo RGB camera
+
+This is a **second, genuinely image-based** exercise inside Lab 02. Unlike the synthetic XYZ noise experiment above, it operates on actual pixels produced by the MuJoCo RGB renderer. It is not a pretrained network or a camera-based robot controller; it **detects and localises** the visible orange box, then compares the estimate with MuJoCo truth for evaluation only.
+
+### A. Add a fixed camera in MJCF
+
+Open [`physical_ai_lab/models/ur10e/academy_vision.xml`](../physical_ai_lab/models/ur10e/academy_vision.xml). Under `<worldbody>` the real scene now contains:
+
+```xml
+<camera name="academy_rgb_camera"
+        pos="-0.40 -0.45 2.00"
+        xyaxes="1 0 0 0 1 0"
+        fovy="65"/>
+```
+
+- **Position** is in the MuJoCo world frame, in metres. The camera is above the robot workspace.
+- **Orientation:** `xyaxes` makes camera local +X point right and +Y point up; a MuJoCo camera looks along local **−Z**, down towards the scene in this example.
+- **Field of view:** `fovy="65"` is the *vertical* field of view in degrees. Changing it changes the pixel-to-ray calibration.
+- **Sensor vs viewer:** `academy_rgb_camera` is a *fixed model camera*. The orbiting 3D view on the main panel is a separate free camera. They show the same MuJoCo state from different viewpoints.
+- **Fallback:** the Academy creates the same named camera in its collision-geometry-only XML, so the exercise does not require optional robot mesh downloads.
+
+See the official [MuJoCo camera modelling reference](https://mujoco.readthedocs.io/en/stable/modeling.html) and [MJCF camera attributes](https://mujoco.readthedocs.io/en/stable/XMLreference.html).
+
+### B. Capture actual pixels, not a schematic
+
+The [camera rendering module](../physical_ai_lab/ur10e_camera.py) uses the **same existing** CPU-only MuJoCo Renderer and the dedicated single-thread OpenGL worker as Lab 01. It selects the named fixed camera:
+
+```python
+renderer.update_scene(lab.data, camera="academy_rgb_camera")
+rgb = renderer.render().copy()
+```
+
+Here `rgb` is a genuine `360 × 640 × 3` unsigned-byte array. Capturing the image does not advance physics or create a second OpenGL context. The [image-perception module](../physical_ai_lab/rgb_perception.py) processes this array. Its full working source is also available directly at **http://localhost:8000/api/ur10e/02/rgb-perception.py**.
+
+**Try it:** open **http://localhost:8000/lab02**, find **Make MuJoCo take a picture** below the perception inspector, and press **Capture & detect**. The two panels show (1) the real fixed-camera RGB image, and (2) its orange segmentation mask with a detected bounding box and pixel centroid. The numbers below come from that captured image and include its simulation timestamp.
+
+The capture is a **snapshot**, not a video stream. Press again after jogging the target or stepping the robot. If the camera cannot see the target, the result is explicitly **No detection**, not invented coordinates.
+
+### C. Detect a coloured object using its pixels
+
+The first detector is deliberately classical and inspectable:
+
+```python
+r, g, b = (rgb[..., i].astype(np.int16) for i in range(3))
+mask = (r > 112) & (r > g * 1.28) & (g > b * 1.20) & (g > 34)
+ys, xs = np.nonzero(mask)
+if xs.size < 8:
+    return None, mask
+u, v = float(xs.mean()), float(ys.mean())
+```
+
+This uses **the image, not the target's simulated pose**. The centroid `(u,v)` is in pixels: `u` increases rightwards, `v` increases downwards. The segmentation mask reveals exactly which pixels the colour threshold selected. A similarly coloured distractor, shadows, occlusion or an object leaving the field of view can make this threshold fail; this is **not** a general object detector.
+
+### D. From an image point to a world-frame ray
+
+A **single RGB pixel cannot determine arbitrary 3D position**; it gives a ray. To make the first example reproducible, we intersect that ray with a *known target-height plane*. At the reset pose, the assumed height is the initial home TCP height plus the target's nominal 0.06 m Z offset. It is fixed for the subsequent image captures and **is not changed to match the object's actual position**.
+
+For image height \(H=360\) pixels and vertical field of view \(\theta\), the simple pinhole focal length is
+
+\[
+f_x=f_y=\frac{H/2}{\tan(\theta/2)},\qquad
+\mathbf r_c=\begin{bmatrix}
+(u-c_x)/f_x\\
+-(v-c_y)/f_y\\
+-1
+\end{bmatrix}.
+\]
+
+With the camera's world position \(\mathbf C\) and camera-to-world rotation \(R_{wc}\), the world ray is \(\mathbf r_w=R_{wc}\mathbf r_c\). At the assumed height \(z_0\),
+
+\[
+t=\frac{z_0-C_z}{r_{w,z}},\qquad
+\hat{\mathbf p}_{w}=\mathbf C+t\mathbf r_w.
+\]
+
+The rotation and camera pose come from MuJoCo's camera frame; they are **calibration inputs**, not target detection labels. We reject a ray parallel to the plane, or a plane behind the camera.
+
+The interface reports the pixel centroid, segmented pixel count, estimated world XYZ, assumed plane height and localisation error against simulator truth. **Truth is read only after detection to score the result.** Students can inspect this in [`backproject_to_plane()`](../physical_ai_lab/rgb_perception.py).
+
+### E. Reproducible experiments
+
+| Experiment | Change | Prediction and measurement |
+|---|---|---|
+| Baseline RGB detection | Reset Lab 02, hold target, press Capture | Orange pixels should appear; record centroid, bbox and estimated XYZ |
+| Target motion in X/Y | Jog X or Y by 1 cm, capture again | Pixel centroid should move; record pixel and estimated metre differences |
+| Depth ambiguity | Jog target Z up by 5 cm, capture | The fixed-height assumption is now wrong; compare estimated XYZ with true XYZ |
+| Partial occlusion | Move the UR10e or target so the object is obscured in the fixed camera | Pixel count/detection can change or fail; do not invent a location |
+| Sensitivity to colour | Change the orange RGB material in the XML or detector thresholds in a separate copy | Detection may fail or include background; compare mask and localisation |
+
+**Success criteria:** a real non-empty MuJoCo RGB image, correctly labelled detected orange pixels, an inspectable image centroid, an estimated 3D point under the stated plane assumption, and an honest no-detection result if the pixels disappear. The detection should not read `lab.target` or control the robot by itself.
+
+**Run verification inside Docker:**
+
+```bash
+docker compose exec academy python -m pytest -q tests/test_lab02_rgb_camera.py
+docker compose exec academy python -m physical_ai_lab.second_lab_check
+```
+
+This requires only the already installed CPU MuJoCo/OSMesa environment. The second command also checks the original synthetic-perception exercises.
+
+### F. What students need next in robot perception
+
+Once this works, the natural next methods are **intrinsic/extrinsic calibration**, depth from stereo or RGB-D, RGB segmentation, object detection, pose estimation, timestamp alignment, visual servoing and perception uncertainty. A wrist-mounted camera changes its extrinsics as the robot moves, whereas this lesson's camera stays fixed in the world. The optional archived [pixel-projection exercise](#archived-alternative--pixel-based-camera-projection-and-segmentation) covers camera calibration and image centroid mathematics in isolation.
+
+A VLM can describe a scene and a learned detector can recognise more complex objects, but neither is trained or loaded by this colour-threshold baseline. The next useful upgrade would connect verified image-derived coordinates to a bounded controller **with calibration and missing-detection handling**, evaluated against the existing MuJoCo oracle. Do not describe such a future upgrade as already working.
+
+---
+
+## 4. Understand the three equations
 
 The synthetic observation model is defined in **world-frame metres**:
 
@@ -70,7 +178,7 @@ e_{\mathrm{true}}=\|\mathbf p_{\mathrm{true}}-\mathbf p_{\mathrm{TCP}}\|.
 
 A robot that reaches the wrong observed position has not necessarily reached the true object.
 
-## 4. The working Python: important lines
+## 5. The working Python: important lines
 
 [Open the complete, runnable UR10e controller](../physical_ai_lab/ur10e_engine.py). The live lesson also opens the exact controller source on port 8000.
 
@@ -99,7 +207,7 @@ self.data.ctrl[self.actuator_ids] = self.command_q
 
 The code additionally updates a visible MuJoCo marker for received samples, hides it below the floor on loss, and accumulates true TCP error and observation RMSE. Look at `reset()`, `configure()`, `set_target_tracking()`, `step()`, `_dls()` and `snapshot()`.
 
-## 5. Measure the result
+## 6. Measure the result
 
 | Output | Meaning | Expected behaviour |
 |---|---|---|
@@ -117,7 +225,7 @@ For each comparison, keep **the same starting pose, target offsets, gain, tracki
 
 **Success criteria:** clean accepted observations have zero observation error; nonzero σ produces finite observation error on accepted samples; 100% dropout produces zero received observations and **no new IK command**; true tracking error remains finite and is evaluated against simulator truth. There is no guaranteed noisy target-reaching threshold.
 
-## 6. Failure cases and troubleshooting
+## 7. Failure cases and troubleshooting
 
 - **Green sphere disappears:** at 100% observation loss this is correct. It indicates no fresh measurement, not a rendering failure.
 - **Green sphere hidden within the orange box:** at σ = 0 they coincide. Use 1 cm noise to see them separate.
@@ -135,7 +243,7 @@ docker compose exec academy python -m pytest -q tests/test_lab02_perception_mujo
 
 You can check Lab 01 separately with `docker compose exec academy python -m physical_ai_lab.first_lab_check`.
 
-## 7. Knowledge check
+## 8. Knowledge check
 
 1. **Is a rendered orange box a camera detection?** No. The target coordinates come directly from MuJoCo.
 2. **Does σ = 0.01 m mean every observed 3D position is exactly 1 cm wrong?** No. It is the standard deviation of each coordinate, and the combined 3D magnitude varies.
