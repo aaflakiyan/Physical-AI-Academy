@@ -1,8 +1,154 @@
-## Current default Lab 02 — perception uncertainty with UR10e
+# Lab 02 — Can a robot trust what it observes?
 
-The Academy's **default** Lab 02 now uses the same six-joint UR10e and real MuJoCo physics as Lab 01. Read the [UR10e perception lesson](UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e) or open `http://localhost:8000/lab02`. The new example uses **synthetic noisy or missing 3D target observations**, not rendered RGB image detections. The earlier pixel-level synthetic-RGB lesson is preserved below and runs at `/legacy/lab02`.
+**Learning goal:** control the same six-joint UR10e in MuJoCo while telling apart the *true target*, a *noisy observation* and the *measured robot tool position*. Evaluate the effect of lost observations without assuming that a simulated marker is a camera detector.
+
+**Prerequisites:** complete [Lab 01](LESSON_01.md), understand metres, radians and feedback. **Run:** follow the [README's one-time Docker setup](../README.md) and open [http://localhost:8000/lab02](http://localhost:8000/lab02). The whole core experiment runs on CPU without a physical UR10e, NVIDIA GPU, model download or paid service.
+
+The earlier pixel-based Lab 02 is **preserved below**, with its original material and standalone interface at [http://localhost:8000/legacy/lab02](http://localhost:8000/legacy/lab02).
+
+## 1. Identify what the robot actually sees
+
+The Lab 02 viewer reuses the **same actual MuJoCo CPU camera (640 × 360)** and six real simulated UR10e actuators as Lab 01. No separate renderer needs to be installed.
+
+| Colour / signal | Meaning | Source |
+|---|---|---|
+| Orange box | True object centre, `p_true` | Kinematic body inside MuJoCo |
+| Green sphere | Most recently *received* synthetic XYZ observation, `p_observed` | Seeded Gaussian noise applied to simulator truth |
+| UR10e tool-centre point | Actual robot `p_TCP` | MuJoCo robot kinematics |
+| TCP tracking error | `||p_true - p_TCP||` | Evaluated against **truth**, not corrupted sensor input |
+| Green sphere disappears | No observation was received during the latest attempt | Explicit missing-sample event |
+
+The orange box is not grasped and has no collision forces. The green sphere is an **observation visualisation in real MuJoCo geometry**, not an image detection. Rendering the scene does not make the controller vision-based. A realistic camera detection pipeline is a separate exercise.
+
+## 2. Try the guided experiment first
+
+In the browser, follow **See → Add noise → Lose data → Compare**:
+
+1. Select **Clean · 0 cm**. Press **Follow with uncertain observations**. The target moves on a bounded known path. Zero noise makes each accepted XYZ observation agree with ground truth.
+2. Select **Noise · 1 cm**, then press **Follow**. The preset resets the robot and random seed. Watch the green marker deviate from the orange box and inspect the measured observation RMSE and TCP error.
+3. Select **Noise · 3 cm** and repeat at the **same simulated time**. More noise raises expected observation error, but does not guarantee a worse final TCP outcome in every individual trial.
+4. Select **Missing · 100%**. The orange target continues moving, the green marker disappears, and the observation counter records missed samples. No new inverse-kinematics correction is made.
+5. In **Compare**, record one clean and one changed experiment. The notebook warns if time, goal offset, gain or moving/held mode differs. It reads only measurements reported by MuJoCo; it does not assign an invented score.
+
+Use the XYZ jogging controls to change the true target, and the noise `σ` and loss sliders to change what the robot *receives*. Press **Reset** before controlled comparisons. A preset resets the experiment at seed 42; press **Follow** or **Play** afterwards.
+
+## 3. Understand the three equations
+
+The synthetic observation model is defined in **world-frame metres**:
+
+\[
+\hat{\mathbf p}_k=\mathbf p_k+\boldsymbol\varepsilon_k,\qquad
+\boldsymbol\varepsilon_k\sim\mathcal N(\mathbf0,\sigma^2 I_3).
+\]
+
+The noise standard deviation `σ` applies to **each of X, Y and Z**. A 1 cm standard deviation does not mean every 3D observation lies exactly 1 cm away; under the independent Gaussian model, the theoretical RMS 3D magnitude is \(\sqrt 3\sigma\).
+
+With dropout probability \(d\), an observation is missing and the controller receives no target update. There is no secret fallback to simulator truth.
+
+When a valid observation arrives, the six-joint controller uses:
+
+\[
+\mathbf e_{\mathrm{obs}}=\hat{\mathbf p}-\mathbf p_{\mathrm{TCP}},\qquad
+\dot{\mathbf q}=J^\mathsf T(JJ^\mathsf T+\lambda^2I)^{-1}k_p\mathbf e_{\mathrm{obs}}.
+\]
+
+Here `J` is MuJoCo's **3 × 6 translational Jacobian**, `λ = 0.08` is DLS damping, and the controller clips each joint rate to **±0.38 rad/s**. Position servo references are updated every **10 MuJoCo physics steps**; the physics engine advances the actual six-joint arm.
+
+Evaluation is deliberately independent of the observation:
+
+\[
+e_{\mathrm{true}}=\|\mathbf p_{\mathrm{true}}-\mathbf p_{\mathrm{TCP}}\|.
+\]
+
+A robot that reaches the wrong observed position has not necessarily reached the true object.
+
+## 4. The working Python: important lines
+
+[Open the complete, runnable UR10e controller](../physical_ai_lab/ur10e_engine.py). The live lesson also opens the exact controller source on port 8000.
+
+**Sample three Cartesian errors (metres):**
+
+```python
+observed = self.target.copy()
+if self.lesson == "02" and self.noise_m:
+    observed += self.rng.normal(0, self.noise_m, 3)
+```
+
+**Control using the observation, not truth:**
+
+```python
+self._command(
+    self._dls(observed - self._tcp()), 10 * dt
+)
+```
+
+**On dropout, keep the previous position-servo reference:**
+
+```python
+self.last_observation = None
+self.data.ctrl[self.actuator_ids] = self.command_q
+```
+
+The code additionally updates a visible MuJoCo marker for received samples, hides it below the floor on loss, and accumulates true TCP error and observation RMSE. Look at `reset()`, `configure()`, `set_target_tracking()`, `step()`, `_dls()` and `snapshot()`.
+
+## 5. Measure the result
+
+| Output | Meaning | Expected behaviour |
+|---|---|---|
+| `observation_error_m` | Distance between last accepted estimate and true target | Null if the latest observation is missing |
+| `observation_rmse_m` | RMS **3D magnitude** of all received observation errors | Exactly zero for accepted samples at σ = 0; null if none received |
+| `tracking_mean_error_m` | Mean true TCP position error, sampled regularly from MuJoCo | Compare only at matched target settings and simulated duration |
+| `observations_received` | Accepted samples | No new samples at 100% loss |
+| `missed_observations` | Dropped samples | Equal to attempts at 100% loss |
+| `observation_count` | Total attempted samples | Received + missed |
+| `error_m` | True instantaneous TCP error | Not the same as mean or observation RMSE |
+
+The goal is to demonstrate **measured sensitivity** to sensor uncertainty, not to force a predetermined tracking outcome. A single noisy run may occasionally have lower TCP error than a clean run, even when its observation RMSE is higher.
+
+For each comparison, keep **the same starting pose, target offsets, gain, tracking mode and simulated duration**, and change one sensor variable. Record a clean baseline and then noise 1 cm, noise 3 cm and missing 100%.
+
+**Success criteria:** clean accepted observations have zero observation error; nonzero σ produces finite observation error on accepted samples; 100% dropout produces zero received observations and **no new IK command**; true tracking error remains finite and is evaluated against simulator truth. There is no guaranteed noisy target-reaching threshold.
+
+## 6. Failure cases and troubleshooting
+
+- **Green sphere disappears:** at 100% observation loss this is correct. It indicates no fresh measurement, not a rendering failure.
+- **Green sphere hidden within the orange box:** at σ = 0 they coincide. Use 1 cm noise to see them separate.
+- **Robot appears stationary after preset:** a preset resets to a known state; press Follow/Play to begin stepping.
+- **No actual MuJoCo image:** check `docker compose ps` and `docker compose logs --tail=100 academy`, then press **Retry real camera**. A fallback sketch is labelled explicitly.
+- **Runs appear inconsistent:** compare the same seeded initial state, target offsets, trajectory and simulated time. Look at observation error and true TCP error separately.
+- **Performance is slow:** the real image comes from CPU OpenGL/OSMesa. The lesson does not require a GPU.
+
+Run the Lab 02 regression tests after updating:
+
+```bash
+docker compose exec academy python -m pytest -q tests/test_lab02_perception_mujoco.py
+```
+
+You can check Lab 01 separately with `docker compose exec academy python -m physical_ai_lab.first_lab_check`.
+
+## 7. Knowledge check
+
+1. **Is a rendered orange box a camera detection?** No. The target coordinates come directly from MuJoCo.
+2. **Does σ = 0.01 m mean every observed 3D position is exactly 1 cm wrong?** No. It is the standard deviation of each coordinate, and the combined 3D magnitude varies.
+3. **Should true TCP error be scored against the green marker?** No. Score against orange MuJoCo truth.
+4. **What happens when all observations are lost?** No new estimate or IK correction; the prior servo reference is maintained.
+5. **What is the limitation of this experiment?** It teaches noisy/missing Cartesian input, not camera image detection or a pretrained VLM.
+
+**Extension:** repeat the same experiment with several fixed seeds and report the mean and spread of true tracking error, not only one final time point.
+
+## Read more (optional)
+
+- [MuJoCo 4.0.1 Python API](https://mujoco.readthedocs.io/en/4.0.1/python.html) — world-frame positions, Jacobians and stepping.
+- [NumPy Generator.normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.normal.html) — Gaussian perturbations with a seeded generator.
+- [Modern Robotics — Velocity Kinematics](https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-1-1-space-jacobian/) — the Jacobian of a robot manipulator.
+- [ROS 2 Quality of Service settings](https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Quality-of-Service-Settings.html) — genuine message delivery guarantees, *not implemented here*.
 
 ---
+
+## Archived alternative — pixel-based camera projection and segmentation
+
+The original image-based exercise below is kept intact. It uses synthetic 256 × 256 RGB images, pinhole projection, colour segmentation and back-projection in the **separate** `/legacy/lab02` interface. It is an optional complementary lesson, not a claim that the default 3D-noise controller uses an RGB detector.
+
 
 # Lab 02 — How does a robot see?
 
