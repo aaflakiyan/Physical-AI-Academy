@@ -2,7 +2,7 @@
 
 **Goal:** command a six-joint UR10e to follow an inspection point in MuJoCo, then explain how feedback makes the motion possible and measure what happens when feedback is removed.
 
-**Prerequisites:** basic Python, vectors and radians. **One-time installation is in the [README](../README.md).** Once the Academy is running, open **http://localhost:8000/**. Everything needed for the experiment appears beside the 3D robot.
+**Prerequisites:** basic Python, vectors and radians. **One-time installation is in the [README](../README.md).** Open **http://localhost:8000/course** for the Academy syllabus or **http://localhost:8000/** to launch this lab. The working MuJoCo robot, XYZ jogging and guided experiment all run on port 8000.
 
 ## 1. The real-world problem
 
@@ -22,6 +22,19 @@ The **green/teal point** is the measured tool-centre point (**TCP**), where a to
 4. **Test a failure:** press Reset, change gain from **2.5 to 0**, then follow again for the same simulated duration. Does the target move? Does the robot receive any correction?
 
 **Record:** initial/final TCP error, the error plot over time, simulated time and whether the robot's joint angles change. Compare conditions at equal *simulated* durations. Increasing gain can increase responsiveness but may also worsen oscillation or lag.
+
+### Learning path inside the live lab
+
+Use the four-stage **Observe → Predict → Explain → Compare** guide beside the real MuJoCo scene. The guide updates its live value from `error_m`, `time_s` and `gain` returned by the controller.
+
+For a controlled comparison:
+
+1. **Reset** and use the same XYZ offsets. With gain 2.5, run a repeatable target and note the simulation time.
+2. Press **Record current measurement** to store the measured TCP error and gain in the on-page notebook.
+3. **Reset** and repeat the same target movement and elapsed *simulated* time with gain 0, then record again.
+4. Read the reported difference. If target settings or motion state differ, or elapsed simulation times differ by more than 0.1 s, the notebook warns that the comparison is not directly valid.
+
+For a moving target, even equal times and offsets do not guarantee identical experiment conditions if the target motion was interrupted, so compare the error trace and repeat the experiment. The notebook is **not** a training system, an assessment score or proof that the robot can track every possible target.
 
 ## 3. The essential Physical AI loop
 

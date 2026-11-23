@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/static/ur10e.css"></head>
 <body>
 <header class="masthead">
-  <nav aria-label="Academy"><span>Physical AI Academy</span><span> / </span><strong>UR10e · MuJoCo</strong></nav>
+  <nav aria-label="Academy" class="academy-breadcrumb"><a href="/course" class="academy-home-link">◈ Physical AI Academy</a><span aria-hidden="true">/</span><span>Foundations</span><span aria-hidden="true">/</span><strong>UR10e · MuJoCo</strong><a href="/course" class="all-lessons-link">Explore all 15 labs <span aria-hidden="true">→</span></a></nav>
   <div class="head-row"><div><span class="eyebrow">SIX-JOINT INDUSTRIAL ROBOT · LEARN BY EXPERIMENT</span>
     <h1 id="lab-title">Lab 01 · Move a real robot model</h1>
     <p id="lab-subtitle">Learn feedback control with the Universal Robots UR10e in actual MuJoCo physics.</p>
@@ -112,27 +112,49 @@
       <span class="eyebrow">HANDS-ON LESSON · READ AND TRY HERE</span>
       <h2 id="lesson-question">How does the robot reach a target?</h2>
       <p id="lesson-intro" class="lesson-intro">Adjust a target and measure closed-loop error.</p>
-      <section class="lesson-fast-track" id="lesson-fast-track">
-        <span class="eyebrow">START HERE · ONE SHORT EXPERIMENT</span>
-        <h3>Make the robot follow the orange object</h3>
-        <p>Observe a genuine six-joint MuJoCo robot. Learn <strong>position error</strong>, <strong>Jacobians</strong>, <strong>damped inverse kinematics</strong> and <strong>feedback control</strong> by changing one goal.</p>
-        <div class="fast-track-steps" aria-label="Four actions to complete the exercise">
-          <span><b>1</b> Follow</span>
-          <span><b>2</b> Jog the goal</span>
-          <span><b>3</b> Compare error</span>
-          <span><b>4</b> Try gain = 0</span>
+      <section class="guided-lab" id="guided-lab" aria-labelledby="guided-title">
+        <div class="guided-eyebrow"><span class="eyebrow">GUIDED EXPERIMENT</span><span>LAB 01 · FOUNDATIONS</span></div>
+        <h3 id="guided-title">Learn by controlling the robot.</h3>
+        <p class="guided-subtitle">Follow four small steps. Test an idea, observe MuJoCo, then explain why it worked.</p>
+        <div class="guided-tabs" role="group" aria-label="Lab 01 learning stages">
+          <button type="button" data-guided-step="observe" class="guided-tab current" aria-pressed="true"><b>01</b> Observe</button>
+          <button type="button" data-guided-step="predict" class="guided-tab" aria-pressed="false"><b>02</b> Predict</button>
+          <button type="button" data-guided-step="explain" class="guided-tab" aria-pressed="false"><b>03</b> Explain</button>
+          <button type="button" data-guided-step="measure" class="guided-tab" aria-pressed="false"><b>04</b> Compare</button>
         </div>
-        <a href="#jog-controls">Find the XYZ controls beside the scene</a>
+        <div class="guided-content" id="guided-content" aria-live="polite">
+          <strong id="guided-step-title">Watch the robot follow a target</strong>
+          <p id="guided-step-description">Press Follow moving target. Watch the orange goal and the real UR10e tool move in the MuJoCo scene.</p>
+          <div class="guided-task"><span>TRY THIS</span><p id="guided-step-task">Use the XYZ controls beside the scene and look at the measured TCP error.</p></div>
+        </div>
+        <div class="guided-observation">
+          <span>LIVE MUJOCO MEASUREMENT</span>
+          <strong id="guided-live-value">Run the robot to collect a measurement</strong>
+        </div>
+        <div class="experiment-notebook" id="experiment-notebook" hidden>
+          <div class="notebook-head"><strong>Your two-run experiment</strong><span>Values recorded from MuJoCo</span></div>
+          <p>Run the same task twice, once with feedback gain 2.5 and once with gain 0. Record each result at a comparable simulation time. A moving goal may be at a different phase if the times differ.</p>
+          <div class="notebook-actions"><button type="button" id="record-sample" class="record-button">Record current measurement</button><button type="button" id="clear-samples" class="record-secondary">Clear records</button></div>
+          <table class="notebook-table" aria-label="Measured comparison of feedback and zero gain">
+            <thead><tr><th>Gain</th><th>Time</th><th>TCP error</th></tr></thead>
+            <tbody id="notebook-rows"><tr><td colspan="3">No measurements recorded yet.</td></tr></tbody>
+          </table>
+          <p id="notebook-summary" class="notebook-summary" role="status">The table stores only measurements you explicitly record; it does not score a run automatically.</p>
+        </div>
       </section>
-            <div class="lab01-story" id="lab01-story">
+      <details class="lesson-context" id="lesson-fast-track">
+        <summary>What is simulated, and what is real?</summary>
+        <p>The six-joint UR10e model follows MuJoCo rigid-body physics. The orange goal is a kinematic MuJoCo prop supplied directly to the controller, not a camera detection, conveyor or grasped object. The measured TCP and error come from the simulation state.</p>
+      </details>
+      <details class="lesson-context lab01-story" id="lab01-story">
+        <summary>Why this matters on a production line</summary>
         <span class="eyebrow">REAL-WORLD MOTIVATION</span>
-        <p>Imagine a UR10e tracking an inspection point on a moving item. The robot must measure its tool position and continually correct the gap to the goal.</p>
-        <p class="quiet">This lab supplies a synthetic target position directly. It does not detect real parts, operate a conveyor, grasp objects or connect to hardware.</p>
-      </div>
-      <div class="lab01-steps" id="lab01-steps">
-        <strong>Run the comparison</strong>
-        <ol><li>With gain 2.5, press <b>Follow moving target</b>.</li><li>Jog XYZ and watch <b>TCP error (cm)</b> and the graph.</li><li>Press <b>Hold target</b>; see whether error settles.</li><li><b>Reset</b>, set gain to 0 and repeat for a comparable simulation duration.</li></ol>
-      </div>
+        <p>Imagine a UR10e inspecting a point on a moving item. The robot has to measure its tool location and continually correct the gap to the goal. This experiment isolates that feedback skill without introducing perception errors or hardware.</p>
+      </details>
+      <details class="lesson-context lab01-steps" id="lab01-steps">
+        <summary>Full four-step exercise protocol</summary>
+        <ol><li>With gain 2.5, press <b>Follow moving target</b>.</li><li>Jog the XYZ goal and watch measured TCP error.</li><li>Press <b>Hold target</b> and record when the error settles.</li><li><b>Reset</b>, change gain to 0 and repeat for the same simulated time.</li></ol>
+      </details>
       <div class="lesson-block"><h3>What you will learn</h3><p id="learning-goal">—</p></div>
       <section class="feedback-visual" id="feedback-visual" aria-label="Live Lab 01 controller feedback-loop diagram">
         <div class="feedback-title"><h3>The control loop</h3><span>Measured MuJoCo state · not an animation</span></div>
