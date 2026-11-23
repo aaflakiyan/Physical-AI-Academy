@@ -179,6 +179,7 @@ class UR10eLab:
         self.occlusion = 0.0
         self.offset_m = INITIAL_OFFSET.copy()
         self.last_observation = None
+        self.last_observation_error_m = None
         self.observation_count = 0
         self.missed_observations = 0
         self.observation_error_sq_sum_m2 = 0.0
@@ -245,6 +246,7 @@ class UR10eLab:
         self.tracking_error_sum_m = 0.0
         self.tracking_error_samples = 0
         self.last_observation = None
+        self.last_observation_error_m = None
         if self.observation_mocap_id >= 0:
             # Hidden marker means no noisy sample has been received yet.
             self.data.mocap_pos[self.observation_mocap_id] = [0, 0, -4]
@@ -504,6 +506,7 @@ class UR10eLab:
                     if self.lesson == "02" and self.rng.random() < self.occlusion:
                         self.missed_observations += 1
                         self.last_observation = None
+                        self.last_observation_error_m = None
                         if self.observation_mocap_id >= 0:
                             self.data.mocap_pos[self.observation_mocap_id] = [0, 0, -4]
                         # Keep the last commanded servo reference under
@@ -515,7 +518,10 @@ class UR10eLab:
                             observed += self.rng.normal(0, self.noise_m, 3)
                         self.last_observation = observed.copy()
                         if self.lesson == "02":
+                            # Ground truth at the sample timestamp, not at
+                            # the later rendering time of a moving object.
                             residual = observed - self.target
+                            self.last_observation_error_m = float(np.linalg.norm(residual))
                             self.observation_error_sq_sum_m2 += float(residual @ residual)
                         if self.observation_mocap_id >= 0:
                             self.data.mocap_pos[self.observation_mocap_id] = observed
@@ -572,9 +578,8 @@ class UR10eLab:
             "observation_source": "seeded synthetic Cartesian noise/dropout" if self.lesson == "02" else "exact goal",
             "observation_valid": self.last_observation is not None,
             "observation_error_m": (
-                None if self.last_observation is None else round(
-                    float(np.linalg.norm(self.last_observation - self.target)), 5
-                )
+                None if self.last_observation_error_m is None
+                else round(self.last_observation_error_m, 5)
             ),
             "observations_received": self.observation_count - self.missed_observations,
             "observation_rmse_m": (
