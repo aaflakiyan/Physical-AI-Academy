@@ -371,3 +371,5 @@ body{background:#f7f9f7;color:var(--academy-ink)}
  .guided-tab{font-size:.64rem}
 }
 @media(prefers-reduced-motion:reduce){.guided-tab,.record-button{transition:none}}
+
+.experiment-notebook[hidden]{display:none!important}
