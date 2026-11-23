@@ -57,7 +57,7 @@ def test_lab02_reuses_actual_camera_endpoint_and_full_source(monkeypatch):
         assert 'id="lab02-guided"' in page.text
         assert 'id="lab02-notebook"' in page.text
         assert 'id="lab02-explanation"' in page.text
-        assert page.text.count('data-lab02-step="') == 4
+        assert page.text.count('data-lab02-step="') == 5
         assert page.text.count('data-perception-preset="') == 4
         assert 'href="/api/ur10e/01/controller.py"' in page.text
         frame = client.get("/api/ur10e/02/frame.jpg")
