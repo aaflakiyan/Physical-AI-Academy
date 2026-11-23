@@ -112,6 +112,36 @@
       <span class="eyebrow">HANDS-ON LESSON · READ AND TRY HERE</span>
       <h2 id="lesson-question">How does the robot reach a target?</h2>
       <p id="lesson-intro" class="lesson-intro">Adjust a target and measure closed-loop error.</p>
+      <section class="guided-lab" id="guided-lab" aria-labelledby="guided-title">
+        <div class="guided-eyebrow"><span class="eyebrow">GUIDED EXPERIMENT</span><span>LAB 01 · FOUNDATIONS</span></div>
+        <h3 id="guided-title">Learn by controlling the robot.</h3>
+        <p class="guided-subtitle">Follow four small steps. Test an idea, observe MuJoCo, then explain why it worked.</p>
+        <div class="guided-tabs" role="group" aria-label="Lab 01 learning stages">
+          <button type="button" data-guided-step="observe" class="guided-tab current" aria-pressed="true"><b>01</b> Observe</button>
+          <button type="button" data-guided-step="predict" class="guided-tab" aria-pressed="false"><b>02</b> Predict</button>
+          <button type="button" data-guided-step="explain" class="guided-tab" aria-pressed="false"><b>03</b> Explain</button>
+          <button type="button" data-guided-step="measure" class="guided-tab" aria-pressed="false"><b>04</b> Compare</button>
+        </div>
+        <div class="guided-content" id="guided-content" aria-live="polite">
+          <strong id="guided-step-title">Watch the robot follow a target</strong>
+          <p id="guided-step-description">Press Follow moving target. Watch the orange goal and the real UR10e tool move in the MuJoCo scene.</p>
+          <div class="guided-task"><span>TRY THIS</span><p id="guided-step-task">Use the XYZ controls beside the scene and look at the measured TCP error.</p></div>
+        </div>
+        <div class="guided-observation">
+          <span>LIVE MUJOCO MEASUREMENT</span>
+          <strong id="guided-live-value">Run the robot to collect a measurement</strong>
+        </div>
+        <div class="experiment-notebook" id="experiment-notebook">
+          <div class="notebook-head"><strong>Your two-run experiment</strong><span>Values recorded from MuJoCo</span></div>
+          <p>Run the same task twice, once with feedback gain 2.5 and once with gain 0. Record each result at a comparable simulation time. A moving goal may be at a different phase if the times differ.</p>
+          <div class="notebook-actions"><button type="button" id="record-sample" class="record-button">Record current measurement</button><button type="button" id="clear-samples" class="record-secondary">Clear records</button></div>
+          <table class="notebook-table" aria-label="Measured comparison of feedback and zero gain">
+            <thead><tr><th>Gain</th><th>Time</th><th>TCP error</th></tr></thead>
+            <tbody id="notebook-rows"><tr><td colspan="3">No measurements recorded yet.</td></tr></tbody>
+          </table>
+          <p id="notebook-summary" class="notebook-summary" role="status">The table stores only measurements you explicitly record; it does not score a run automatically.</p>
+        </div>
+      </section>
       <section class="lesson-fast-track" id="lesson-fast-track">
         <span class="eyebrow">START HERE · ONE SHORT EXPERIMENT</span>
         <h3>Make the robot follow the orange object</h3>
