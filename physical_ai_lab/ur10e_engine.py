@@ -195,10 +195,12 @@ class UR10eLab:
         self.reset(seed=seed)
 
     def _place_target(self, target, *, forward: bool = True) -> None:
-        """Move the MuJoCo object (Lab 01) or legacy site (Labs 02–03).
+        """Move the world-frame true target in one MuJoCo simulation.
 
-        A mocap prop is kinematic: visibly real MuJoCo geometry, but not
-        a dynamic object the robot can grab. Its site measures the exact goal.
+        Lab 01 uses a mocap target containing its centre site. Lab 02 keeps
+        the original world-frame truth site plus a separate noncolliding mocap
+        prop at the same coordinates; Lab 03 retains the original truth site.
+        Neither kinematic prop is a dynamically graspable object.
         """
         self.target = np.asarray(target, dtype=float).copy()
         if self.object_mocap_id >= 0:
