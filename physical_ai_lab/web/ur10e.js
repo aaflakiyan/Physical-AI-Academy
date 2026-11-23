@@ -802,13 +802,15 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     rows.replaceChildren();
     if(!lab02Records.length) {
       const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=4;td.textContent="No experiment recorded yet.";
+      td.colSpan=5;td.textContent="No experiment recorded yet.";
       tr.appendChild(td);rows.appendChild(tr);
     }
     for(const r of lab02Records){
       const tr=document.createElement("tr");
       [Math.round(r.noise*100)+" cm",Math.round(r.loss*100)+"%",
-       r.time.toFixed(2)+" s",(100*r.mean).toFixed(2)+" cm"].forEach(value=>{
+       r.time.toFixed(2)+" s",
+       r.observationRmse===null ? "No samples" : (100*r.observationRmse).toFixed(2)+" cm",
+       (100*r.mean).toFixed(2)+" cm"].forEach(value=>{
          const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
        });
       rows.appendChild(tr);
@@ -843,6 +845,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     lab02Records.push({
       noise:Number(state.noise_m),loss:Number(state.occlusion_probability),
       time:Number(state.time_s),mean:Number(state.tracking_mean_error_m),
+      observationRmse:state.observation_rmse_m===null ? null : Number(state.observation_rmse_m),
       target:(state.target_offset_xyz_m||[]).join(","),
       gain:Number(state.gain),moving:Boolean(state.tracking_enabled)
     });
