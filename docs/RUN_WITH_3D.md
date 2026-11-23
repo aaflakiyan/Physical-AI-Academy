@@ -1,3 +1,16 @@
+## Lab 02: real MuJoCo scene with uncertain observations
+
+Open **http://localhost:8000/lab02**. The same 640 × 360 CPU MuJoCo camera now shows an **orange ground-truth box** and a **green kinematic observation marker**, beside the six-joint UR10e. The green marker is generated from deliberately added 3D Gaussian noise, not from pixels in the image. At missing observations it disappears. The simulator remains available on port **8000**, with the original optional Studio path unchanged.
+
+If the scene fails, run:
+
+```bash
+docker compose exec academy python -m physical_ai_lab.second_lab_check
+docker compose logs --tail=100 academy
+```
+
+Use the same **Retry real camera** control as Lab 01. Refer to [the complete perception lesson](LESSON_02.md).
+
 # MuJoCo 3D viewer — technical notes
 
 **Start with the [README](../README.md).** It contains the only supported installation sequence: prerequisites, `git clone`, Docker startup, the real UR10e smoke test and the 15-lab links. This page explains the *optional higher-detail viewer*; it is not a second installation guide.
