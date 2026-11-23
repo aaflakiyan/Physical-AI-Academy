@@ -110,6 +110,14 @@
             </div>
             <button type="button" class="btn primary" id="rgb-capture">Capture &amp; detect</button>
           </div>
+          <div class="rgb-pipeline" aria-label="Image perception pipeline">
+            <span>MJCF camera</span><i>→</i><span>Real RGB pixels</span><i>→</i><span>Colour mask</span><i>→</i><span>Centroid (u, v)</span><i>→</i><span>Ray + known plane</span><i>→</i><span>XYZ estimate</span>
+          </div>
+          <details class="rgb-tutorial-note">
+            <summary>How does one RGB pixel become a world position?</summary>
+            <p>MuJoCo's fixed camera looks along local −Z. A pixel (u,v), the camera vertical field of view and image size define a ray; the calibrated camera pose rotates that ray into the world frame. A single RGB image provides <strong>no unique depth</strong>, so this lab intersects the ray with a fixed known-height plane. Jog the object up in Z to see this assumption fail.</p>
+            <p><code>f = (height/2) / tan(fovy/2)</code> · <code>ray_camera = [(u-cx)/f, -(v-cy)/f, -1]</code> · <code>point = C + t × (R @ ray_camera)</code></p>
+          </details>
           <p class="quiet" id="rgb-status" role="status">Press Capture to run the actual MuJoCo RGB camera and pixel detector. This diagnostic does not command the robot.</p>
           <div class="rgb-two-views">
             <figure>
