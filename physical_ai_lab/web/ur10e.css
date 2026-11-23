@@ -438,3 +438,8 @@ body{background:#f7f9f7;color:var(--academy-ink)}
 .rgb-source-links a{font-size:.75rem;color:#117969;font-weight:750;text-underline-offset:3px}
 @media(max-width:800px){.rgb-measurements{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.rgb-camera-workshop{padding:12px}.rgb-two-views{grid-template-columns:1fr}.rgb-workshop-head .btn{width:100%}}
+
+/* Fifth Lab 02 stage connects the learner directly to actual camera pixels. */
+.lab02-guided .guided-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lab02-guided .guided-tab{font-size:.63rem;padding-inline:0}
+@media(max-width:460px){.lab02-guided .guided-tab{font-size:.57rem}}
