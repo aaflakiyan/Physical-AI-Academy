@@ -443,3 +443,11 @@ body{background:#f7f9f7;color:var(--academy-ink)}
 .lab02-guided .guided-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .lab02-guided .guided-tab{font-size:.63rem;padding-inline:0}
 @media(max-width:460px){.lab02-guided .guided-tab{font-size:.57rem}}
+
+.rgb-pipeline{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:13px 0}
+.rgb-pipeline span{background:#eaf7ef;border:1px solid #cee7da;border-radius:6px;padding:6px 8px;color:#1f6657;font-size:.71rem;font-weight:750}
+.rgb-pipeline i{font-size:.85rem;font-style:normal;color:#3b9e8b}
+.rgb-tutorial-note{border:1px solid #dbe9e1;border-radius:8px;padding:10px 13px;background:#fbfefc;margin:12px 0}
+.rgb-tutorial-note summary{color:#2e705f;font-size:.77rem;font-weight:750;cursor:pointer}
+.rgb-tutorial-note p{color:#5d796f;font-size:.74rem;line-height:1.6;margin:8px 0 0}
+.rgb-tutorial-note code{font-size:.7rem;overflow-wrap:anywhere}
