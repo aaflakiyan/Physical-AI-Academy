@@ -109,7 +109,9 @@ def test_lab01_guided_learning_uses_measured_state_and_does_not_change_camera():
     assert '" /frame.jpg?"' not in js
     assert '"/frame.jpg?"' in js
     assert "cameraQuality" not in js
-    assert "64" not in html or 'id="mujoco-frame"' in html
+    # Keep the exact last user-confirmed working CPU camera settings.
+    from physical_ai_lab.ur10e_camera import _WIDTH, _HEIGHT
+    assert (_WIDTH, _HEIGHT) == (640, 360)
 
 
 def test_readme_still_preserves_canonical_install_and_labs():
