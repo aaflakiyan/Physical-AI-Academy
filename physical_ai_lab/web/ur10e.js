@@ -94,6 +94,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("code-study").hidden = !isFeedbackLab;
   $("code-study-other").hidden = isFeedbackLab;
   $("code-other").textContent = codeSnippets[lesson];
+  $("guided-lab").hidden = !isFeedbackLab;
   $("lesson-fast-track").hidden = !isFeedbackLab;
   $("lesson-takeaways").hidden = !isFeedbackLab;
   $("camera-view-tools").hidden = !isFeedbackLab;
@@ -398,6 +399,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     }
     recordMeasuredError(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
+    if (isFeedbackLab) updateGuidedMeasurement(data);
     if (isFeedbackLab) {
       const fmtPoint = point => point.map(value => Number(value).toFixed(2)).join(", ") + " m";
       $("loop-target").textContent = fmtPoint(data.target_xyz_m);
@@ -559,6 +561,115 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
 
   // This is the complete controller file loaded from the current Academy
   // source, not a clipped or manually copied example.
+  // The guided lesson never generates fake robot results. All notebook
+  // measurements are copied directly from the existing MuJoCo state API.
+  const guideStages = {
+    observe: {
+      title: "See a closed-loop robot in action",
+      description: "Press Follow moving target. The orange object is a commanded MuJoCo prop; the robot tool position comes from actual MuJoCo kinematics.",
+      task: "Jog X or Z by 1 cm next to the scene. Does the measured TCP position change after physics steps?"
+    },
+    predict: {
+      title: "Predict the failure before you test",
+      description: "The controller uses a 3D target minus measured TCP position. What should happen if gain is reduced to zero?",
+      task: "Change gain from 2.5 to 0, press Reset, then run the same moving-target experiment. Predict the TCP error first."
+    },
+    explain: {
+      title: "Find the reason in the controller",
+      description: "The 3×6 Jacobian maps six joint rates to 3D TCP velocity. Damped least squares converts the error into bounded joint rates.",
+      task: "Locate _jacobian(), _dls() and _command() in the linked Python source. Explain why damping and velocity limits are needed."
+    },
+    measure: {
+      title: "Prove it with two measured runs",
+      description: "Treat gain 2.5 as feedback and gain 0 as a negative control. Results must use equal simulated duration and the same goal settings.",
+      task: "Record a result for each gain using the notebook below. Check time, target settings and measured error before comparing."
+    },
+  };
+  const recordedMeasurements = [];
+  function showGuide(id) {
+    const stage = guideStages[id];
+    if (!stage) return;
+    document.querySelectorAll("[data-guided-step]").forEach(button => {
+      const selected = button.dataset.guidedStep === id;
+      button.classList.toggle("current", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    $("guided-step-title").textContent = stage.title;
+    $("guided-step-description").textContent = stage.description;
+    $("guided-step-task").textContent = stage.task;
+  }
+  document.querySelectorAll("[data-guided-step]").forEach(button => {
+    button.addEventListener("click", () => showGuide(button.dataset.guidedStep));
+  });
+  function updateGuidedMeasurement(data) {
+    const seconds = Number(data.time_s);
+    const errorCm = 100 * Number(data.error_m);
+    $("guided-live-value").textContent = seconds > 0
+      ? errorCm.toFixed(1) + " cm TCP error · gain " +
+        Number(data.gain).toFixed(1) + " · " + seconds.toFixed(2) + " s simulated"
+      : "0.00 s · run the real MuJoCo physics to collect a result";
+  }
+  function showNotebook() {
+    const body = $("notebook-rows");
+    body.replaceChildren();
+    if (!recordedMeasurements.length) {
+      const row=document.createElement("tr"), cell=document.createElement("td");
+      cell.colSpan=3; cell.textContent="No measurements recorded yet.";
+      row.appendChild(cell); body.appendChild(row);
+    }
+    recordedMeasurements.forEach(sample => {
+      const row=document.createElement("tr");
+      [sample.gain.toFixed(1),sample.time.toFixed(2)+" s",
+       (sample.error*100).toFixed(1)+" cm"].forEach(value => {
+        const cell=document.createElement("td");
+        cell.textContent=value; row.appendChild(cell);
+      });
+      body.appendChild(row);
+    });
+    const zero=[...recordedMeasurements].reverse().find(m => m.gain === 0);
+    const feedback=[...recordedMeasurements].reverse().find(m => m.gain > 0);
+    if(!zero || !feedback) {
+      $("notebook-summary").textContent =
+        "Record a result at gain 2.5 and another at gain 0 to compare measured control performance.";
+      return;
+    }
+    const timeGap=Math.abs(zero.time-feedback.time);
+    if (timeGap>0.1 || zero.goal!==feedback.goal || zero.moving!==feedback.moving) {
+      $("notebook-summary").textContent =
+        "These runs are not directly comparable. Use the same target offsets, moving/held mode and simulated time (within 0.1 s). Current time difference: " +
+        timeGap.toFixed(2)+" s.";
+      return;
+    }
+    $("notebook-summary").textContent =
+      "At comparable simulated times: gain " + feedback.gain.toFixed(1) +
+      " error " + (feedback.error*100).toFixed(1) +
+      " cm; gain 0 error " + (zero.error*100).toFixed(1) +
+      " cm. Difference (zero minus feedback): " +
+      ((zero.error-feedback.error)*100).toFixed(1) +
+      " cm. These are measured single-run outcomes, not statistical evidence.";
+  }
+  $("record-sample").addEventListener("click", () => {
+    if (!isFeedbackLab) return;
+    if (!state || Number(state.time_s) <= 0) {
+      $("notebook-summary").textContent =
+        "Run the actual MuJoCo simulation before recording a result.";
+      return;
+    }
+    recordedMeasurements.push({
+      gain:Number(state.gain), time:Number(state.time_s),
+      error:Number(state.error_m),
+      goal:(state.target_offset_xyz_m || []).join(","),
+      moving:Boolean(state.tracking_enabled)
+    });
+    if (recordedMeasurements.length > 8) recordedMeasurements.shift();
+    showNotebook();
+  });
+  $("clear-samples").addEventListener("click", () => {
+    recordedMeasurements.length=0;
+    showNotebook();
+  });
+  if(isFeedbackLab) showGuide("observe");
+
   function sliderText() {
     for (const id of ["dx", "dy", "dz"]) {
       const value = Number($(id).value);
