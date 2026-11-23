@@ -28,17 +28,17 @@
       answerWhy: "The translational Jacobian relates the UR10e's six joint rates to the TCP's 3D linear velocity.",
     },
     "02": {
-      title: "Lab 02 · UR10e perception and uncertainty",
-      subtitle: "Use the same six-joint robot with deliberately imperfect target observations.",
-      question: "What happens when perception is uncertain?",
-      intro: "The underlying robot and its physics are unchanged; only the target observation can be noisy or missing.",
-      goal: "Distinguish the true MuJoCo target from the robot's synthetic measurement. Measure tracking error, observation count, and the effect of lost observations.",
+      title: "Lab 02 · Can a robot trust what it sees?",
+      subtitle: "Same UR10e, real MuJoCo scene, and separate true versus noisy target markers. Learn what happens when measurements fail.",
+      question: "What if the robot believes the wrong position?",
+      intro: "Watch the orange ground-truth object, green simulated observation and actual UR10e tool in MuJoCo. Change noise and lost measurements, then compare measured tracking errors.",
+      goal: "Distinguish simulator truth from a noisy or missing sensor estimate. Measure observation RMSE, true TCP error and the effect of missed observations.",
       prediction: "Increase noise from 0 to 2 cm. Does the tracking error become less stable? At 100% observation loss, should the arm hold position?",
-      theory: "For a controlled experiment, the observed 3D target is the true simulated target plus seeded Gaussian noise. An occluded observation is rejected and the last measured joint pose is held. This isolates sensing effects before students implement camera geometry.",
+      theory: "The observed XYZ is the true MuJoCo target plus seeded Gaussian noise in metres. An observation may be dropped; then no new IK correction is computed and the previous persistent joint-position reference is held. We evaluate the actual TCP against MuJoCo truth, not the noisy estimate.",
       equation: "p_observed = p_target + ε,   ε ∼ N(0, σ² I)",
-      note: "This lab uses synthetic Cartesian measurements, NOT detections from a rendered MuJoCo camera. The real 3D Studio view shows robot geometry, not evidence of vision model inference.",
-      criterion: "Compare three equal-duration runs with σ = 0, 0.01 and 0.03 m. Report real TCP error and how many observations were missed.",
-      failure: "Negative control: use 100% occlusion. No new observation reaches the controller, so it should hold. Do not equate the visual target marker with a perception model.",
+      note: "The MuJoCo RGB camera displays the robot and coloured markers, but no camera image is processed by the controller. Observation noise is synthetic world-frame XYZ data.",
+      criterion: "Compare clean, 1 cm and 3 cm observation noise plus complete dropout at the same simulated duration. Record received/missed counts, observation RMSE and mean true TCP error. Do not assume every noisy run must be worse.",
+      failure: "Negative control: set 100% observation loss. No new target estimate reaches the controller; it retains its prior position-servo reference. The visible green marker is not a perception model.",
       quiz: "What is the ground-truth position in this experiment?",
       choices: ["The noisy sampled target", "The target stored in MuJoCo's world state", "The current motor command"],
       answer: 1,
@@ -82,6 +82,8 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   };
   const cfg = lessons[lesson];
   const isFeedbackLab = lesson === "01";
+  const isPerceptionLab = lesson === "02";
+  const isCameraLab = isFeedbackLab || isPerceptionLab;
   let playing = false, busy = false, state = null;
   let pendingConfiguration = null;
   $("nav-" + lesson)?.classList.add("active");
@@ -95,9 +97,12 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("code-study-other").hidden = isFeedbackLab;
   $("code-other").textContent = codeSnippets[lesson];
   $("guided-lab").hidden = !isFeedbackLab;
+  $("lab02-guided").hidden = !isPerceptionLab;
+  $("lab02-perception-panel").hidden = !isPerceptionLab;
+  $("lab02-explanation").hidden = !isPerceptionLab;
   $("lesson-fast-track").hidden = !isFeedbackLab;
   $("lesson-takeaways").hidden = !isFeedbackLab;
-  $("camera-view-tools").hidden = !isFeedbackLab;
+  $("camera-view-tools").hidden = !isCameraLab;
   $("controller-walkthrough").hidden = !isFeedbackLab;
   $("lab01-story").hidden = !isFeedbackLab;
   $("lab01-steps").hidden = !isFeedbackLab;
@@ -126,7 +131,21 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("quiz-question").textContent = cfg.quiz;
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
-  $("follow-command").hidden = !isFeedbackLab;
+  $("follow-command").hidden = !isCameraLab;
+  if (isPerceptionLab) {
+    $("scene-legend").textContent =
+      "Orange box: true MuJoCo object · Green sphere: synthetic observation · UR10e: simulated robot";
+    $("follow-description").textContent =
+      "The orange target moves in MuJoCo. The green marker shows a separately sampled noisy XYZ observation that guides the robot; missing samples provide no new goal.";
+    $("jog-description").textContent =
+      "Move the orange ground-truth object in world-frame XYZ; adjust noise or observation loss separately to change what the robot receives.";
+    $("follow-start").textContent = "Follow with uncertain observations";
+    $("follow-hold").textContent = "Hold true target";
+    $("real-camera-label").textContent = "Actual MuJoCo RGB · truth (orange) / synthetic observation (green)";
+    $("viewer-message").textContent = "Loading real Lab 02 MuJoCo camera and observation markers…";
+    $("error-plot-caption").textContent =
+      "This chart scores the actual UR10e TCP against MuJoCo ground truth, not against the noisy observation.";
+  }
   $("quiz-choices").replaceChildren(...cfg.choices.map((choice, index) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -386,7 +405,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     captureMeasuredTrail(data);
     const targetKey = Array.isArray(data.target_xyz_m)
       ? data.target_xyz_m.map(Number).join(",") : "";
-    if (isFeedbackLab && (data.time_s !== lastCameraTime ||
+    if (isCameraLab && (data.time_s !== lastCameraTime ||
                           targetKey !== lastCameraTarget || cameraDirty)) {
       lastCameraTime = data.time_s;
       lastCameraTarget = targetKey;
@@ -400,6 +419,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     recordMeasuredError(data);
     $("metric-error").textContent = (100 * data.error_m).toFixed(1) + " cm";
     if (isFeedbackLab) updateGuidedMeasurement(data);
+    if (isPerceptionLab) updateLab02Perception(data);
     if (isFeedbackLab) {
       const fmtPoint = point => point.map(value => Number(value).toFixed(2)).join(", ") + " m";
       $("loop-target").textContent = fmtPoint(data.target_xyz_m);
@@ -417,19 +437,21 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("metric-success").textContent = data.tracking_enabled
       ? "Follow command active"
       : data.success ? "Target reached" : "Moving / pending";
-    if (isFeedbackLab) {
+    if (isCameraLab) {
       $("follow-start").disabled = Boolean(data.tracking_enabled);
       $("follow-hold").disabled = !data.tracking_enabled;
       $("follow-status").textContent = data.tracking_enabled
-        ? "Follow requested. Compare the orange object with the measured TCP and error to check whether the robot actually follows."
-        : "HOLD command: target is stationary. Press Play to finish reaching it, or Follow to resume tracking.";
+        ? (isPerceptionLab
+            ? "FOLLOW: orange truth moves; green observations may be wrong or absent. Measure actual TCP error."
+            : "Follow requested. Compare the orange object with the measured TCP and error to check whether the robot actually follows.")
+        : "HOLD command: the true target is stationary. Press Play to finish reaching it, or Follow to resume tracking.";
     }
     $("metric-time").textContent = data.time_s.toFixed(2) + " s";
     $("metric-contacts").textContent = String(data.obstacle_contact_steps);
     $("joint-values").textContent = data.q_rad.map(x => fmt(x, 2)).join(", ");
     $("tcp-values").textContent = data.tcp_xyz_m.map(x => fmt(x)).join(", ");
     $("target-values").textContent = data.target_xyz_m.map(x => fmt(x)).join(", ");
-    $("visual-mode").textContent = isFeedbackLab
+    $("visual-mode").textContent = isCameraLab
       ? actualCameraReady
         ? (data.mesh_assets_verified ? "MuJoCo camera · UR10e meshes" : "MuJoCo camera · collision geoms")
         : "Waiting for real MuJoCo camera…"
@@ -460,7 +482,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   // Actual MuJoCo images come from the same running MjModel/MjData as
   // the controller. Any WebGL drawing below is labelled as a fallback.
   async function requestMuJoCoFrame() {
-    if (!isFeedbackLab || cameraUnavailable) return;
+    if (!isCameraLab || cameraUnavailable) return;
     if (cameraBusy) { cameraDirty = true; return; }
     cameraBusy = true;
     cameraDirty = false;
@@ -531,7 +553,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   });
   for (const control of document.querySelectorAll("[data-camera-view]")) {
     control.addEventListener("click", () => {
-      if (!isFeedbackLab) return;
+      if (!isCameraLab) return;
       const view=control.dataset.cameraView;
       if (view==="front") { cameraAzimuth=135;cameraElevation=-25; }
       if (view==="side") { cameraAzimuth=45;cameraElevation=-28; }
@@ -673,6 +695,196 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   });
   if(isFeedbackLab) showGuide("observe");
 
+  // Lab 02: orange is MuJoCo truth; green is a visualisation of synthetic
+  // Cartesian measurement. No RGB detector is run or claimed in this lab.
+  const lab02Stages = {
+    see: ["See the true target",
+      "The orange box is a real kinematic MuJoCo body. The robot knows only a sampled 3D observation.",
+      "Choose Clean, press Follow, and compare the green observation with the orange truth."],
+    noise: ["Add measurement uncertainty",
+      "We sample three independent Gaussian errors with standard deviation σ in metres. Increasing σ changes the controller input, not the underlying robot.",
+      "Select Noise · 1 cm or Noise · 3 cm, press Follow, and compare the observation RMSE with the clean case."],
+    drop: ["What if the observation never arrives?",
+      "A missed sample supplies no new target coordinate. The green marker disappears and the robot retains its last servo reference.",
+      "Select Missing · 100%, press Follow, and inspect received/missed counts and true tracking error."],
+    compare: ["Measure, don't guess",
+      "Use the recorded experiment notebook. The error metric is computed from the robot's true TCP, not from the corrupted observations.",
+      "Run each preset for the same simulated time after Reset. Record Clean first, then one degraded condition."]
+  };
+  const perceptionPresets = {
+    clean:{noise:0, loss:0}, mild:{noise:0.01, loss:0},
+    strong:{noise:0.03, loss:0}, missing:{noise:0.008, loss:1}
+  };
+  const lab02Records = [];
+  const observationPlot = $("observation-error-plot");
+  const observationCtx = observationPlot.getContext("2d");
+  let observationHistory=[], observationLastTime=-1, observationLastCount=-1;
+  function lab02Stage(name) {
+    const stage=lab02Stages[name];
+    if (!stage) return;
+    document.querySelectorAll("[data-lab02-step]").forEach(button => {
+      const current=button.dataset.lab02Step===name;
+      button.classList.toggle("current",current);
+      button.setAttribute("aria-pressed",String(current));
+    });
+    $("lab02-stage-title").textContent=stage[0];
+    $("lab02-stage-description").textContent=stage[1];
+    $("lab02-stage-task").textContent=stage[2];
+    $("lab02-notebook").hidden=name!=="compare";
+  }
+  document.querySelectorAll("[data-lab02-step]").forEach(button => {
+    button.addEventListener("click",()=>lab02Stage(button.dataset.lab02Step));
+  });
+  function drawObservationError() {
+    const ctx=observationCtx,w=observationPlot.width,h=observationPlot.height;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle="#f8fbfa"; ctx.fillRect(0,0,w,h);
+    const left=49,right=w-15,top=16,bottom=h-25;
+    const observed=observationHistory.filter(p=>p.e!==null);
+    const maxError=Math.max(1,5,...observed.map(p=>p.e));
+    const maxTime=Math.max(1,...observationHistory.map(p=>p.t));
+    const x=t=>left+t/maxTime*(right-left);
+    const y=e=>bottom-e/maxError*(bottom-top);
+    ctx.strokeStyle="#dce8e5";ctx.lineWidth=1;
+    for(let i=0;i<=3;i++) {
+      const yy=bottom-i/3*(bottom-top);
+      ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();
+      ctx.fillStyle="#7d9590";ctx.font="11px system-ui";
+      ctx.fillText((maxError*i/3).toFixed(0)+" cm",5,yy+4);
+    }
+    ctx.fillText("Simulated time  "+maxTime.toFixed(2)+" s",left,bottom+19);
+    let prev=null;
+    for (const point of observationHistory) {
+      if (point.e===null) {prev=null;continue;}
+      ctx.fillStyle="#189889";
+      ctx.beginPath();ctx.arc(x(point.t),y(point.e),2.4,0,2*Math.PI);ctx.fill();
+      if(prev) {
+        ctx.strokeStyle="#158b7e";ctx.lineWidth=2;ctx.beginPath();
+        ctx.moveTo(x(prev.t),y(prev.e));ctx.lineTo(x(point.t),y(point.e));ctx.stroke();
+      }
+      prev=point;
+    }
+  }
+  function updateLab02Perception(data) {
+    const point=p=>Array.isArray(p)
+      ? p.map(n=>Number(n).toFixed(3)).join(", ") : "Not received";
+    const count=Number(data.observation_count)||0;
+    const received=Number(data.observations_received)||0;
+    const missed=Number(data.missed_observations)||0;
+    const latest=data.last_observation_xyz_m;
+    $("perception-truth").textContent=point(data.target_xyz_m);
+    $("perception-estimate").textContent=point(latest);
+    $("perception-residual").textContent=data.observation_error_m===null || data.observation_error_m===undefined
+      ? "No new sample" : (100*Number(data.observation_error_m)).toFixed(2)+" cm";
+    $("perception-counts").textContent=received+" / "+missed;
+    $("perception-rmse").textContent=data.observation_rmse_m===null || data.observation_rmse_m===undefined
+      ? "No accepted samples" : (100*Number(data.observation_rmse_m)).toFixed(2)+" cm";
+    $("perception-tracking-mean").textContent=data.tracking_mean_error_m===null || data.tracking_mean_error_m===undefined
+      ? "No physics samples" : (100*Number(data.tracking_mean_error_m)).toFixed(2)+" cm";
+    $("lab02-live-value").textContent=Number(data.time_s).toFixed(2)+" s · "+
+      received+" received / "+missed+" missed · true TCP error "+
+      (100*Number(data.error_m)).toFixed(1)+" cm";
+    if(data.time_s<observationLastTime || count<observationLastCount) {
+      observationHistory=[];observationLastCount=-1;
+    }
+    if(count!==observationLastCount && count>0) {
+      observationHistory.push({t:Number(data.time_s),
+        e:latest && data.observation_error_m!==null
+          ?100*Number(data.observation_error_m):null});
+      if(observationHistory.length>160)observationHistory.shift();
+      observationLastCount=count;
+    }
+    observationLastTime=Number(data.time_s);
+    drawObservationError();
+  }
+  function lab02Table() {
+    const rows=$("lab02-records");
+    rows.replaceChildren();
+    if(!lab02Records.length) {
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=5;td.textContent="No experiment recorded yet.";
+      tr.appendChild(td);rows.appendChild(tr);
+    }
+    for(const r of lab02Records){
+      const tr=document.createElement("tr");
+      [Math.round(r.noise*100)+" cm",Math.round(r.loss*100)+"%",
+       r.time.toFixed(2)+" s",
+       r.observationRmse===null ? "No samples" : (100*r.observationRmse).toFixed(2)+" cm",
+       (100*r.mean).toFixed(2)+" cm"].forEach(value=>{
+         const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
+       });
+      rows.appendChild(tr);
+    }
+    const baseline=[...lab02Records].reverse().find(r=>r.noise===0&&r.loss===0);
+    const altered=[...lab02Records].reverse().find(r=>r.noise!==0||r.loss!==0);
+    if(!baseline||!altered) {
+      $("lab02-comparison").textContent="Record one clean run and one degraded run, both after Reset, to compare measured results.";
+      return;
+    }
+    const deltaT=Math.abs(baseline.time-altered.time);
+    if(deltaT>0.1 || baseline.target!==altered.target ||
+       baseline.gain!==altered.gain || baseline.moving!==altered.moving) {
+      $("lab02-comparison").textContent=
+        "Not directly comparable: match target offsets, gain, moving/held mode, and simulated duration (within 0.1 s). Time gap: "+
+        deltaT.toFixed(2)+" s.";
+      return;
+    }
+    $("lab02-comparison").textContent=
+      "Measured mean true TCP error: clean "+(baseline.mean*100).toFixed(2)+
+      " cm, degraded "+(altered.mean*100).toFixed(2)+
+      " cm. Change (degraded − clean): "+
+      ((altered.mean-baseline.mean)*100).toFixed(2)+
+      " cm. These are two seeded runs, not a statistical guarantee.";
+  }
+  $("lab02-record").addEventListener("click",()=>{
+    if(!isPerceptionLab)return;
+    if(!state || state.tracking_mean_error_m===null || Number(state.time_s)<=0) {
+      $("lab02-comparison").textContent="Run real MuJoCo physics first, then record its measured values.";
+      return;
+    }
+    lab02Records.push({
+      noise:Number(state.noise_m),loss:Number(state.occlusion_probability),
+      time:Number(state.time_s),mean:Number(state.tracking_mean_error_m),
+      observationRmse:state.observation_rmse_m===null ? null : Number(state.observation_rmse_m),
+      target:(state.target_offset_xyz_m||[]).join(","),
+      gain:Number(state.gain),moving:Boolean(state.tracking_enabled)
+    });
+    if(lab02Records.length>8)lab02Records.shift();
+    lab02Table();
+  });
+  $("lab02-clear").addEventListener("click",()=>{
+    lab02Records.length=0;lab02Table();
+  });
+  for(const button of document.querySelectorAll("[data-perception-preset]")) {
+    button.addEventListener("click",async()=>{
+      if(!isPerceptionLab)return;
+      const preset=perceptionPresets[button.dataset.perceptionPreset];
+      if(!preset)return;
+      playing=false;$("play").textContent="Play";
+      while(busy)await wait(35);
+      busy=true;
+      try{
+        $("noise").value=String(preset.noise);
+        $("occlusion").value=String(preset.loss);
+        sliderText();
+        await request(endpoint+"/config",{
+          method:"POST",body:JSON.stringify(config())
+        });
+        // Reset hides the old green estimate. Refresh the real camera even
+        // if the reset occurs while MuJoCo time is still at zero.
+        cameraDirty = true;
+        render(await request(endpoint+"/reset",{method:"POST"}));
+        $("lab02-preset-status").textContent=
+          "Preset applied; MuJoCo reset to seed 42. σ="+
+          (preset.noise*100).toFixed(1)+" cm, loss="+
+          (preset.loss*100).toFixed(0)+"%. Press Follow, then record at a fixed simulation time.";
+      }catch(error){
+        $("lab02-preset-status").textContent="Could not apply preset: "+error.message;
+      }finally{busy=false}
+    });
+  }
+  if(isPerceptionLab)lab02Stage("see");
+
   function sliderText() {
     for (const id of ["dx", "dy", "dz"]) {
       const value = Number($(id).value);
@@ -695,7 +907,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $(id).addEventListener("change", async () => {
       // Let learners issue target-centre commands while MuJoCo is following.
       // Only the Play loop sends API updates, avoiding competing physics requests.
-      if (isFeedbackLab && playing) {
+      if (isCameraLab && playing) {
         pendingConfiguration = config();
         message("New user target queued; continuing real MuJoCo tracking.");
         return;
@@ -707,7 +919,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       }));
       // A user jog is a real command, so resume the physics feedback loop
       // even when the goal moves by only 1 cm (within the teaching tolerance).
-      if (isFeedbackLab && ["dx", "dy", "dz"].includes(id) && !playing) {
+      if (isCameraLab && ["dx", "dy", "dz"].includes(id) && !playing) {
         $("play").click();
       }
     });
@@ -731,7 +943,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     });
   }
   async function commandFollow(enabled) {
-    if (!isFeedbackLab) return;
+    if (!isCameraLab) return;
     // Serialize Follow/Hold against the outstanding physics request.
     while (busy) await wait(35);
     busy = true;
@@ -782,19 +994,19 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
           }));
         }
         const result = await request(endpoint + "/step", {
-          method: "POST", body: JSON.stringify({steps: isFeedbackLab ? 30 : 60}),
+          method: "POST", body: JSON.stringify({steps: isCameraLab ? 30 : 60}),
         });
         render(result);
         // An instantaneous goal hit must not stop continuous target tracking.
         // In Lab 01 Play stays live even inside the 3.5 cm success zone:
         // otherwise a 1 cm goal jog would be ignored as "already reached".
         // Learners pause deliberately; other labs preserve stop-on-success.
-        if (result.stopped_on_contact || (lesson !== "01" && result.success))
+        if (result.stopped_on_contact || (!isCameraLab && result.success))
           playing = false;
       } catch (error) {
         playing = false; message(error.message);
       } finally { busy = false; }
-      await wait(isFeedbackLab ? 40 : 90);
+      await wait(isCameraLab ? 40 : 90);
     }
     $("play").textContent = "Play";
   });

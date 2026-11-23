@@ -30,7 +30,7 @@ The site `attachment_site` is the model's tool attachment/TCP reference,
 kinematically positioned MuJoCo box named `academy_object`, with its
 `academy_target` site at the centre. Learners jog the visible object in
 real MuJoCo camera frames. It is not a dynamically graspable part.
-Labs 02–03 continue using synthetic target-site coordinates.
+Lab 02 now shows a visible MuJoCo orange ground-truth object and a separate green synthetic-observation marker; it retains the world-frame target site as truth for the controller and evaluator. Lab 03 continues using its original synthetic target-site coordinates.
 
 The real physics engine integrates the robot's position actuators.
 Students can inspect six joint angles, world-frame TCP position, true target,

@@ -64,6 +64,15 @@ def test_ur10e_asset_and_scene_paths_are_declared():
             assert prop.find("./site[@name='academy_target']") is not None
         else:
             assert scene.find("./worldbody/site[@name='academy_target']") is not None
+            if lesson == "02":
+                truth = scene.find("./worldbody/body[@name='academy_truth_object']")
+                sensor = scene.find("./worldbody/body[@name='academy_observed_marker']")
+                assert truth is not None and truth.get("mocap") == "true"
+                assert sensor is not None and sensor.get("mocap") == "true"
+                for body in (truth, sensor):
+                    geom = body.find("geom")
+                    assert geom is not None
+                    assert geom.get("contype") == geom.get("conaffinity") == "0"
         assert (scene.find("./worldbody/geom[@name='academy_obstacle']") is not None) == (lesson == "03")
 
 

@@ -41,7 +41,10 @@ def test_follow_and_hold_command_routes_without_physics(monkeypatch):
         hold = client.post("/api/ur10e/01/follow", json={"enabled": False})
         assert hold.status_code == 200
         assert hold.json()["tracking_enabled"] is False
-        assert client.post("/api/ur10e/02/follow", json={"enabled": True}).status_code == 404
+        lab02 = client.post("/api/ur10e/02/follow", json={"enabled": True})
+        assert lab02.status_code == 200
+        assert lab02.json()["tracking_enabled"] is True
+        assert studio.last_scene == "ur10e02"
         assert client.post("/api/ur10e/03/follow", json={"enabled": True}).status_code == 404
         assert client.post("/api/ur10e/01/follow", json={"enabled": "yes"}).status_code == 422
 

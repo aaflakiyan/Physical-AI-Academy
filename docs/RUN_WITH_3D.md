@@ -2,12 +2,25 @@
 
 **Start with the [README](../README.md).** It contains the only supported installation sequence: prerequisites, `git clone`, Docker startup, the real UR10e smoke test and the 15-lab links. This page explains the *optional higher-detail viewer*; it is not a second installation guide.
 
+## Lab 02: real MuJoCo scene with uncertain observations
+
+Open **http://localhost:8000/lab02**. The same 640 × 360 CPU MuJoCo camera now shows an **orange ground-truth box** and a **green kinematic observation marker**, beside the six-joint UR10e. The green marker is generated from deliberately added 3D Gaussian noise, not from pixels in the image. At missing observations it disappears. The simulator remains available on port **8000**, with the original optional Studio path unchanged.
+
+If the scene fails, run:
+
+```bash
+docker compose exec academy python -m physical_ai_lab.second_lab_check
+docker compose logs --tail=100 academy
+```
+
+Use the same **Retry real camera** control as Lab 01. Refer to [the complete perception lesson](LESSON_02.md).
+
 ## Two separate components
 
 | Component | How it works | Required? |
 | --- | --- | --- |
 | MuJoCo physics | Python advances the six-joint UR10e model, and the API provides joint angles, body transforms, TCP and target positions and error | **Yes** |
-| Built-in 3D teaching view | Lab 01 renders actual MuJoCo camera RGB images on port 8000 using CPU OSMesa in Docker. When the real camera is unavailable the page explicitly labels a browser WebGL2/Canvas skeleton as a schematic fallback, not a MuJoCo-rendered scene | Included |
+| Built-in 3D teaching view | Labs 01 and 02 render actual MuJoCo camera RGB images on port 8000 using CPU OSMesa in Docker. When the real camera is unavailable the page explicitly labels a browser WebGL2/Canvas skeleton as a schematic fallback, not a MuJoCo-rendered scene | Included |
 | MuJoCo Studio | An optional high-detail WebViewer using a separate package and web server (normally port 8080). It receives the same MuJoCo model and data | **No** |
 
 The distinction matters: `GET /api/ur10e/01/state 200 OK` establishes that the physics model can initialise and return state, but does not show that the controller has stepped. Use the README's **`ur10e_smoke`** to check simulation stepping. A `503` response from `POST /api/studio/start` is a failure of optional Studio startup, not automatically a failure of the physics engine.

@@ -272,8 +272,8 @@ async def ur10e_camera_frame(
     The renderer runs in one dedicated thread (OpenGL context affinity).
     All physics state reads are protected by the same lock as the controller.
     """
-    if lesson != "01":
-        raise HTTPException(status_code=404, detail="Actual RGB camera view is a Lab 01 exercise")
+    if lesson not in ("01", "02"):
+        raise HTTPException(status_code=404, detail="Real MuJoCo RGB camera is available for Labs 01–02")
     engine = ur10e_lab(lesson)
     loop = asyncio.get_running_loop()
     global _camera_executor
@@ -349,14 +349,14 @@ class UR10eTargetTracking(BaseModel):
 
 @app.post("/api/ur10e/{lesson}/follow")
 def ur10e_follow(lesson: str, command: UR10eTargetTracking):
-    """Learner's explicit Follow/Hold command for Lab 01's moving site."""
+    """Follow/hold the same bounded MuJoCo target in Labs 01 and 02."""
     if lesson not in SCENE_FILES:
         raise HTTPException(status_code=404, detail="Unknown UR10e lesson")
-    if lesson != "01":
-        raise HTTPException(status_code=404, detail="Moving-target follow is a Lab 01 exercise")
+    if lesson not in ("01", "02"):
+        raise HTTPException(status_code=404, detail="Moving-target follow is a Lab 01/02 exercise")
     with _scene_lock:
         engine = ur10e_lab(lesson)
-        return _apply("ur10e01", engine, "set_target_tracking", command.enabled)
+        return _apply("ur10e" + lesson, engine, "set_target_tracking", command.enabled)
 
 
 @app.post("/api/ur10e/{lesson}/step")

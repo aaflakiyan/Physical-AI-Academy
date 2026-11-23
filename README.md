@@ -91,7 +91,7 @@ Each lab link leads to its own explanation and experiment. **Labs 01–03 use UR
 | Lab / lesson | Main question | What you run or measure |
 | --- | --- | --- |
 | [01 · Feedback control](docs/LESSON_01.md) | How does a UR10e reach a 3D target? | 6-joint MuJoCo arm; TCP error, Jacobian controller, gain and zero-gain control |
-| [02 · Perception uncertainty](docs/UR10E_LEARNING_PATH.md#lab-02--perception-errors-same-ur10e) | What happens when observations are noisy or missing? | Same UR10e; **synthetic** Cartesian observations, true error and missing samples |
+| [02 · Perception uncertainty](docs/LESSON_02.md) | Can the UR10e trust what it observes? | Same real MuJoCo UR10e and RGB scene; orange ground truth, green synthetic XYZ estimate, noise/dropout tests and measured error |
 | [03 · Motion planning](docs/UR10E_LEARNING_PATH.md#lab-03--obstacle-and-bounded-waypoint-planning) | Can the UR10e plan around a box? | Same UR10e; bounded waypoint search and MuJoCo contact checks |
 | [04 · Imitation learning](docs/LESSON_04.md) | Can a student copy demonstrations? | Separate two-link simulation; train and assess held-out rollouts |
 | [05 · Physical grasping](docs/LESSON_05.md) | Did the object actually lift? | Separate MuJoCo gripper; contacts, friction and failed grasps |

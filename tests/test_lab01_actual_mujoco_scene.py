@@ -35,7 +35,10 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         assert frame.headers["content-type"] == "image/jpeg"
         assert frame.headers["x-academy-renderer"] == "MuJoCo offscreen RGB"
         assert frame.content.startswith(b"\xff\xd8\xff")
-        assert client.get("/api/ur10e/02/frame.jpg").status_code == 404
+        # Lab 02 now displays the same real MuJoCo RGB renderer,
+        # with real truth and synthetic observation markers in its model.
+        assert client.get("/api/ur10e/02/frame.jpg").status_code == 200
+        assert client.get("/api/ur10e/03/frame.jpg").status_code == 404
         assert client.get("/api/ur10e/01/frame.jpg?distance=100").status_code == 422
         assert client.get("/api/ur10e/01/frame.jpg?elevation=90").status_code == 422
         source = client.get("/api/ur10e/01/controller.py")

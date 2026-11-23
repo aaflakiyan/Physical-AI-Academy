@@ -10,7 +10,7 @@ const chapters=[
 ];
 const labs=[
  [1,"foundation","Control the robot","Control · UR10e","Make a six-joint UR10e follow a moving goal in MuJoCo. Change gain, measure TCP error, and repeat with zero feedback.","Live error, measured joint state, zero-gain control.","MuJoCo physics","jacobian ik inverse kinematics feedback"],
- [2,"foundation","Handle uncertain observations","Perception · uncertainty","Keep the same robot. Corrupt its target observations with noise and missing measurements.","True error, synthetic noise and lost observations.","Synthetic sensing","perception noise occlusion"],
+ [2,"foundation","See uncertain robot observations","Perception · MuJoCo","Use the same UR10e in a real MuJoCo RGB scene. Compare orange ground truth with a green synthetic noisy observation and test missing measurements.","Measured observation RMSE, true TCP error and received/missed samples.","MuJoCo + synthetic sensing","perception noise occlusion vision world frame"],
  [3,"foundation","Plan around an obstacle","Planning · UR10e","Test bounded waypoints for a six-joint arm using MuJoCo obstacle contact checks.","Checked waypoints, TCP error and obstacle contacts.","MuJoCo planning","collision path waypoint"],
  [4,"learning","Learn from demonstrations","Imitation learning","Train a small behaviour-cloning student from a teacher in a separate two-link robot experiment.","Held-out action error against a do-nothing baseline.","Trained student","imitation demonstration bc"],
  [5,"learning","Understand physical grasping","Contact · manipulation","Use a simulated gripper to distinguish an actual object lift from a failed grasp.","Contact, friction and measured lift.","MuJoCo contact","grasp gripper"],
