@@ -21,6 +21,11 @@
     </body>
     <!-- Camera is in the MuJoCo model. Core Lab 02 measurements are synthetic
          Cartesian-noise fixtures, not image detections from this camera. -->
+    <!-- Fixed world-frame RGB camera looking down its local -Z axis.
+         +X = pixel right; +Y = pixel up. The image itself is used by the
+         colour-segmentation exercise; NOT by the default XYZ controller. -->
+    <camera name="academy_rgb_camera" pos="-0.40 -0.45 2.00"
+            xyaxes="1 0 0 0 1 0" fovy="65"/>
     <camera name="academy_overview" pos="1.5 -1.6 1.55" xyaxes="0.72 0.69 0 -0.36 0.38 0.86"/>
   </worldbody>
 </mujoco>
