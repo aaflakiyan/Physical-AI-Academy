@@ -181,6 +181,9 @@ class UR10eLab:
         self.last_observation = None
         self.observation_count = 0
         self.missed_observations = 0
+        self.observation_error_sq_sum_m2 = 0.0
+        self.tracking_error_sum_m = 0.0
+        self.tracking_error_samples = 0
         self.contact_steps = 0
         self.plan_state = {"planned": False, "reason": "Run the planner first" if lesson == "03" else ""}
         self.waypoints: list[np.ndarray] = []
@@ -238,6 +241,9 @@ class UR10eLab:
         self._place_target(self.home_tcp + self.offset_m)
         self.ticks = 0
         self.observation_count = self.missed_observations = self.contact_steps = 0
+        self.observation_error_sq_sum_m2 = 0.0
+        self.tracking_error_sum_m = 0.0
+        self.tracking_error_samples = 0
         self.last_observation = None
         if self.observation_mocap_id >= 0:
             # Hidden marker means no noisy sample has been received yet.
@@ -508,6 +514,9 @@ class UR10eLab:
                         if self.lesson == "02" and self.noise_m:
                             observed += self.rng.normal(0, self.noise_m, 3)
                         self.last_observation = observed.copy()
+                        if self.lesson == "02":
+                            residual = observed - self.target
+                            self.observation_error_sq_sum_m2 += float(residual @ residual)
                         if self.observation_mocap_id >= 0:
                             self.data.mocap_pos[self.observation_mocap_id] = observed
                         self._command(
@@ -515,6 +524,12 @@ class UR10eLab:
                         )
             self.mujoco.mj_step(self.model, self.data)
             self.ticks += 1
+            if self.lesson == "02" and self.ticks % 10 == 0:
+                # Score against simulator truth, never the noisy input.
+                self.tracking_error_sum_m += float(
+                    np.linalg.norm(self._tcp() - self.target)
+                )
+                self.tracking_error_samples += 1
         if self.tracking_enabled:
             self._update_moving_target()
             self.mujoco.mj_forward(self.model, self.data)
@@ -562,6 +577,14 @@ class UR10eLab:
                 )
             ),
             "observations_received": self.observation_count - self.missed_observations,
+            "observation_rmse_m": round(
+                math.sqrt(self.observation_error_sq_sum_m2 /
+                          max(1, self.observation_count - self.missed_observations)), 6
+            ) if self.lesson == "02" else None,
+            "tracking_mean_error_m": round(
+                self.tracking_error_sum_m / max(1, self.tracking_error_samples), 6
+            ) if self.lesson == "02" else None,
+            "tracking_error_samples": self.tracking_error_samples if self.lesson == "02" else 0,
             "error_m": round(error, 5),
             "success": bool(error < SUCCESS_TOLERANCE_M),
             "time_s": round(float(self.data.time), 4),
