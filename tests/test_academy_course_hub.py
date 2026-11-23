@@ -99,6 +99,8 @@ def test_lab01_guided_learning_uses_measured_state_and_does_not_change_camera():
                     "notebook-rows", "notebook-summary", "guided-live-value"):
         assert f'id="{element}"' in html
     assert len(re.findall(r'data-guided-step="', html)) == 4
+    assert 'id="experiment-notebook" hidden' in html
+    assert '$("experiment-notebook").hidden = id !== "measure"' in js
     assert "recordedMeasurements.push" in js
     assert "state.time_s" in js
     assert "state.error_m" in js
