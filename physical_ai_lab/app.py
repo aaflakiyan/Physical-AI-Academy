@@ -300,6 +300,52 @@ async def ur10e_camera_frame(
     )
 
 
+@app.get("/api/ur10e/02/rgb-inspect")
+async def lab02_real_rgb_perception():
+    """Capture actual MuJoCo camera pixels and inspect a simple detector.
+
+    Image capture, colour thresholding and ray-to-plane projection all run
+    in the SAME single OpenGL worker as the stable Lab 01 overview camera.
+    This is a learner-triggered diagnostic: the default robot controller
+    still uses synthetic Cartesian measurements, not these RGB detections.
+    """
+    from .ur10e_camera import render_lab02_rgb_sensor
+    from .rgb_perception import describe_real_image
+
+    engine = ur10e_lab("02")
+    loop = asyncio.get_running_loop()
+    global _camera_executor
+    if _camera_executor is None:
+        _camera_executor = ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="mujoco-rgb"
+        )
+
+    def capture_and_detect():
+        rgb, position, rotation, fovy, truth, height, timestamp = (
+            render_lab02_rgb_sensor(engine, _scene_lock)
+        )
+        return describe_real_image(
+            rgb, position, rotation, fovy, height, truth, timestamp
+        )
+
+    try:
+        report = await loop.run_in_executor(_camera_executor, capture_and_detect)
+    except (MuJoCoRenderUnavailable, RuntimeError, ValueError, OSError) as exc:
+        raise HTTPException(
+            status_code=503, detail=f"Lab 02 real RGB camera unavailable: {exc}"
+        ) from exc
+    return JSONResponse(content=report, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/ur10e/02/rgb-perception.py")
+def lab02_rgb_perception_source():
+    """Serve the exact real RGB detector and calibrated ray/plane source."""
+    return FileResponse(
+        Path(__file__).resolve().parent / "rgb_perception.py",
+        media_type="text/plain",
+    )
+
+
 @app.get("/api/ur10e/01/controller.py")
 def ur10e_controller_source():
     """Full, exact on-disk six-joint MuJoCo controller for source study."""
