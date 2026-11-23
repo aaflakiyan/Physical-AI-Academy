@@ -885,6 +885,54 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   }
   if(isPerceptionLab)lab02Stage("see");
 
+  // An independent IMAGE-BASED perception exercise: capture a real RGB
+  // frame from a named MuJoCo camera and process its pixels on the server.
+  // It does not replace the core Lab 02 synthetic XYZ feedback controller.
+  $("rgb-capture").addEventListener("click", async () => {
+    if (!isPerceptionLab) return;
+    const button = $("rgb-capture");
+    button.disabled = true;
+    $("rgb-status").textContent = "Rendering the fixed MuJoCo RGB camera and detecting orange pixels…";
+    try {
+      const report = await request(endpoint + "/rgb-inspect");
+      if (!report.uses_rgb_pixels || !report.rgb_jpeg_base64)
+        throw Error("The camera returned no real RGB image");
+      const picture = $("rgb-photo");
+      const mask = $("rgb-mask");
+      picture.src = "data:image/jpeg;base64," + report.rgb_jpeg_base64;
+      mask.src = "data:image/png;base64," + report.segmentation_png_base64;
+      picture.hidden = false;
+      mask.hidden = false;
+      $("rgb-photo-empty").hidden = true;
+      $("rgb-mask-empty").hidden = true;
+      const detection = report.detection;
+      $("rgb-uv").textContent = detection
+        ? detection.centroid_uv_px.map(v => Number(v).toFixed(1)).join(", ") + " px"
+        : "Not detected";
+      $("rgb-count").textContent = detection
+        ? String(detection.pixel_count) + " pixels" : "0";
+      $("rgb-xyz").textContent = report.estimated_target_xyz_m
+        ? report.estimated_target_xyz_m.map(v => Number(v).toFixed(3)).join(", ")
+        : "Unknown";
+      $("rgb-error").textContent = report.localisation_error_m !== null
+        ? (100 * report.localisation_error_m).toFixed(2) + " cm" : "Not measurable";
+      $("rgb-plane").textContent =
+        "Assumed target plane Z = " + report.assumed_plane_z_m.toFixed(3) +
+        " m. The detector uses RGB pixels only; the simulator's true XYZ is used only for evaluation. " +
+        "Moving the target along Z violates this plane assumption.";
+      $("rgb-status").textContent =
+        (report.status === "detected" ? "Detected" : "No detection") +
+        " · MuJoCo simulation time " + report.simulation_time_s.toFixed(2) +
+        " s (snapshot, not a live camera stream). " + report.detail;
+    } catch (error) {
+      $("rgb-status").textContent =
+        "Real MuJoCo RGB perception unavailable: " + error.message +
+        ". The rest of Lab 02 and the UR10e remain usable.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   function sliderText() {
     for (const id of ["dx", "dy", "dz"]) {
       const value = Number($(id).value);
