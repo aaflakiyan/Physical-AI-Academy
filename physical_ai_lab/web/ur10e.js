@@ -709,7 +709,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       "Select Missing · 100%, press Follow, and inspect received/missed counts and true tracking error."],
     compare: ["Measure, don't guess",
       "Use the recorded experiment notebook. The error metric is computed from the robot's true TCP, not from the corrupted observations.",
-      "Run each preset for the same simulated time after Reset. Record Clean first, then one degraded condition."]
+      "Run each preset for the same simulated time after Reset. Record Clean first, then one degraded condition."],
+    camera: ["Build a real RGB perception pipeline",
+      "A fixed MuJoCo camera produces pixels. A colour threshold detects the orange box. A calibrated ray intersects an assumed-height plane to estimate XYZ.",
+      "Go to the RGB camera workshop under the real 3D viewer. Press Capture & detect, then jog Z and capture again. Watch 3D localisation error grow when the height assumption fails."]
   };
   const perceptionPresets = {
     clean:{noise:0, loss:0}, mild:{noise:0.01, loss:0},
@@ -731,6 +734,9 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("lab02-stage-description").textContent=stage[1];
     $("lab02-stage-task").textContent=stage[2];
     $("lab02-notebook").hidden=name!=="compare";
+    if (name==="camera") {
+      $("lab02-rgb-workshop").scrollIntoView({behavior:"smooth",block:"center"});
+    }
   }
   document.querySelectorAll("[data-lab02-step]").forEach(button => {
     button.addEventListener("click",()=>lab02Stage(button.dataset.lab02Step));
