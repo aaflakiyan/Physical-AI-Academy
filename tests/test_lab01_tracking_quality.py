@@ -62,7 +62,8 @@ def test_xyz_target_controls_are_actually_beside_the_mujoco_viewer():
         js = client.get("/static/ur10e.js").text
         assert 'document.querySelectorAll("[data-jog]")' in js
         assert 'new Event("change"' in js
-        assert 'lesson !== "01" && result.success' in js
+        assert '(!isCameraLab && result.success)' in js
+        assert 'const isCameraLab = isFeedbackLab || isPerceptionLab;' in js
         assert '["dx", "dy", "dz"].includes(id) && !playing' in js
 
 
