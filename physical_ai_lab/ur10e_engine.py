@@ -577,13 +577,17 @@ class UR10eLab:
                 )
             ),
             "observations_received": self.observation_count - self.missed_observations,
-            "observation_rmse_m": round(
-                math.sqrt(self.observation_error_sq_sum_m2 /
-                          max(1, self.observation_count - self.missed_observations)), 6
-            ) if self.lesson == "02" else None,
-            "tracking_mean_error_m": round(
-                self.tracking_error_sum_m / max(1, self.tracking_error_samples), 6
-            ) if self.lesson == "02" else None,
+            "observation_rmse_m": (
+                round(math.sqrt(self.observation_error_sq_sum_m2 /
+                                (self.observation_count - self.missed_observations)), 6)
+                if self.lesson == "02" and self.observation_count > self.missed_observations
+                else None
+            ),
+            "tracking_mean_error_m": (
+                round(self.tracking_error_sum_m / self.tracking_error_samples, 6)
+                if self.lesson == "02" and self.tracking_error_samples > 0
+                else None
+            ),
             "tracking_error_samples": self.tracking_error_samples if self.lesson == "02" else 0,
             "error_m": round(error, 5),
             "success": bool(error < SUCCESS_TOLERANCE_M),
