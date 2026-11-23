@@ -77,6 +77,31 @@
         <p id="action-message" role="status" class="action-message">Change a parameter to test your prediction.</p>
       </div>
       </div>
+      <section class="perception-visual-panel" id="lab02-perception-panel" hidden aria-label="Actual MuJoCo target and synthetic-observation comparison">
+        <div class="perception-heading">
+          <div><span class="eyebrow">LAB 02 · PERCEPTION INSPECTOR</span><h3>What exists vs what the robot believes</h3></div>
+          <span class="perception-method-tag">Truth from MuJoCo · observations simulated</span>
+        </div>
+        <div class="perception-key">
+          <span><i class="perception-dot truth"></i> Orange box: true object</span>
+          <span><i class="perception-dot estimate"></i> Green sphere: noisy observation</span>
+          <span>UR10e: simulated physics</span>
+        </div>
+        <div class="perception-stats" aria-live="polite">
+          <div><small>Ground truth (m)</small><strong id="perception-truth">—</strong></div>
+          <div><small>Observed XYZ (m)</small><strong id="perception-estimate">No sample</strong></div>
+          <div><small>Latest observation error</small><strong id="perception-residual">—</strong></div>
+          <div><small>Received / missed</small><strong id="perception-counts">0 / 0</strong></div>
+        </div>
+        <div class="perception-summary-line">
+          <span>Observation RMSE: <strong id="perception-rmse">—</strong></span>
+          <span>Mean true TCP error: <strong id="perception-tracking-mean">—</strong></span>
+        </div>
+        <div class="observation-plot-head"><strong>Synthetic observation error over time</strong><span>Metres → centimetres · gaps mean dropped samples</span></div>
+        <canvas id="observation-error-plot" width="640" height="148" role="img"
+          aria-label="Plot of the latest non-dropped synthetic observation error against MuJoCo simulation time"></canvas>
+        <p class="quiet">The green marker is created from seeded Cartesian Gaussian noise, not an image detector. When an observation is lost, the green marker disappears and the robot retains its previous motor reference.</p>
+      </section>
       <section id="follow-command" class="follow-command" aria-label="Command the robot to follow a moving target">
         <div><strong>Give the robot a command</strong><p>Track the orange MuJoCo inspection object. Its path is deliberately commanded; Lab 01 does not use an object detector or a grasp.</p></div>
         <div class="follow-actions">
@@ -112,6 +137,41 @@
       <span class="eyebrow">HANDS-ON LESSON · READ AND TRY HERE</span>
       <h2 id="lesson-question">How does the robot reach a target?</h2>
       <p id="lesson-intro" class="lesson-intro">Adjust a target and measure closed-loop error.</p>
+      <section class="guided-lab lab02-guided" id="lab02-guided" hidden aria-labelledby="lab02-guided-title">
+        <div class="guided-eyebrow"><span class="eyebrow">GUIDED EXPERIMENT</span><span>LAB 02 · ROBOT PERCEPTION</span></div>
+        <h3 id="lab02-guided-title">Can the robot trust what it observes?</h3>
+        <p class="guided-subtitle">Same UR10e, same MuJoCo physics. Only the robot's target measurement becomes uncertain.</p>
+        <div class="guided-tabs" role="group" aria-label="Lab 02 guided learning stages">
+          <button class="guided-tab current" data-lab02-step="see" aria-pressed="true" type="button"><b>01</b> See</button>
+          <button class="guided-tab" data-lab02-step="noise" aria-pressed="false" type="button"><b>02</b> Add noise</button>
+          <button class="guided-tab" data-lab02-step="drop" aria-pressed="false" type="button"><b>03</b> Lose data</button>
+          <button class="guided-tab" data-lab02-step="compare" aria-pressed="false" type="button"><b>04</b> Compare</button>
+        </div>
+        <div class="guided-content" aria-live="polite">
+          <strong id="lab02-stage-title">Start with a perfectly observed target</strong>
+          <p id="lab02-stage-description">The orange object marks the true target. With zero noise, the synthetic observation has the same coordinates.</p>
+          <div class="guided-task"><span>YOUR EXPERIMENT</span><p id="lab02-stage-task">Choose Clean, press Follow, and monitor the actual TCP error.</p></div>
+        </div>
+        <div class="lab02-presets" role="group" aria-label="Reproducible perception experiment presets">
+          <button type="button" data-perception-preset="clean">Clean · 0 cm</button>
+          <button type="button" data-perception-preset="mild">Noise · 1 cm</button>
+          <button type="button" data-perception-preset="strong">Noise · 3 cm</button>
+          <button type="button" data-perception-preset="missing">Missing · 100%</button>
+        </div>
+        <p id="lab02-preset-status" class="quiet" role="status">Each preset sets the observation parameters and resets the seeded experiment. Press Follow to run.</p>
+        <div class="guided-observation"><span>LIVE MUJOCO EVALUATION</span><strong id="lab02-live-value">Run physics to measure perception and tracking.</strong></div>
+        <section class="lab02-notebook" id="lab02-notebook" hidden aria-labelledby="lab02-notebook-title">
+          <div class="notebook-head"><strong id="lab02-notebook-title">Compare observation quality</strong><span>Only recorded MuJoCo results</span></div>
+          <p>Keep the same XYZ offsets, gain, moving/held mode and simulated duration. Record the clean baseline and a modified observation condition; reset before each run.</p>
+          <div class="notebook-actions">
+            <button type="button" id="lab02-record" class="record-button">Record current run</button>
+            <button type="button" id="lab02-clear" class="record-secondary">Clear records</button>
+          </div>
+          <table class="notebook-table"><thead><tr><th>σ</th><th>Loss</th><th>Time</th><th>Mean TCP error</th></tr></thead>
+            <tbody id="lab02-records"><tr><td colspan="4">No experiment recorded yet.</td></tr></tbody></table>
+          <p id="lab02-comparison" class="notebook-summary" role="status">Compare clean observations with noisy or missing ones at equal simulated duration.</p>
+        </section>
+      </section>
       <section class="guided-lab" id="guided-lab" aria-labelledby="guided-title">
         <div class="guided-eyebrow"><span class="eyebrow">GUIDED EXPERIMENT</span><span>LAB 01 · FOUNDATIONS</span></div>
         <h3 id="guided-title">Learn by controlling the robot.</h3>
@@ -209,6 +269,21 @@ return np.clip(velocity, -MAX_Q_SPEED_RAD_S, MAX_Q_SPEED_RAD_S)</code></pre>
         </div>
         <p class="quiet">The full file also contains target jogging (<code>_place_target</code>), measured Jacobians (<code>_jacobian</code>), persistent servo references (<code>_command</code>), state reset and evaluation (<code>snapshot</code>). Code above is excerpted from the working controller, not a separate runnable script.</p>
         <p><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/ur10e_engine.py" target="_blank" rel="noopener noreferrer">Browse the complete source and tests on GitHub</a></p>
+      </section>
+      <section class="lesson-block lab02-explanation" id="lab02-explanation" hidden>
+        <span class="eyebrow">WHAT THE ROBOT ACTUALLY DOES</span>
+        <h3>The complete perception-to-control loop</h3>
+        <div class="perception-chain" aria-label="MuJoCo truth to simulated sensor to UR10e controller">
+          <span>MuJoCo true target</span><i>→</i><span>Noise + observation loss</span><i>→</i><span>Observed target</span><i>→</i><span>Jacobian controller</span><i>→</i><span>UR10e physics</span>
+        </div>
+        <p><strong>1. Observation model:</strong> <code>p̂ = p_true + ε, ε ~ N(0, σ²I)</code>. The 3D error is sampled in metres using a seeded random generator. At <code>σ = 0</code> the measurement is exact.</p>
+        <p><strong>2. Missing data:</strong> with probability <code>P(drop) = d</code>, there is no new observation. The controller retains its previous joint-position reference; it does not secretly use simulator truth.</p>
+        <p><strong>3. Controller:</strong> <code>e_obs = p̂ − p_TCP</code>; a damped inverse of the actual MuJoCo <code>3×6</code> Jacobian computes bounded joint-velocity corrections. The true TCP error is always evaluated against <code>p_true</code>, not the noisy estimate.</p>
+        <div class="code-insight"><span class="code-insight-index">01</span><div><strong>Sample a noisy observation</strong><code>observed += self.rng.normal(0, self.noise_m, 3)</code><small>Three Gaussian coordinates. The same seed makes an identical configuration reproducible.</small></div></div>
+        <div class="code-insight"><span class="code-insight-index">02</span><div><strong>Use only what was observed</strong><code>self._dls(observed - self._tcp())</code><small>Actual Jacobian control runs on the synthetic sensor estimate, not simulator truth.</small></div></div>
+        <div class="code-insight"><span class="code-insight-index">03</span><div><strong>Evaluate against truth</strong><code>np.linalg.norm(self._tcp() - self.target)</code><small>Ground truth is allowed for scoring but never substituted for a missing sensor sample.</small></div></div>
+        <p><a class="source-open" href="/api/ur10e/01/controller.py" target="_blank" rel="noopener noreferrer">Read the entire working UR10e controller</a></p>
+        <p class="quiet">Limitation: this lesson does not train a neural network or process pixels. A real perception pipeline additionally needs camera calibration, projection, detection, timestamps, confidence and frame transformations. Those are separate experiments.</p>
       </section>
       <section class="lesson-block code-study-other" id="code-study-other" hidden>
         <h3>Working Python excerpt</h3>
