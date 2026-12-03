@@ -136,10 +136,11 @@ def test_rgb_inspect_endpoint_returns_genuine_image_and_full_source(monkeypatch)
         assert 'endpoint + "/rgb-inspect"' in js
 
 
-@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None or
-                    os.environ.get("MUJOCO_GL") != "osmesa",
-                    reason="Actual MuJoCo named-camera RGB needs Docker CPU OSMesa")
 def test_real_mujoco_fixed_camera_sees_orange_pixels():
+    if importlib.util.find_spec("mujoco") is None or os.environ.get("MUJOCO_GL") != "osmesa":
+        if os.environ.get("ACADEMY_REAL_RENDER_TESTS") == "1":
+            pytest.fail("Required native RGB validation needs MuJoCo and MUJOCO_GL=osmesa")
+        pytest.skip("Actual MuJoCo named-camera RGB needs CPU OSMesa")
     from threading import RLock
     from physical_ai_lab.ur10e_engine import UR10eLab
     from physical_ai_lab.ur10e_camera import (
@@ -161,5 +162,16 @@ def test_real_mujoco_fixed_camera_sees_orange_pixels():
         # than inventing a detection from known object coordinates.
         assert report["detection"] is not None, report["detail"]
         assert report["localisation_error_m"] < 0.40, report
+        # Reuse the exact captured pixels: remove colour without changing truth.
+        grey = np.repeat(rgb.mean(axis=2).astype(np.uint8)[..., None], 3, axis=2)
+        negative = describe_real_image(grey, pose, rot, fovy, plane, truth, stamp)
+        assert negative["detection"] is None
+        assert negative["estimated_target_xyz_m"] is None
+        assert negative["localisation_error_m"] is None
+        # A plane above this downward-facing camera cannot be intersected in front.
+        invalid = describe_real_image(rgb, pose, rot, fovy, float(pose[2]) + 1, truth, stamp)
+        assert invalid["detection"] == report["detection"]
+        assert invalid["estimated_target_xyz_m"] is None
+        assert invalid["localisation_error_m"] is None
     finally:
         close_renderers()
