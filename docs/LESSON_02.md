@@ -134,9 +134,11 @@ The interface reports the pixel centroid, segmented pixel count, estimated world
 **Run verification inside Docker:**
 
 ```bash
-docker compose exec academy python -m pytest -q tests/test_lab02_rgb_camera.py
+docker compose exec -e ACADEMY_REAL_RENDER_TESTS=1 academy python -m pytest -q -rs tests/test_lab02_rgb_camera.py
 docker compose exec academy python -m physical_ai_lab.second_lab_check
 ```
+
+The first command requires native rendering rather than silently skipping it. It also removes colour from the captured image (no detection expected) and places the assumed plane above the camera (pixel detection remains, but no valid 3D estimate). The existing 0.40 m error bound is a coarse smoke-test limit, not a precision claim. The opt-in Actual RGB validation workflow runs the same tests; a successful run is still needed to establish native-render evidence.
 
 This requires only the already installed CPU MuJoCo/OSMesa environment. The second command also checks the original synthetic-perception exercises.
 
