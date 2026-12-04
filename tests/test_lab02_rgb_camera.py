@@ -108,7 +108,18 @@ def test_capture_report_contains_real_pixels_and_truth_only_in_scoring():
     assert fail["localisation_error_m"] is None
 
 
-def test_rgb_inspect_endpoint_returns_genuine_image_and_full_source(monkeypatch):
+def test_rgb_estimate_is_independent_of_scoring_truth():
+    rgb = synthetic_image()
+    args = (rgb, np.array([0., 0., 2.]), np.eye(3), 65, 0.7)
+    baseline = describe_real_image(*args, np.array([0., 0., 0.7]), 0.5)
+    shifted = describe_real_image(*args, np.array([0.3, 0., 0.7]), 0.5)
+    assert baseline["detection"] == shifted["detection"]
+    assert baseline["estimated_target_xyz_m"] == shifted["estimated_target_xyz_m"]
+    assert baseline["localisation_error_m"] == pytest.approx(0)
+    assert shifted["localisation_error_m"] == pytest.approx(0.3)
+
+
+def test_rgb_inspect_endpoint_serialises_fixture_and_full_source(monkeypatch):
     from physical_ai_lab import ur10e_camera as camera
 
     monkeypatch.setattr(app_module, "ur10e_lab", lambda lesson: object())
