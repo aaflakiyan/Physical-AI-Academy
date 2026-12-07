@@ -82,6 +82,18 @@ def test_known_plane_pinhole_projection_and_invalid_depth():
     assert farther[0] > centred[0]
 
 
+@pytest.mark.parametrize("pixel,position,rotation,message", [
+    ([319.5, 179.5], [float("nan"), 0, 2], np.eye(3), "finite"),
+    ([float("inf"), 179.5], [0, 0, 2], np.eye(3), "finite pixel"),
+    ([640, 179.5], [0, 0, 2], np.eye(3), "outside"),
+    ([319.5, 179.5], [0, 0, 2], np.diag([1, 1, 2]), "proper camera rotation"),
+    ([319.5, 179.5], [0, 0, 2], np.diag([1, 1, -1]), "proper camera rotation"),
+])
+def test_backprojection_rejects_invalid_calibration_and_pixels(pixel, position, rotation, message):
+    with pytest.raises(ValueError, match=message):
+        backproject_to_plane(pixel, (360, 640), np.array(position), rotation, 65, 0.7)
+
+
 def test_capture_report_contains_real_pixels_and_truth_only_in_scoring():
     rgb = synthetic_image()
     report = describe_real_image(
