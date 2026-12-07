@@ -82,6 +82,18 @@ def test_known_plane_pinhole_projection_and_invalid_depth():
     assert farther[0] > centred[0]
 
 
+@pytest.mark.parametrize("pixel,position,rotation,message", [
+    ([319.5, 179.5], [float("nan"), 0, 2], np.eye(3), "finite"),
+    ([float("inf"), 179.5], [0, 0, 2], np.eye(3), "finite pixel"),
+    ([640, 179.5], [0, 0, 2], np.eye(3), "outside"),
+    ([319.5, 179.5], [0, 0, 2], np.diag([1, 1, 2]), "proper camera rotation"),
+    ([319.5, 179.5], [0, 0, 2], np.diag([1, 1, -1]), "proper camera rotation"),
+])
+def test_backprojection_rejects_invalid_calibration_and_pixels(pixel, position, rotation, message):
+    with pytest.raises(ValueError, match=message):
+        backproject_to_plane(pixel, (360, 640), np.array(position), rotation, 65, 0.7)
+
+
 def test_capture_report_contains_real_pixels_and_truth_only_in_scoring():
     rgb = synthetic_image()
     report = describe_real_image(
@@ -108,7 +120,18 @@ def test_capture_report_contains_real_pixels_and_truth_only_in_scoring():
     assert fail["localisation_error_m"] is None
 
 
-def test_rgb_inspect_endpoint_returns_genuine_image_and_full_source(monkeypatch):
+def test_rgb_estimate_is_independent_of_scoring_truth():
+    rgb = synthetic_image()
+    args = (rgb, np.array([0., 0., 2.]), np.eye(3), 65, 0.7)
+    baseline = describe_real_image(*args, np.array([0., 0., 0.7]), 0.5)
+    shifted = describe_real_image(*args, np.array([0.3, 0., 0.7]), 0.5)
+    assert baseline["detection"] == shifted["detection"]
+    assert baseline["estimated_target_xyz_m"] == shifted["estimated_target_xyz_m"]
+    assert baseline["localisation_error_m"] == pytest.approx(0)
+    assert shifted["localisation_error_m"] == pytest.approx(0.3)
+
+
+def test_rgb_inspect_endpoint_serialises_fixture_and_full_source(monkeypatch):
     from physical_ai_lab import ur10e_camera as camera
 
     monkeypatch.setattr(app_module, "ur10e_lab", lambda lesson: object())
@@ -136,10 +159,11 @@ def test_rgb_inspect_endpoint_returns_genuine_image_and_full_source(monkeypatch)
         assert 'endpoint + "/rgb-inspect"' in js
 
 
-@pytest.mark.skipif(importlib.util.find_spec("mujoco") is None or
-                    os.environ.get("MUJOCO_GL") != "osmesa",
-                    reason="Actual MuJoCo named-camera RGB needs Docker CPU OSMesa")
 def test_real_mujoco_fixed_camera_sees_orange_pixels():
+    if importlib.util.find_spec("mujoco") is None or os.environ.get("MUJOCO_GL") != "osmesa":
+        if os.environ.get("ACADEMY_REAL_RENDER_TESTS") == "1":
+            pytest.fail("Required native RGB validation needs MuJoCo and MUJOCO_GL=osmesa")
+        pytest.skip("Actual MuJoCo named-camera RGB needs CPU OSMesa")
     from threading import RLock
     from physical_ai_lab.ur10e_engine import UR10eLab
     from physical_ai_lab.ur10e_camera import (
@@ -161,5 +185,16 @@ def test_real_mujoco_fixed_camera_sees_orange_pixels():
         # than inventing a detection from known object coordinates.
         assert report["detection"] is not None, report["detail"]
         assert report["localisation_error_m"] < 0.40, report
+        # Reuse the exact captured pixels: remove colour without changing truth.
+        grey = np.repeat(rgb.mean(axis=2).astype(np.uint8)[..., None], 3, axis=2)
+        negative = describe_real_image(grey, pose, rot, fovy, plane, truth, stamp)
+        assert negative["detection"] is None
+        assert negative["estimated_target_xyz_m"] is None
+        assert negative["localisation_error_m"] is None
+        # A plane above this downward-facing camera cannot be intersected in front.
+        invalid = describe_real_image(rgb, pose, rot, fovy, float(pose[2]) + 1, truth, stamp)
+        assert invalid["detection"] == report["detection"]
+        assert invalid["estimated_target_xyz_m"] is None
+        assert invalid["localisation_error_m"] is None
     finally:
         close_renderers()
