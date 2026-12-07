@@ -6,6 +6,24 @@
 
 **Explore the new interactive course:** after starting Docker, open **[http://localhost:8000/course](http://localhost:8000/course)** for a searchable, four-chapter map of all 15 existing labs, accurate experiment labels and an optional manual review checklist. **[http://localhost:8000/](http://localhost:8000/)** still opens the working MuJoCo Lab 01 directly. The syllabus never replaces or reimplements the simulator.
 
+## Development status
+
+Physical AI Academy is an open-ended hands-on learning project under active development. The goal is a coherent beginner-to-advanced course using interactive robot experiments, with a CPU-only MuJoCo core and separately labelled optional advanced integrations.
+
+| Labs | Current scope | Development status |
+| --- | --- | --- |
+| 01 | Interactive UR10e feedback control, target jogging and measured tracking error | Most mature lab; current release validation pending |
+| 02 | UR10e RGB perception, segmentation and calibrated localisation | Implemented; native rendering and accuracy validation pending |
+| 03 | UR10e bounded waypoint planning and contact checks | Educational baseline; interactive refinement under development |
+| 04–07 | Imitation learning, grasping, datasets and reinforcement learning | Existing educational experiments; unified UR10e integration under development |
+| 08–10 | Action contracts, trained-policy API and embodiment adapters | Educational baselines; advanced policy integration under development |
+| 11–13 | Numerical world models, rule-based reasoning and multi-agent planning | Educational baselines; actual pretrained VLA, reasoning and world-action models not yet verified |
+| 14–15 | Simulated teleoperation and recorded/synthetic XR retargeting | Under development; live hardware integration not verified |
+
+Planned optional extensions include ACT and diffusion policies, pretrained VLA models, LLM/VLM reasoning, world-action foundation models, ROS 2, live teleoperation and XR. These are development goals, not claims of completed integrations. The illustrated roadmap is aspirational; the lesson table below is the current syllabus (Lab 03 covers planning with kinematic foundations, and Lab 06 remains datasets).
+
+Start with Lab 01. Later lessons can be explored as educational baselines, but do not yet all offer the same interactive experience. Current release-wide CI and end-to-end advanced-model validation remain outstanding. See [completion criteria](docs/COMPLETION_CRITERIA.md) and [development tracker #18](https://github.com/aaflakiyan/Physical-AI-Academy/issues/18).
+
 ## Start from zero — one installation
 
 **You need:** [Git](https://git-scm.com/downloads) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS), or Docker Engine with the Compose plugin (Linux). **No local Python, `pip install`, MuJoCo installation, GPU, paid service or physical robot is needed** for the Docker course.
