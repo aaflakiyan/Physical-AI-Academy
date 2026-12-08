@@ -48,6 +48,8 @@ jobs:
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.doctor --json
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.studio_smoke
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.ur10e_smoke --steps 1200
+      - name: Require native Lab 03 overview rendering and motion guard
+        run: docker run --rm -e ACADEMY_REAL_RENDER_TESTS=1 physical-ai-academy:ci python -m pytest -q -rs tests/test_lab01_actual_mujoco_scene.py -k lab03_native
 
   test:
     strategy:
