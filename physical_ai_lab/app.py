@@ -272,8 +272,8 @@ async def ur10e_camera_frame(
     The renderer runs in one dedicated thread (OpenGL context affinity).
     All physics state reads are protected by the same lock as the controller.
     """
-    if lesson not in ("01", "02"):
-        raise HTTPException(status_code=404, detail="Real MuJoCo RGB camera is available for Labs 01–02")
+    if lesson not in ("01", "02", "03"):
+        raise HTTPException(status_code=404, detail="Real MuJoCo RGB camera is available for Labs 01–03")
     engine = ur10e_lab(lesson)
     loop = asyncio.get_running_loop()
     global _camera_executor
