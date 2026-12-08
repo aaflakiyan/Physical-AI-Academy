@@ -83,7 +83,8 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   const cfg = lessons[lesson];
   const isFeedbackLab = lesson === "01";
   const isPerceptionLab = lesson === "02";
-  const isCameraLab = isFeedbackLab || isPerceptionLab;
+  const isTrackingLab = isFeedbackLab || isPerceptionLab;
+  const isCameraLab = isTrackingLab || lesson === "03";
   let playing = false, busy = false, state = null;
   let pendingConfiguration = null;
   $("nav-" + lesson)?.classList.add("active");
@@ -131,7 +132,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   $("quiz-question").textContent = cfg.quiz;
   $("vision-controls").hidden = lesson !== "02";
   $("plan").hidden = lesson !== "03";
-  $("follow-command").hidden = !isCameraLab;
+  $("follow-command").hidden = !isTrackingLab;
   if (isPerceptionLab) {
     $("scene-legend").textContent =
       "Orange box: true MuJoCo object · Green sphere: synthetic observation · UR10e: simulated robot";
@@ -145,6 +146,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("viewer-message").textContent = "Loading real Lab 02 MuJoCo camera and observation markers…";
     $("error-plot-caption").textContent =
       "This chart scores the actual UR10e TCP against MuJoCo ground truth, not against the noisy observation.";
+  }
+  if (lesson === "03") {
+    $("scene-legend").textContent = "Orange sphere: target site · Red box: collision obstacle · UR10e: simulated robot";
+    $("jog-description").textContent = "Move the target site in world-frame XYZ. Changing the target invalidates the current plan; create a new path before pressing Play.";
+    $("real-camera-label").textContent = "Actual MuJoCo RGB · target and obstacle";
   }
   $("quiz-choices").replaceChildren(...cfg.choices.map((choice, index) => {
     const label = document.createElement("label");
@@ -437,7 +443,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("metric-success").textContent = data.tracking_enabled
       ? "Follow command active"
       : data.success ? "Target reached" : "Moving / pending";
-    if (isCameraLab) {
+    if (isTrackingLab) {
       $("follow-start").disabled = Boolean(data.tracking_enabled);
       $("follow-hold").disabled = !data.tracking_enabled;
       $("follow-status").textContent = data.tracking_enabled
@@ -454,10 +460,10 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $("visual-mode").textContent = isCameraLab
       ? actualCameraReady
         ? (data.mesh_assets_verified ? "MuJoCo camera · UR10e meshes" : "MuJoCo camera · collision geoms")
-        : "Waiting for real MuJoCo camera…"
+         : cameraUnavailable ? "Schematic fallback — not MuJoCo camera" : "Waiting for real MuJoCo camera…"
       : (data.mesh_assets_verified ? "Verified UR10e mesh assets" : "UR10e collision geometry");
     if (data.stopped_on_contact) message("Contact stop: the UR10e has stopped because the simulated obstacle registered contact.");
-    if (lesson === "03" && data.plan.planned) {
+    else if (lesson === "03" && data.plan.planned) {
       message(`Plan ready: ${data.plan.waypoint_count} waypoint(s). Direct collision-free: ${data.plan.direct_collision_free}.`);
     }
     status("MuJoCo ready · UR10e 6 DOF", "ready");
@@ -961,7 +967,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     $(id).addEventListener("change", async () => {
       // Let learners issue target-centre commands while MuJoCo is following.
       // Only the Play loop sends API updates, avoiding competing physics requests.
-      if (isCameraLab && playing) {
+      if (isTrackingLab && playing) {
         pendingConfiguration = config();
         message("New user target queued; continuing real MuJoCo tracking.");
         return;
@@ -973,7 +979,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
       }));
       // A user jog is a real command, so resume the physics feedback loop
       // even when the goal moves by only 1 cm (within the teaching tolerance).
-      if (isCameraLab && ["dx", "dy", "dz"].includes(id) && !playing) {
+      if (isTrackingLab && ["dx", "dy", "dz"].includes(id) && !playing) {
         $("play").click();
       }
     });
@@ -997,7 +1003,7 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
     });
   }
   async function commandFollow(enabled) {
-    if (!isCameraLab) return;
+    if (!isTrackingLab) return;
     // Serialize Follow/Hold against the outstanding physics request.
     while (busy) await wait(35);
     busy = true;
@@ -1024,10 +1030,11 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
   );
   $("reset").addEventListener("click", async () => {
     playing = false; $("play").textContent = "Play";
+    cameraDirty = true;
     await perform(() => request(endpoint + "/reset", {method: "POST"}));
   });
   $("plan").addEventListener("click", async () => {
-    playing = false;
+    playing = false; $("play").textContent = "Play";
     await perform(() => request(endpoint + "/plan", {method: "POST"}));
     if (state && !state.plan.planned) message(state.plan.reason || "Planner could not verify a path.");
   });
@@ -1048,19 +1055,19 @@ self._command(self._dls(observed - self._tcp()), 10 * dt)`,
           }));
         }
         const result = await request(endpoint + "/step", {
-          method: "POST", body: JSON.stringify({steps: isCameraLab ? 30 : 60}),
+          method: "POST", body: JSON.stringify({steps: isTrackingLab ? 30 : 60}),
         });
         render(result);
         // An instantaneous goal hit must not stop continuous target tracking.
         // In Lab 01 Play stays live even inside the 3.5 cm success zone:
         // otherwise a 1 cm goal jog would be ignored as "already reached".
         // Learners pause deliberately; other labs preserve stop-on-success.
-        if (result.stopped_on_contact || (!isCameraLab && result.success))
+        if (result.stopped_on_contact || (!isTrackingLab && result.success))
           playing = false;
       } catch (error) {
         playing = false; message(error.message);
       } finally { busy = false; }
-      await wait(isCameraLab ? 40 : 90);
+      await wait(isTrackingLab ? 40 : 90);
     }
     $("play").textContent = "Play";
   });
