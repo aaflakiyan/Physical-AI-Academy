@@ -581,8 +581,8 @@ def lab03_step(args: Step):
         return _apply("plan", planning_lab(), "step", args.steps)
 
 
-# Lab 04 is a deterministic offline imitation-learning experiment. Training
-# never runs automatically on page view and is intentionally small in the UI.
+# Lab 04 combines offline imitation learning with an explicit physics comparison.
+# Training and rollouts never run automatically on page view.
 from .imitation import train_and_evaluate
 from .kinematics import dls_velocity
 
@@ -630,6 +630,27 @@ def lab04_predict(cfg: PredictionRequest):
             'student_dq_rad_s': student.tolist(),
             'action_error_rad_s': float(np.linalg.norm(teacher - student)),
             'metrics': _student_metrics}
+
+class ImitationRolloutRequest(BaseModel):
+    steps: int = Field(2000, ge=100, le=4000)
+    x: float = Field(0.45, ge=-0.7, le=0.7)
+    y: float = Field(0.35, ge=-0.7, le=0.7)
+
+
+@app.post('/api/lab04/rollouts')
+def lab04_rollouts(cfg: ImitationRolloutRequest):
+    from .imitation_cli import compare_rollouts
+    from .kinematics import reachable
+    model = _student
+    if model is None:
+        raise HTTPException(status_code=409, detail='Train the student before running rollouts.')
+    if not reachable((cfg.x, cfg.y)):
+        raise HTTPException(status_code=422, detail='Target must be reachable (0.1–0.7 m from base).')
+    try:
+        return {'engine': 'mujoco', 'visualisation': 'measured-state replay, not RGB rendering',
+                'rollouts': compare_rollouts(model, cfg.steps, target=(cfg.x, cfg.y))}
+    except (ImportError, RuntimeError, OSError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo rollout unavailable: {exc}') from exc
 
 # Lab 05 is an independent MuJoCo fixture with a free dynamic object.
 # Lab 06 records time-aligned actions and observations from the same fixture.
