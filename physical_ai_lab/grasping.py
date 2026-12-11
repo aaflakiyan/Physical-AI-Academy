@@ -119,19 +119,41 @@ PROTOCOL = (('settle', 0., 0., 100),
             ('hold', .13, .052, 200))
 
 
-def run_protocol(*, object_x=0.0, close=True, lift=True, seed=0):
+def run_protocol(*, object_x=0.0, close=True, lift=True, seed=0,
+                 friction=None, closure_m=.052):
     """Return stage-by-stage real MuJoCo outputs, including a miss control."""
     if not isinstance(seed, int) or seed < 0:
         raise ValueError('seed must be a nonnegative integer')
     lab = GraspLab(object_x=object_x)
+    if not np.isfinite(closure_m) or not 0 <= closure_m <= .057:
+        raise ValueError('closure_m must be in [0, 0.057]')
+    if friction is not None:
+        if not np.isfinite(friction) or not 0 <= friction <= 3:
+            raise ValueError('friction must be in [0, 3]')
+        for geom in (lab.geom_l, lab.geom_r, lab.geom_block):
+            lab.model.geom_friction[geom, 0] = friction
     stages = []
+    hold = []
     for name, lift_target, jaw_target, ticks in PROTOCOL:
+        if jaw_target > 0:
+            jaw_target = closure_m
         if not close:
             jaw_target = 0.
         if not lift:
             lift_target = 0.
         lab.set_command(lift_m=lift_target, jaw_closure_m=jaw_target)
-        stages.append({'stage': name, **lab.step(ticks)})
+        if name == 'hold':
+            for _ in range(ticks):
+                hold.append(lab.step(1))
+            stages.append({'stage': name, **hold[-1]})
+        else:
+            stages.append({'stage': name, **lab.step(ticks)})
     return {'seed': seed, 'object_initial_x_m': object_x,
             'close_enabled': close, 'lift_enabled': lift,
-            'final': lab.snapshot(), 'stages': stages}
+            'final': lab.snapshot(), 'stages': stages,
+            'closure_m': closure_m, 'sliding_friction': friction,
+            'hold_metrics': {'samples': len(hold),
+                'sample_period_s': float(lab.model.opt.timestep),
+                'bilateral_contact_fraction': sum(all(s['jaw_contacts']) for s in hold)/len(hold),
+                'minimum_elevation_m': min(s['object_elevation_m'] for s in hold),
+                'stable_success': all(s['success'] for s in hold)}}
