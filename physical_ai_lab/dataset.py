@@ -16,7 +16,7 @@ MAX_REPLAY_STEPS = 12_500  # bounded CPU teaching workload
 
 def collect_episode(*, object_x: float = 0.0, stride: int = 10, close: bool = True,
                     lift: bool = True):
-    if not isinstance(stride, int) or not 1 <= stride <= 100:
+    if not isinstance(stride, int) or isinstance(stride, bool) or not 1 <= stride <= 100:
         raise ValueError('stride must be an integer from 1 to 100 simulation steps')
     lab = GraspLab(object_x=object_x)
     rows = []
@@ -123,6 +123,9 @@ def validate_episode(episode):
         raise ValueError('Missing final result')
     if episode['result']['success'] != rows[-1]['success']:
         raise ValueError('Final result disagrees with last sampled state')
+    elevation = episode['result'].get('final_object_elevation_m')
+    if not _finite_number(elevation) or abs(elevation - rows[-1]['observation']['object_elevation_m']) > .000011:
+        raise ValueError('Final elevation disagrees with last sampled state')
     return True
 
 
@@ -194,6 +197,8 @@ def replay_episode(episode, *, position_tolerance_m: float = .002, include_trace
         state = _apply_row(lab, row)
         if abs(state['time_s'] - row['t_s']) > .000011:
             raise ValueError(f'row {index}: replay timestamp differs from recording')
+        if len(state['object_xyz_m']) != 3 or not all(_finite_number(x) for x in state['object_xyz_m']):
+            raise RuntimeError('Replay produced a nonfinite or invalid object position')
         error = max(abs(x-y) for x, y in zip(state['object_xyz_m'], row['observation']['object_xyz_m']))
         max_error = max(max_error, error)
         if first_divergence is None and error > position_tolerance_m:
