@@ -634,7 +634,8 @@ def lab04_predict(cfg: PredictionRequest):
 # Lab 05 is an independent MuJoCo fixture with a free dynamic object.
 # Lab 06 records time-aligned actions and observations from the same fixture.
 from .grasping import GraspLab, run_protocol
-from .dataset import collect_episode, replay_episode
+from .dataset import (collect_episode, replay_episode, inspect_episode,
+                      corruption_control, render_replay_frame)
 
 _grasp_lab: Optional[GraspLab] = None
 
@@ -702,16 +703,66 @@ def lab06_index():
 
 @app.post('/api/lab06/collect')
 def lab06_collect(cfg: DatasetRequest):
-    return collect_episode(object_x=cfg.object_x, stride=cfg.stride,
-                           close=cfg.close, lift=cfg.lift)
+    try:
+        return collect_episode(object_x=cfg.object_x, stride=cfg.stride,
+                               close=cfg.close, lift=cfg.lift)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.post('/api/lab06/replay')
-def lab06_replay(episode: dict):
+def lab06_replay(episode: dict, trace: bool = False):
     try:
-        return replay_episode(episode)
+        return replay_episode(episode, include_trace=True) if trace else replay_episode(episode)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+@app.post('/api/lab06/inspect')
+def lab06_inspect(episode: dict):
+    try:
+        return inspect_episode(episode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post('/api/lab06/control')
+def lab06_control(episode: dict, kind: str = Query('timestamp')):
+    try:
+        altered = corruption_control(episode, kind)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if kind in ('timestamp', 'units'):
+        try:
+            inspect_episode(altered)
+        except ValueError as exc:
+            return {'rejected': True, 'reason': str(exc)}
+        return {'rejected': False, 'reason': 'Unexpected validator acceptance'}
+    try:
+        return {'rejected': False, 'replay': replay_episode(altered, include_trace=True)}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+@app.post('/api/lab06/frame.jpg')
+async def lab06_frame(episode: dict, index: int = Query(0, ge=0, le=12500)):
+    from functools import partial
+    try:
+        if _camera_executor is None:
+            raise RuntimeError('Camera worker unavailable; restart the server')
+        loop = asyncio.get_running_loop()
+        jpg = await loop.run_in_executor(_camera_executor, partial(render_replay_frame, episode, index))
+        return Response(jpg, media_type='image/jpeg', headers={'Cache-Control': 'no-store'})
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f'Native MuJoCo RGB unavailable: {exc}') from exc
 
 # Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
 # single-user teaching server keeps only the most recently trained policy.

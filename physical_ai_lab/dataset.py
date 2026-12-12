@@ -4,17 +4,19 @@ No learned policy is implied: the demonstrator is a deterministic scripted
 controller, and trajectories are observations of MuJoCo, not fabricated poses.
 """
 import math
+from copy import deepcopy
 
 from .grasping import GraspLab, PROTOCOL
 
 SCHEMA_VERSION = '1.0'
 FRAME = 'world: x right, y forward, z up (metres); angles radians'
 MAX_RECORDS = 100_000
+MAX_REPLAY_STEPS = 12_500  # bounded CPU teaching workload
 
 
 def collect_episode(*, object_x: float = 0.0, stride: int = 10, close: bool = True,
                     lift: bool = True):
-    if not isinstance(stride, int) or not 1 <= stride <= 100:
+    if not isinstance(stride, int) or isinstance(stride, bool) or not 1 <= stride <= 100:
         raise ValueError('stride must be an integer from 1 to 100 simulation steps')
     lab = GraspLab(object_x=object_x)
     rows = []
@@ -121,28 +123,122 @@ def validate_episode(episode):
         raise ValueError('Missing final result')
     if episode['result']['success'] != rows[-1]['success']:
         raise ValueError('Final result disagrees with last sampled state')
+    elevation = episode['result'].get('final_object_elevation_m')
+    if not _finite_number(elevation) or abs(elevation - rows[-1]['observation']['object_elevation_m']) > .000011:
+        raise ValueError('Final elevation disagrees with last sampled state')
     return True
 
 
-def replay_episode(episode, *, position_tolerance_m: float = .002):
+def inspect_episode(episode):
+    """Summarise validated samples; never infer unobserved contact events."""
+    validate_episode(episode)
+    rows = episode['rows']
+    dt = episode['physics_timestep_s']
+    gaps = [row['simulation_steps'] * dt for row in rows]
+    stages = {}
+    for row in rows:
+        entry = stages.setdefault(row['stage'], {'samples': 0, 'bilateral_contact_samples': 0})
+        entry['samples'] += 1
+        entry['bilateral_contact_samples'] += int(all(row['observation']['jaw_contacts']))
+    return {'samples': len(rows), 'physics_steps': sum(row['simulation_steps'] for row in rows),
+            'duration_s': rows[-1]['t_s'], 'min_interval_s': min(gaps), 'max_interval_s': max(gaps),
+            'mean_sample_rate_hz': len(rows) / rows[-1]['t_s'],
+            'max_sampled_elevation_m': max(row['observation']['object_elevation_m'] for row in rows),
+            'bilateral_contact_sample_fraction': sum(all(row['observation']['jaw_contacts']) for row in rows) / len(rows),
+            'stages': stages, 'recorded_success': episode['result']['success']}
+
+
+def corruption_control(episode, kind):
+    """Work on a copy: distinguish malformed data from valid changed commands."""
+    validate_episode(episode)
+    altered = deepcopy(episode)
+    if kind == 'timestamp':
+        altered['rows'][0]['t_s'] = 0.0
+    elif kind == 'units':
+        altered['units']['length'] = 'mm'
+    elif kind == 'open_jaws':
+        for row in altered['rows']:
+            row['action']['jaw_closure_target_m'] = 0.0
+        altered['close_enabled'] = False
+    else:
+        raise ValueError('Unknown corruption control')
+    return altered
+
+
+def _replay_lab(episode):
+    validate_episode(episode)
+    if sum(row['simulation_steps'] for row in episode['rows']) > MAX_REPLAY_STEPS:
+        raise ValueError('Episode exceeds the bounded replay step budget')
+    lab = GraspLab(object_x=episode['initial_object_x_m'])
+    if not math.isclose(float(lab.model.opt.timestep), episode['physics_timestep_s'], rel_tol=0, abs_tol=1e-10):
+        raise ValueError('Recorded physics timestep does not match the replay model')
+    return lab
+
+
+def _apply_row(lab, row):
+    action = row['action']
+    lab.set_command(lift_m=action['lift_target_m'], jaw_closure_m=action['jaw_closure_target_m'])
+    return lab.step(row['simulation_steps'])
+
+
+def replay_episode(episode, *, position_tolerance_m: float = .002, include_trace=False):
     """Repeat recorded actions in a fresh simulator, and compare observations.
 
     Replays the *commands*, not the recorded object positions. Different MuJoCo
     builds may lead to small numerical differences; tolerance is explicit.
     """
-    validate_episode(episode)
-    lab = GraspLab(object_x=episode['initial_object_x_m'])
-    diffs = []
-    for row in episode['rows']:
-        a = row['action']
-        lab.set_command(lift_m=a['lift_target_m'],
-                        jaw_closure_m=a['jaw_closure_target_m'])
-        s = lab.step(row['simulation_steps'])
-        diffs.extend(abs(x-y) for x, y in zip(s['object_xyz_m'],row['observation']['object_xyz_m']))
-    max_error = max(diffs)
-    return {'max_position_error_m': max_error,
-            'within_tolerance': max_error <= position_tolerance_m,
-            'replayed_success': lab.snapshot()['success'],
-            'recorded_success': episode['result']['success'],
-            'outcome_agrees': lab.snapshot()['success'] == episode['result']['success'],
-            'samples': len(episode['rows'])}
+    if not _finite_number(position_tolerance_m) or position_tolerance_m <= 0:
+        raise ValueError('Position tolerance must be finite and positive')
+    lab = _replay_lab(episode)
+    trace = []
+    max_error = 0.0
+    first_divergence = None
+    for index, row in enumerate(episode['rows']):
+        state = _apply_row(lab, row)
+        if abs(state['time_s'] - row['t_s']) > .000011:
+            raise ValueError(f'row {index}: replay timestamp differs from recording')
+        if len(state['object_xyz_m']) != 3 or not all(_finite_number(x) for x in state['object_xyz_m']):
+            raise RuntimeError('Replay produced a nonfinite or invalid object position')
+        error = max(abs(x-y) for x, y in zip(state['object_xyz_m'], row['observation']['object_xyz_m']))
+        max_error = max(max_error, error)
+        if first_divergence is None and error > position_tolerance_m:
+            first_divergence = {'index': index, 't_s': state['time_s'], 'error_m': error}
+        if include_trace:
+            trace.append({'t_s': state['time_s'], 'observation': {
+                key: state[key] for key in row['observation'] if key in (
+                    'object_xyz_m', 'object_elevation_m', 'gripper_lift_m',
+                    'jaw_closure_m', 'jaw_contacts', 'jaw_normal_forces_N')
+            }, 'max_coordinate_error_m': error, 'success': state['success']})
+    final = lab.snapshot()
+    result = {'max_position_error_m': max_error,
+              'within_tolerance': max_error <= position_tolerance_m,
+              'replayed_success': final['success'],
+              'recorded_success': episode['result']['success'],
+              'outcome_agrees': final['success'] == episode['result']['success'],
+              'samples': len(episode['rows']), 'first_divergence': first_divergence}
+    if include_trace:
+        result['trace'] = trace
+    return result
+
+
+def render_replay_frame(episode, index):
+    """Recompute through the selected row and render the actual MJCF scene.
+
+    Caller must use the app's dedicated GL thread. No recorded pose is applied.
+    """
+    from io import BytesIO
+    from PIL import Image
+    lab = _replay_lab(episode)
+    if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(episode['rows']):
+        raise ValueError('Frame index outside episode')
+    for row in episode['rows'][:index + 1]:
+        _apply_row(lab, row)
+    renderer = lab.mj.Renderer(lab.model, height=360, width=640)
+    try:
+        renderer.update_scene(lab.data, camera='overview')
+        rgb = renderer.render().copy()
+    finally:
+        renderer.close()
+    output = BytesIO()
+    Image.fromarray(rgb).save(output, format='JPEG', quality=85)
+    return output.getvalue()
