@@ -715,7 +715,7 @@ def lab06_replay(episode: dict):
 
 # Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
 # single-user teaching server keeps only the most recently trained policy.
-from .reinforcement import QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate
+from .reinforcement import QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
 
 _rl_policy: Optional[QPolicy] = None
 _rl_metrics: Optional[dict] = None
@@ -725,6 +725,10 @@ class RLTrainRequest(BaseModel):
     episodes: int = Field(300, ge=20, le=1200)
     seed: int = Field(42, ge=0, le=1000000)
     evaluation_episodes: int = Field(12, ge=4, le=40)
+    alpha: float = Field(.30, gt=0, le=1)
+    gamma: float = Field(.96, ge=0, le=1)
+    epsilon_initial: float = Field(.9, ge=0, le=1)
+    epsilon_floor: float = Field(.06, ge=0, le=1)
 
 
 class RLEvalRequest(BaseModel):
@@ -741,7 +745,11 @@ def lab07_index():
 def lab07_train(request: RLTrainRequest):
     global _rl_policy, _rl_metrics
     try:
-        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes)
+        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes,
+                                      alpha=request.alpha, gamma=request.gamma,
+                                      epsilon_initial=request.epsilon_initial, epsilon_floor=request.epsilon_floor)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, OSError, RuntimeError) as exc:
         raise HTTPException(status_code=503, detail=f'MuJoCo training unavailable: {exc}') from exc
     _rl_policy, _rl_metrics = policy, result
@@ -760,6 +768,24 @@ def lab07_policy():
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy first')
     return _rl_policy.to_dict()
+
+class RLRolloutRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=1000000)
+    start_m: float = Field(-.18, ge=-.25, le=.25)
+    target_m: float = Field(.18, ge=-.25, le=.25)
+
+
+@app.post('/api/lab07/rollouts')
+def lab07_rollouts(request: RLRolloutRequest):
+    if _rl_policy is None:
+        raise HTTPException(status_code=409, detail='Train a policy first')
+    try:
+        return rl_rollouts(_rl_policy, seed=request.seed, start_m=request.start_m, target_m=request.target_m)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
 
 # Lab 08: provider-neutral action contracts. The web page never contacts
 # arbitrary policy/model servers; real model gateways are opt-in CLI only.
