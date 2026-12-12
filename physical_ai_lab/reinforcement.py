@@ -167,13 +167,18 @@ class QPolicy:
 
 
 def train(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42,
-          *, env_factory: Callable[[], RailReach] = RailReach) -> tuple[QPolicy, dict]:
+          *, env_factory: Callable[[], RailReach] = RailReach,
+          alpha: float = .30, gamma: float = .96, epsilon_initial: float = .9,
+          epsilon_floor: float = .06) -> tuple[QPolicy, dict]:
     if isinstance(episodes, bool) or not isinstance(episodes, int) or not 1 <= episodes <= 5000:
         raise ValueError('episodes must be between 1 and 5000')
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 1_000_000:
         raise ValueError('seed must be between 0 and 1000000')
+    if not (0 < alpha <= 1 and 0 <= gamma <= 1 and 0 <= epsilon_floor <= epsilon_initial <= 1):
+        raise ValueError('Require 0 < alpha <= 1, gamma in [0,1], and 0 <= epsilon floor <= initial <= 1')
     env = env_factory()
     policy = QPolicy()
+    visits = np.zeros_like(policy.q, dtype=np.int64)
     exploration = np.random.default_rng(seed)
     log = []
     all_successes = []
@@ -181,11 +186,12 @@ def train(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42,
     for i in range(episodes):
         state = env.reset(seed=seed * 100_003 + i)
         cumulative_reward = 0.0
-        epsilon = max(0.06, 0.9 * (1.0 - i / max(1, episodes - 1)))
+        epsilon = max(epsilon_floor, epsilon_initial * (1.0 - i / max(1, episodes - 1)))
         for _ in range(MAX_DECISIONS):
             act = policy.choose(state['error_m'], rng=exploration, epsilon=epsilon)
             next_state, reward, done = env.step(act)
-            policy.update(state['error_m'], act, reward, next_state['error_m'], done)
+            visits[error_bin(state['error_m']), ACTION_VALUES.index(act)] += 1
+            policy.update(state['error_m'], act, reward, next_state['error_m'], done, alpha=alpha, gamma=gamma)
             cumulative_reward += reward
             state = next_state
             if done:
@@ -201,7 +207,8 @@ def train(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42,
                     'success_rate_last_100': float(np.mean(all_successes[-100:])),
                     'learning_curve': log,
                     'reward_definition': '-0.03 - abs(position_error_m) - 0.01*move + 5*success',
-                    'alpha': 0.3, 'gamma': 0.96, 'epsilon_initial': 0.9, 'epsilon_floor': 0.06}
+                    'alpha': alpha, 'gamma': gamma, 'epsilon_initial': epsilon_initial, 'epsilon_floor': epsilon_floor,
+                    'state_action_visits': visits.tolist(), 'visited_fraction': float(np.mean(visits > 0))}
 
 
 def evaluate(policy: QPolicy, *, seed: int = 42, episodes: int = 24,
@@ -211,7 +218,7 @@ def evaluate(policy: QPolicy, *, seed: int = 42, episodes: int = 24,
     if not isinstance(seed, int) or not 0 <= seed <= 1_000_000:
         raise ValueError('invalid evaluation seed')
     # Crucially disjoint from training seeds, and paired across all baselines.
-    test_seeds = [EVAL_SEED_OFFSET + seed * 100_003 + i for i in range(episodes)]
+    test_seeds = [EVAL_SEED_OFFSET + (1_000_001 + seed) * 100_003 + i for i in range(episodes)]
     out = {}
     for mode in ('q_learning', 'untrained_random', 'proportional_controller'):
         env = env_factory()
@@ -243,8 +250,8 @@ def evaluate(policy: QPolicy, *, seed: int = 42, episodes: int = 24,
             'max_decisions': MAX_DECISIONS, 'paired_baselines': out}
 
 
-def benchmark(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42, evaluation_episodes: int = 24) -> tuple[QPolicy, dict]:
-    policy, info = train(episodes, seed)
+def benchmark(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42, evaluation_episodes: int = 24, **training_options) -> tuple[QPolicy, dict]:
+    policy, info = train(episodes, seed, **training_options)
     metrics = evaluate(policy, seed=seed, episodes=evaluation_episodes)
     return policy, {**info, **metrics}
 
@@ -252,3 +259,40 @@ def benchmark(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42, evaluation
 def save_checkpoint(policy: QPolicy, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(policy.to_dict(), indent=2), encoding='utf-8')
+
+
+def compare_rollouts(policy: QPolicy, *, seed: int = 42, start_m: float = -.18,
+                     target_m: float = .18) -> dict:
+    """Paired real-physics traces; hold is an explicit negative control."""
+    if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 1_000_000:
+        raise ValueError('Invalid rollout seed')
+    if not (np.isfinite(start_m) and np.isfinite(target_m) and
+            abs(start_m) <= .25 and abs(target_m) <= .25):
+        raise ValueError('Start and target must be finite and within ±0.25 m')
+    env = RailReach()
+    traces = {}
+    for mode in ('q_learning', 'untrained_random', 'proportional_controller', 'hold'):
+        rng = np.random.default_rng(seed)
+        state = env.reset(seed, start_m=start_m, target_m=target_m)
+        rows = [{**state, 'action': None, 'reward': None, 'return': 0.}]
+        total = 0.
+        for _ in range(MAX_DECISIONS):
+            error = state['error_m']
+            if mode == 'q_learning':
+                action = policy.choose(error)
+            elif mode == 'untrained_random':
+                action = int(rng.choice(ACTION_VALUES))
+            elif mode == 'proportional_controller':
+                action = 0 if abs(error) < .028 else (1 if error > 0 else -1)
+            else:
+                action = 0
+            state, reward, done = env.step(action)
+            total += reward
+            rows.append({**state, 'action': action, 'reward': reward, 'return': total})
+            if done:
+                break
+        traces[mode] = {'rows': rows, 'success': state['success'],
+                        'final_error_m': abs(state['error_m']), 'return': total}
+    return {'physics_timestep_s': float(env.model.opt.timestep),
+            'decision_period_s': float(env.model.opt.timestep) * INNER_STEPS,
+            'start_m': start_m, 'target_m': target_m, 'seed': seed, 'traces': traces}
