@@ -1,5 +1,69 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Lab 06 · Replayable Robot Data | Physical AI Academy</title><link rel="stylesheet" href="/static/lab03.css"/>
-<style>svg{width:100%;background:#f3f8fc;border-radius:12px}pre{overflow:auto;font-size:12px;background:#f0f4f8;padding:16px;border-radius:12px}button{cursor:pointer;background:#2460a4;border:0;color:white;font:inherit;padding:10px 15px;border-radius:8px}</style></head><body><main class="planner"><nav><a href="/course" aria-label="Return to Physical AI Academy course contents">← Course syllabus</a><a href="/">Lab 01</a><a href="/lab04">Imitation</a><a href="/lab05">Grasping</a></nav><div class="eyebrow">PHYSICAL AI ACADEMY / LAB 06</div><h1>Can you trust and replay your robot data?</h1><p class="lede">Generate measured MuJoCo observations and exact actuator commands, with timestamps, units and coordinate frames. Download a reproducible JSON episode and replay its actions in a fresh simulator.</p>
-<section class="lab-grid"><article class="panel"><h2>Record an episode</h2><div class="fields"><label>Object X (m)<input id="x" type="number" value="0" min="-.25" max=".25" step=".01"></label><label>Sampling interval (physics steps)<input id="stride" type="number" value="10" min="1" max="100" step="1"></label></div><div class="buttons"><button id="record">Record MuJoCo trajectory</button><button id="replay" class="secondary">Replay commands and compare</button><button id="download" class="secondary" disabled>Download episode JSON</button></div><p class="status" id="status" aria-live="polite">No trajectory collected yet.</p><h2>Object elevation over time</h2><svg viewBox="0 0 800 250" aria-label="Plot of object elevation over simulated time"><g id="plot"></g></svg></article>
-<aside class="panel"><h2>Dataset checks</h2><dl class="metrics"><dt>Samples</dt><dd id="samples">—</dd><dt>Physics timestep</dt><dd id="dt">—</dd><dt>Frame</dt><dd>World XYZ</dd><dt>Length unit</dt><dd>metres</dd><dt>Force unit</dt><dd>newtons</dd><dt>Recorded success</dt><dd id="success">—</dd><dt>Replayed maximum XYZ error</dt><dd id="maxerror">—</dd><dt>Replay outcome matches</dt><dd id="match">—</dd></dl><p class="note">Every stored action is a position-servo target, never a learned motor command. The playback recomputes physics and checks positions; it does not paste recorded object positions into the simulator.</p></aside></section>
-<section class="panel lesson"><h2>Inspect the record</h2><pre id="sample">Generate data to inspect a sample.</pre><p>Read <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_06.md">Lesson 06</a>, then deliberately corrupt a timestamp or change units and see the dataset validator reject it.</p></section></main><script defer src="/static/lab06.js"></script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lab 06 · Robot Data Workshop | Physical AI Academy</title>
+<link rel="stylesheet" href="/static/lab03.css"/>
+<style>
+.workshop svg{width:100%;background:#f3f8fc;border-radius:10px}
+.workshop pre{overflow:auto;font-size:12px;background:#f0f4f8;color:#24364a;padding:14px;border-radius:10px;max-height:340px}
+.workshop .steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
+.workshop .steps span{padding:7px 10px;background:#edf4f8;color:#24445a;border-radius:6px;font-size:13px}
+.workshop button:disabled{opacity:.5;cursor:not-allowed}
+.workshop .check{display:flex;align-items:center;gap:8px;margin:10px 0}
+.workshop .check input{width:auto}
+.workshop .frame-shell{min-height:180px;background:#e7eef4;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.workshop #native-frame{width:100%;height:auto;display:block}
+.workshop [hidden]{display:none!important}
+.workshop input[type=range]{width:100%}
+.workshop .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.workshop table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.workshop th,.workshop td{padding:8px 4px;border-bottom:1px solid #d6e1e8}
+.workshop .table-scroll{overflow-x:auto}
+.workshop .note{line-height:1.5}
+.workshop .plot-key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+</style></head><body><main class="planner workshop">
+<nav><a href="/course">← Course syllabus</a><a href="/lab05">← Lab 05 · Grasping</a><a href="/lab07">Lab 07 · Reinforcement learning →</a></nav>
+<div class="eyebrow">PHYSICAL AI ACADEMY / LAB 06</div>
+<h1>Record, inspect and replay robot experience</h1>
+<p class="lede">A dataset is a sequence of measured states and applied actions, not just a video. Collect a real MuJoCo grasp episode, inspect its timing, then test whether the commands reproduce the physics.</p>
+<p class="note">CPU core · 45–60 minutes · Prerequisites: Lab 05, basic arrays and SI units. Scripted parallel-gripper demonstration; no learned policy or physical robot.</p>
+<div class="steps"><span>01 · Collect</span><span>02 · Inspect</span><span>03 · Replay</span><span>04 · Break the data</span></div>
+<section class="lab-grid">
+<article class="panel"><h2>01 · Collect an episode</h2>
+<p>Predict: will reducing the sample rate change the actual grasp, or only what you observe?</p>
+<div class="fields"><label>Object X (m)<input id="x" type="number" value="0" min="-.25" max=".25" step=".01"></label>
+<label>Sampling interval (physics steps)<input id="stride" type="number" value="10" min="1" max="100" step="1"></label></div>
+<label class="check"><input type="checkbox" id="close" checked> Close jaws during grasp</label>
+<label class="check"><input type="checkbox" id="lift" checked> Lift during grasp</label>
+<div class="buttons"><button id="record">Record MuJoCo trajectory</button><button id="nominal" class="secondary">Reset controls</button></div>
+<p class="note">Set X = 0.18 m or disable jaw closure for a missed-grasp experiment. The physics timestep is unchanged by the sampling interval.</p>
+<p class="status" id="status" role="status">No trajectory collected yet.</p>
+<div class="controls"><button id="download" class="secondary" disabled>Download JSON</button><label>Import episode JSON <input id="upload" type="file" accept=".json,application/json"></label></div>
+<h2>Native MuJoCo replay view</h2>
+<div class="frame-shell"><img id="native-frame" alt="Actual MuJoCo rendering of the recomputed gripper state" hidden><span id="frame-empty">Select a recorded row and request its native RGB frame.</span></div>
+<div class="buttons"><button id="frame" disabled>Render selected row</button></div>
+<p id="frame-status" role="status" class="note">On-demand CPU rendering; no recorded pose is pasted into the simulator. Requires software OpenGL/OSMesa.</p>
+</article>
+<aside class="panel"><h2>02 · Dataset quality</h2>
+<dl class="metrics"><dt>Samples</dt><dd id="samples">—</dd><dt>Physics steps</dt><dd id="steps">—</dd><dt>Physics timestep</dt><dd id="dt">—</dd><dt>Duration</dt><dd id="duration">—</dd><dt>Sample interval range</dt><dd id="interval">—</dd><dt>Mean sample rate</dt><dd id="rate">—</dd><dt>Max sampled elevation</dt><dd id="elevation">—</dd><dt>Bilateral contact samples</dt><dd id="contacts">—</dd><dt>Recorded success</dt><dd id="success">—</dd></dl>
+<p class="note">Contact fraction is calculated over sampled rows, not continuous contact duration. A large stride can miss brief contacts.</p>
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>Samples</th><th>Both contacts</th></tr></thead><tbody id="stages"></tbody></table></div>
+<h3>Data contract</h3><p>World XYZ in metres; time in seconds; force in newtons. Each row stores two jaw positions, two contact flags and forces, the 3D object position and two shared servo targets. Commands apply over the preceding chunk, observation is measured at its end.</p>
+<code>tᵢ − tᵢ₋₁ = stepsᵢ × Δt</code>
+</aside></section>
+<section class="panel lesson"><h2>03 · Replay commands and inspect the trajectory</h2>
+<p>Replaying creates a fresh simulation from the recorded initial state. Success requires matching final outcome and maximum absolute XYZ-coordinate discrepancy ≤ 2 mm.</p>
+<div class="buttons"><button id="replay" disabled>Replay original episode</button></div>
+<dl class="metrics"><dt>Max coordinate discrepancy</dt><dd id="maxerror">—</dd><dt>Outcome agrees</dt><dd id="match">—</dd><dt>First discrepancy over 2 mm</dt><dd id="divergence">—</dd></dl>
+<div class="plot-key"><span style="color:#177b86">━ Recorded elevation</span><span style="color:#2864bf">━ Replayed elevation</span><span style="color:#b85c22">━ Open-jaw control</span></div>
+<svg viewBox="0 0 800 250" role="img" aria-label="Recorded and replayed object elevation against simulation time"><g id="plot"></g></svg>
+<label for="row-index">Inspect a sample by timestamp</label><input id="row-index" type="range" min="0" max="0" value="0" disabled>
+<p id="row-label" role="status">No sample selected.</p>
+<pre id="sample">Generate data to inspect a sample.</pre>
+</section>
+<section class="panel lesson"><h2>04 · Deliberately break the data</h2>
+<p>Predict which changes should be rejected by the schema, and which should pass validation but change the physical outcome. Controls work on a copy; the original recording remains intact.</p>
+<div class="buttons"><button id="bad-time" disabled>Corrupt timestamp</button><button id="bad-units" disabled>Change metres to mm</button><button id="bad-action" disabled>Replay with jaws open</button></div>
+<p class="status" id="control-result" role="status">No control run yet.</p>
+<details><summary>Knowledge check</summary><p><b>Why does the timestamp refer to the end of the command chunk?</b> Because the observation is measured after the specified number of integration steps; pairing it with the wrong interval breaks temporal alignment.</p><p><b>Does schema validation establish physical reproducibility?</b> No. A valid but changed actuator command may cause a different outcome. Replay tests the commands against measured observations.</p><p><b>Does higher sampling frequency make the robot more accurate?</b> Not here. It records more observations without changing physics or command timing.</p></details>
+<p><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/dataset.py">Full recorder and replay source</a> · <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_06.md">Lesson, CLI and troubleshooting</a></p>
+</section></main><script defer src="/static/lab06.js"></script></body></html>
