@@ -35,7 +35,7 @@ At decision time `t`, the system returns a state `s_t` (the target-position erro
 Q(s_t,a_t)\gets Q(s_t,a_t)+\alpha\left[r_t+\gamma(1-d_t)\max_a Q(s_{t+1},a)-Q(s_t,a_t)\right].
 \]
 
-Here `alpha = 0.30`, `gamma = 0.96`; the action space is `{-1, 0, +1}` and the continuous error is quantised into 46 bins. Epsilon-greedy exploration falls linearly from 0.90 towards 0.06. Greedy action selection breaks equal-value ties in favour of holding the carriage. Change the parameters in [`reinforcement.py`](../physical_ai_lab/reinforcement.py) to see what changes.
+Here `alpha = 0.30`, `gamma = 0.96`; the action space is `{-1, 0, +1}` and the continuous error is quantised into 46 bins. Epsilon-greedy exploration falls linearly from 0.90 towards 0.06. Greedy action selection breaks equal-value ties in favour of holding the carriage. Change these four parameters directly in the browser before training. The Q-table displays each value alongside its visit count; green indicates the greedy action, with ties favouring hold.
 
 ### Reward
 
@@ -56,7 +56,7 @@ The exported checkpoint is a versioned JSON Q-table with action ordering, bin ed
 ## Experiments
 
 1. Train 50, 200 and 800 episodes. Measure **held-out** success rates and compare the learning curves, not only the final training score.
-2. Reduce reward for success and remove the distance penalty. Does the policy stop exploring or become slower?
+2. In a separate source-level experiment, reduce reward for success and remove the distance penalty (reward controls are not yet exposed in the browser). Does the policy stop exploring or become slower?
 3. Set epsilon to zero **during learning**. Explain why Q-values remain poorly explored when all actions initially appear equally good.
 4. Change the target threshold from 32 mm to 10 mm. Would finer error bins and shorter move increments become necessary?
 5. Compare the trained policy with the hand-coded controller. A simple classical controller may remain superior on a task this constrained. Explain when larger state/action spaces could make learned policies more useful.
@@ -77,3 +77,13 @@ The default GitHub Actions benchmark performs 800 MuJoCo training episodes and c
 ## Technical reading
 
 Read the implementation in [`reinforcement.py`](../physical_ai_lab/reinforcement.py), the MuJoCo fixture [`rl_slider.xml`](../physical_ai_lab/models/rl_slider.xml), the CLI [`reinforcement_cli.py`](../physical_ai_lab/reinforcement_cli.py), and the numerical versus physics tests in `tests/test_reinforcement*.py`. For the next lab, see [Lab 08's planned scope](WHAT_NEXT.md): a robot foundation-model/VLA adapter that validates coordinate frames, action magnitudes and timestamps before any simulator execution.
+
+## Interactive policy comparison
+
+After training, select a start and goal within ±0.25 m and run the four-controller comparison. Each controller resets the same MuJoCo rail scene independently. The hold controller is the negative control for a separated start and goal. The trajectory plot is measured position versus simulated time, not rendered RGB. Select a controller and scrub the decision index to inspect the previous state, applied action, resulting state, reward and cumulative return. The action on row i produced the state on row i; row zero is the reset state with no action or reward.
+
+The policy observation is a scalar signed world-X error in metres; the Q-table has 46 × 3 entries. Each decision advances 14 physics steps; the response reports the actual timestep and decision period in seconds. The actuator target is clipped to ±0.35 m. Reset clears velocity, episode counter and success streak. The episode ends on success or 36 decisions. Compare success, final absolute error and cumulative reward; do not infer generalisation from a single rollout.
+
+**Predict:** with epsilon zero and an initially zero Q-table, will the learner visit all actions? Inspect visit counts rather than assuming zero exploration means no learning: negative updates can change greedy choices. **Quiz:** why can the classical controller outperform Q-learning? It already encodes the direction of the target error. Why are held-out seeds necessary? Training success alone does not measure performance on fresh starts and goals.
+
+Run `python -m pytest -q -rs tests/test_reinforcement.py tests/test_lab07_workshop.py`. Native tests require MuJoCo; a 503 response indicates simulator unavailability. Browser and native validation of this workshop remain pending; reward shaping and native RGB are not implemented in this draft.
