@@ -715,7 +715,7 @@ def lab06_replay(episode: dict):
 
 # Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
 # single-user teaching server keeps only the most recently trained policy.
-from .reinforcement import QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
+from .reinforcement import RailReach, QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
 
 _rl_policy: Optional[QPolicy] = None
 _rl_metrics: Optional[dict] = None
@@ -729,6 +729,8 @@ class RLTrainRequest(BaseModel):
     gamma: float = Field(.96, ge=0, le=1)
     epsilon_initial: float = Field(.9, ge=0, le=1)
     epsilon_floor: float = Field(.06, ge=0, le=1)
+    distance_weight: float = Field(1., ge=0, le=5)
+    success_bonus: float = Field(5., ge=0, le=20)
 
 
 class RLEvalRequest(BaseModel):
@@ -747,7 +749,8 @@ def lab07_train(request: RLTrainRequest):
     try:
         policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes,
                                       alpha=request.alpha, gamma=request.gamma,
-                                      epsilon_initial=request.epsilon_initial, epsilon_floor=request.epsilon_floor)
+                                      epsilon_initial=request.epsilon_initial, epsilon_floor=request.epsilon_floor,
+                                      distance_weight=request.distance_weight, success_bonus=request.success_bonus)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, OSError, RuntimeError) as exc:
@@ -760,7 +763,13 @@ def lab07_train(request: RLTrainRequest):
 def lab07_evaluate(request: RLEvalRequest):
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy before evaluation')
-    return rl_evaluate(_rl_policy, seed=request.seed, episodes=request.episodes)
+    policy, metrics = _rl_policy, _rl_metrics or {}
+    try:
+        return rl_evaluate(policy, seed=request.seed, episodes=request.episodes,
+                           env_factory=lambda: RailReach(distance_weight=metrics.get('distance_weight', 1.),
+                                                         success_bonus=metrics.get('success_bonus', 5.)))
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.get('/api/lab07/policy')
@@ -780,7 +789,9 @@ def lab07_rollouts(request: RLRolloutRequest):
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy first')
     try:
-        return rl_rollouts(_rl_policy, seed=request.seed, start_m=request.start_m, target_m=request.target_m)
+        metrics = _rl_metrics or {}
+        return rl_rollouts(_rl_policy, seed=request.seed, start_m=request.start_m, target_m=request.target_m,
+                           distance_weight=metrics.get('distance_weight', 1.), success_bonus=metrics.get('success_bonus', 5.))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, OSError, RuntimeError) as exc:
