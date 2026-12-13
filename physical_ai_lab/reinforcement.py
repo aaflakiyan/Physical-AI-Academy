@@ -34,6 +34,13 @@ def validate_qtable(table: np.ndarray) -> np.ndarray:
     return q
 
 
+def reward_value(error_m, action, success, *, distance_weight=1., success_bonus=5.):
+    """Reward shaping changes the objective, never the physical success criterion."""
+    if not (np.isfinite(error_m) and 0 <= distance_weight <= 5 and 0 <= success_bonus <= 20):
+        raise ValueError('Invalid reward parameters')
+    return float(-.03 - distance_weight * abs(error_m) - .01 * (action != 0) + success_bonus * success)
+
+
 class RailReach:
     """One-axis MuJoCo rail, a low-level position servo and discrete relative actions.
 
@@ -42,7 +49,10 @@ class RailReach:
     position (privileged ground truth, no camera). It does not command torques.
     """
 
-    def __init__(self):
+    def __init__(self, *, distance_weight=1., success_bonus=5.):
+        reward_value(0., 0, False, distance_weight=distance_weight, success_bonus=success_bonus)
+        self.distance_weight = distance_weight
+        self.success_bonus = success_bonus
         import mujoco
         self.mj = mujoco
         self.model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
@@ -112,9 +122,8 @@ class RailReach:
         self.success = self.on_target_count >= 2
         self.done = self.success or self.steps >= MAX_DECISIONS
         # Dense shaping makes tabular learning feasible on a small CPU lab.
-        reward = -0.03 - abs(state['error_m']) - (0.01 if action != 0 else 0.0)
-        if self.success:
-            reward += 5.0
+        reward = reward_value(state['error_m'], action, self.success,
+                              distance_weight=self.distance_weight, success_bonus=self.success_bonus)
         state['success'] = self.success
         state['done'] = self.done
         return state, float(reward), self.done
@@ -250,10 +259,14 @@ def evaluate(policy: QPolicy, *, seed: int = 42, episodes: int = 24,
             'max_decisions': MAX_DECISIONS, 'paired_baselines': out}
 
 
-def benchmark(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42, evaluation_episodes: int = 24, **training_options) -> tuple[QPolicy, dict]:
-    policy, info = train(episodes, seed, **training_options)
-    metrics = evaluate(policy, seed=seed, episodes=evaluation_episodes)
-    return policy, {**info, **metrics}
+def benchmark(episodes: int = TRAIN_EPISODES_DEFAULT, seed: int = 42, evaluation_episodes: int = 24,
+              *, distance_weight=1., success_bonus=5., **training_options) -> tuple[QPolicy, dict]:
+    reward_value(0., 0, False, distance_weight=distance_weight, success_bonus=success_bonus)
+    factory = lambda: RailReach(distance_weight=distance_weight, success_bonus=success_bonus)
+    policy, info = train(episodes, seed, env_factory=factory, **training_options)
+    metrics = evaluate(policy, seed=seed, episodes=evaluation_episodes, env_factory=factory)
+    return policy, {**info, **metrics, 'distance_weight': distance_weight, 'success_bonus': success_bonus,
+                    'reward_definition': f'-0.03 - {distance_weight}*abs(error_m) - 0.01*move + {success_bonus}*success'}
 
 
 def save_checkpoint(policy: QPolicy, path: Path) -> None:
@@ -262,14 +275,14 @@ def save_checkpoint(policy: QPolicy, path: Path) -> None:
 
 
 def compare_rollouts(policy: QPolicy, *, seed: int = 42, start_m: float = -.18,
-                     target_m: float = .18) -> dict:
+                     target_m: float = .18, distance_weight=1., success_bonus=5.) -> dict:
     """Paired real-physics traces; hold is an explicit negative control."""
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 1_000_000:
         raise ValueError('Invalid rollout seed')
     if not (np.isfinite(start_m) and np.isfinite(target_m) and
             abs(start_m) <= .25 and abs(target_m) <= .25):
         raise ValueError('Start and target must be finite and within ±0.25 m')
-    env = RailReach()
+    env = RailReach(distance_weight=distance_weight, success_bonus=success_bonus)
     traces = {}
     for mode in ('q_learning', 'untrained_random', 'proportional_controller', 'hold'):
         rng = np.random.default_rng(seed)
