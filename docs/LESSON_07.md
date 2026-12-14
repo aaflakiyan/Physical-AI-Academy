@@ -86,8 +86,12 @@ The policy observation is a scalar signed world-X error in metres; the Q-table h
 
 **Predict:** with epsilon zero and an initially zero Q-table, will the learner visit all actions? Inspect visit counts rather than assuming zero exploration means no learning: negative updates can change greedy choices. **Quiz:** why can the classical controller outperform Q-learning? It already encodes the direction of the target error. Why are held-out seeds necessary? Training success alone does not measure performance on fresh starts and goals.
 
-Run `python -m pytest -q -rs tests/test_reinforcement.py tests/test_lab07_workshop.py`. Native tests require MuJoCo; a 503 response indicates simulator unavailability. Browser and native validation of this workshop remain pending; reward shaping is implemented but unvalidated; native RGB remains outstanding.
+Run `python -m pytest -q -rs tests/test_reinforcement.py tests/test_lab07_workshop.py`. Native tests require MuJoCo; a 503 response indicates simulator unavailability. Browser and native validation of this workshop remain pending; reward shaping is implemented but unvalidated; native RGB replay is implemented but unvalidated.
 
 ### Reward shaping experiment
 
 The browser accepts distance weight 0–5 and success bonus 0–20. The default equation above uses weights 1 and 5. Predict the effect of setting both to zero: only the step and movement costs remain. Compare held-out physical success, not returns across different reward definitions. Training, evaluation and paired rollouts share the selected weights. For a fixed policy and seed, changing reward alone must not change the physics trajectory; the regression test checks this independently of learning.
+
+### Native decision view
+
+Select a controller and decision, then render its frame. The server resets the rail and reapplies the recorded action prefix before rendering the overview camera. The orange sphere is a visual goal annotation, not a physical obstacle. No recorded pose is injected. Rendering is optional; the measured traces work without OpenGL. Run the workshop tests with `MUJOCO_GL=osmesa ACADEMY_REAL_RENDER_TESTS=1` to require the native frame check. Browser and renderer execution remain pending.
