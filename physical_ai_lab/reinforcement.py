@@ -309,3 +309,35 @@ def compare_rollouts(policy: QPolicy, *, seed: int = 42, start_m: float = -.18,
     return {'physics_timestep_s': float(env.model.opt.timestep),
             'decision_period_s': float(env.model.opt.timestep) * INNER_STEPS,
             'start_m': start_m, 'target_m': target_m, 'seed': seed, 'traces': traces}
+
+
+def render_decision(*, start_m, target_m, actions):
+    """Replay bounded recorded actions, then render native RGB; no pose injection."""
+    from io import BytesIO
+    from PIL import Image
+    if not isinstance(actions, list) or len(actions) > MAX_DECISIONS:
+        raise ValueError('Invalid decision sequence length')
+    if any(type(a) is not int or a not in ACTION_VALUES for a in actions):
+        raise ValueError('Invalid replay action')
+    env = RailReach()
+    env.reset(start_m=start_m, target_m=target_m)
+    for action in actions:
+        if env.done:
+            raise ValueError('Action sequence extends past termination')
+        env.step(action)
+    renderer = env.mj.Renderer(env.model, height=360, width=640)
+    try:
+        renderer.update_scene(env.data, camera='overview')
+        # The goal is a visual annotation only, not a collision geom.
+        scene = renderer.scene
+        if scene.ngeom < scene.maxgeom:
+            env.mj.mjv_initGeom(scene.geoms[scene.ngeom], env.mj.mjtGeom.mjGEOM_SPHERE,
+                               np.array([.018, .018, .018]), np.array([target_m, 0., .17]),
+                               np.eye(3).ravel(), np.array([1., .35, .1, 1.], dtype=np.float32))
+            scene.ngeom += 1
+        rgb = renderer.render().copy()
+    finally:
+        renderer.close()
+    output = BytesIO()
+    Image.fromarray(rgb).save(output, format='JPEG', quality=85)
+    return output.getvalue()
