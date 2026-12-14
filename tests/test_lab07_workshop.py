@@ -69,3 +69,22 @@ def test_native_reward_changes_return_not_fixed_policy_physics():
             assert y["reward"] == pytest.approx(reward_value(
                 y["error_m"], y["action"], y["success"], distance_weight=0, success_bonus=2))
     assert a["traces"]["hold"]["return"] != pytest.approx(b["traces"]["hold"]["return"])
+
+
+def test_native_decision_frame():
+    import os
+    from io import BytesIO
+    from physical_ai_lab.reinforcement import render_decision
+    with pytest.raises(ValueError):
+        render_decision(start_m=0, target_m=.2, actions=[2])
+    if os.environ.get('MUJOCO_GL') != 'osmesa':
+        if os.environ.get('ACADEMY_REAL_RENDER_TESTS') == '1':
+            pytest.fail('OSMesa required')
+        pytest.skip('Native renderer requires OSMesa')
+    pytest.importorskip('mujoco')
+    from PIL import Image
+    a = np.asarray(Image.open(BytesIO(render_decision(start_m=-.18, target_m=.18, actions=[]))))
+    b = np.asarray(Image.open(BytesIO(render_decision(start_m=-.18, target_m=.18, actions=[1,1,1]))))
+    assert a.shape == b.shape == (360,640,3)
+    assert a.std() > 5
+    assert np.mean(np.abs(a.astype(float)-b.astype(float))) > .05
