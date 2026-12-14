@@ -715,7 +715,7 @@ def lab06_replay(episode: dict):
 
 # Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
 # single-user teaching server keeps only the most recently trained policy.
-from .reinforcement import RailReach, QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
+from .reinforcement import render_decision, RailReach, QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
 
 _rl_policy: Optional[QPolicy] = None
 _rl_metrics: Optional[dict] = None
@@ -796,6 +796,27 @@ def lab07_rollouts(request: RLRolloutRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, OSError, RuntimeError) as exc:
         raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+class RLFrameRequest(BaseModel):
+    start_m: float = Field(ge=-.25, le=.25)
+    target_m: float = Field(ge=-.25, le=.25)
+    actions: list[int] = Field(max_length=36)
+
+
+@app.post('/api/lab07/frame.jpg')
+async def lab07_frame(request: RLFrameRequest):
+    from functools import partial
+    try:
+        if _camera_executor is None:
+            raise RuntimeError('Camera worker unavailable')
+        jpg = await asyncio.get_running_loop().run_in_executor(
+            _camera_executor, partial(render_decision, **request.model_dump()))
+        return Response(jpg, media_type='image/jpeg', headers={'Cache-Control': 'no-store'})
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f'Native MuJoCo rendering unavailable: {exc}') from exc
 
 
 # Lab 08: provider-neutral action contracts. The web page never contacts
