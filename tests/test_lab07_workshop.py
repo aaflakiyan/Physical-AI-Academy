@@ -38,3 +38,34 @@ def test_native_rollout_contract_and_hold_negative_control():
             assert row["error_m"] == pytest.approx(.18-row["position_m"])
     assert not report["traces"]["hold"]["success"]
     assert all(row["action"] == 0 for row in report["traces"]["hold"]["rows"][1:])
+
+
+@pytest.mark.parametrize("weight,bonus", [(-1,5),(6,5),(1,-1),(1,21),(float("nan"),5)])
+def test_reward_bounds(weight, bonus):
+    from physical_ai_lab.reinforcement import reward_value
+    with pytest.raises(ValueError):
+        reward_value(.1, 1, False, distance_weight=weight, success_bonus=bonus)
+
+
+def test_reward_components():
+    from physical_ai_lab.reinforcement import reward_value
+    assert reward_value(-.2, 1, False) == pytest.approx(-.24)
+    assert reward_value(.2, 0, True, distance_weight=0, success_bonus=2) == pytest.approx(1.97)
+
+
+def test_native_reward_changes_return_not_fixed_policy_physics():
+    pytest.importorskip("mujoco")
+    from physical_ai_lab.reinforcement import reward_value
+    policy = QPolicy()
+    a = compare_rollouts(policy, seed=42)
+    b = compare_rollouts(policy, seed=42, distance_weight=0, success_bonus=2)
+    for mode in a["traces"]:
+        first, second = a["traces"][mode], b["traces"][mode]
+        assert first["success"] == second["success"]
+        assert len(first["rows"]) == len(second["rows"])
+        for x, y in zip(first["rows"][1:], second["rows"][1:]):
+            assert x["position_m"] == pytest.approx(y["position_m"])
+            assert x["action"] == y["action"]
+            assert y["reward"] == pytest.approx(reward_value(
+                y["error_m"], y["action"], y["success"], distance_weight=0, success_bonus=2))
+    assert a["traces"]["hold"]["return"] != pytest.approx(b["traces"]["hold"]["return"])
