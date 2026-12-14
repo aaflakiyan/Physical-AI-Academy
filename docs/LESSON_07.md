@@ -56,7 +56,7 @@ The exported checkpoint is a versioned JSON Q-table with action ordering, bin ed
 ## Experiments
 
 1. Train 50, 200 and 800 episodes. Measure **held-out** success rates and compare the learning curves, not only the final training score.
-2. In a separate source-level experiment, reduce reward for success and remove the distance penalty (reward controls are not yet exposed in the browser). Does the policy stop exploring or become slower?
+2. In the browser, reduce the success bonus and remove the distance penalty before retraining. Does the policy stop exploring or become slower?
 3. Set epsilon to zero **during learning**. Explain why Q-values remain poorly explored when all actions initially appear equally good.
 4. Change the target threshold from 32 mm to 10 mm. Would finer error bins and shorter move increments become necessary?
 5. Compare the trained policy with the hand-coded controller. A simple classical controller may remain superior on a task this constrained. Explain when larger state/action spaces could make learned policies more useful.
@@ -86,4 +86,8 @@ The policy observation is a scalar signed world-X error in metres; the Q-table h
 
 **Predict:** with epsilon zero and an initially zero Q-table, will the learner visit all actions? Inspect visit counts rather than assuming zero exploration means no learning: negative updates can change greedy choices. **Quiz:** why can the classical controller outperform Q-learning? It already encodes the direction of the target error. Why are held-out seeds necessary? Training success alone does not measure performance on fresh starts and goals.
 
-Run `python -m pytest -q -rs tests/test_reinforcement.py tests/test_lab07_workshop.py`. Native tests require MuJoCo; a 503 response indicates simulator unavailability. Browser and native validation of this workshop remain pending; reward shaping and native RGB are not implemented in this draft.
+Run `python -m pytest -q -rs tests/test_reinforcement.py tests/test_lab07_workshop.py`. Native tests require MuJoCo; a 503 response indicates simulator unavailability. Browser and native validation of this workshop remain pending; reward shaping is implemented but unvalidated; native RGB remains outstanding.
+
+### Reward shaping experiment
+
+The browser accepts distance weight 0–5 and success bonus 0–20. The default equation above uses weights 1 and 5. Predict the effect of setting both to zero: only the step and movement costs remain. Compare held-out physical success, not returns across different reward definitions. Training, evaluation and paired rollouts share the selected weights. For a fixed policy and seed, changing reward alone must not change the physics trajectory; the regression test checks this independently of learning.
