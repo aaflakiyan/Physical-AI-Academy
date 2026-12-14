@@ -9,7 +9,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
@@ -801,7 +801,7 @@ def lab07_rollouts(request: RLRolloutRequest):
 class RLFrameRequest(BaseModel):
     start_m: float = Field(ge=-.25, le=.25)
     target_m: float = Field(ge=-.25, le=.25)
-    actions: list[int] = Field(max_length=36)
+    actions: list[StrictInt] = Field(max_length=36)
 
 
 @app.post('/api/lab07/frame.jpg')
