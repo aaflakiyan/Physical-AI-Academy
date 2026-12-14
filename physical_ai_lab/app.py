@@ -9,7 +9,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
@@ -715,7 +715,7 @@ def lab06_replay(episode: dict):
 
 # Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
 # single-user teaching server keeps only the most recently trained policy.
-from .reinforcement import QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate
+from .reinforcement import render_decision, RailReach, QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
 
 _rl_policy: Optional[QPolicy] = None
 _rl_metrics: Optional[dict] = None
@@ -725,6 +725,12 @@ class RLTrainRequest(BaseModel):
     episodes: int = Field(300, ge=20, le=1200)
     seed: int = Field(42, ge=0, le=1000000)
     evaluation_episodes: int = Field(12, ge=4, le=40)
+    alpha: float = Field(.30, gt=0, le=1)
+    gamma: float = Field(.96, ge=0, le=1)
+    epsilon_initial: float = Field(.9, ge=0, le=1)
+    epsilon_floor: float = Field(.06, ge=0, le=1)
+    distance_weight: float = Field(1., ge=0, le=5)
+    success_bonus: float = Field(5., ge=0, le=20)
 
 
 class RLEvalRequest(BaseModel):
@@ -741,7 +747,12 @@ def lab07_index():
 def lab07_train(request: RLTrainRequest):
     global _rl_policy, _rl_metrics
     try:
-        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes)
+        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes,
+                                      alpha=request.alpha, gamma=request.gamma,
+                                      epsilon_initial=request.epsilon_initial, epsilon_floor=request.epsilon_floor,
+                                      distance_weight=request.distance_weight, success_bonus=request.success_bonus)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, OSError, RuntimeError) as exc:
         raise HTTPException(status_code=503, detail=f'MuJoCo training unavailable: {exc}') from exc
     _rl_policy, _rl_metrics = policy, result
@@ -752,7 +763,13 @@ def lab07_train(request: RLTrainRequest):
 def lab07_evaluate(request: RLEvalRequest):
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy before evaluation')
-    return rl_evaluate(_rl_policy, seed=request.seed, episodes=request.episodes)
+    policy, metrics = _rl_policy, _rl_metrics or {}
+    try:
+        return rl_evaluate(policy, seed=request.seed, episodes=request.episodes,
+                           env_factory=lambda: RailReach(distance_weight=metrics.get('distance_weight', 1.),
+                                                         success_bonus=metrics.get('success_bonus', 5.)))
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.get('/api/lab07/policy')
@@ -760,6 +777,47 @@ def lab07_policy():
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy first')
     return _rl_policy.to_dict()
+
+class RLRolloutRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=1000000)
+    start_m: float = Field(-.18, ge=-.25, le=.25)
+    target_m: float = Field(.18, ge=-.25, le=.25)
+
+
+@app.post('/api/lab07/rollouts')
+def lab07_rollouts(request: RLRolloutRequest):
+    if _rl_policy is None:
+        raise HTTPException(status_code=409, detail='Train a policy first')
+    try:
+        metrics = _rl_metrics or {}
+        return rl_rollouts(_rl_policy, seed=request.seed, start_m=request.start_m, target_m=request.target_m,
+                           distance_weight=metrics.get('distance_weight', 1.), success_bonus=metrics.get('success_bonus', 5.))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+class RLFrameRequest(BaseModel):
+    start_m: float = Field(ge=-.25, le=.25)
+    target_m: float = Field(ge=-.25, le=.25)
+    actions: list[StrictInt] = Field(max_length=36)
+
+
+@app.post('/api/lab07/frame.jpg')
+async def lab07_frame(request: RLFrameRequest):
+    from functools import partial
+    try:
+        if _camera_executor is None:
+            raise RuntimeError('Camera worker unavailable')
+        jpg = await asyncio.get_running_loop().run_in_executor(
+            _camera_executor, partial(render_decision, **request.model_dump()))
+        return Response(jpg, media_type='image/jpeg', headers={'Cache-Control': 'no-store'})
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f'Native MuJoCo rendering unavailable: {exc}') from exc
+
 
 # Lab 08: provider-neutral action contracts. The web page never contacts
 # arbitrary policy/model servers; real model gateways are opt-in CLI only.
