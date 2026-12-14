@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 let policy = null, rollouts = null, evaluationSeed = null;
 const buttons = [el('train'), el('test'), el('download'), el('roll')];
-function busy(value) { buttons.forEach(b => { b.disabled = value; }); if (!value) { el('test').disabled = !policy; el('download').disabled = !policy; el('roll').disabled = !policy; } }
+function busy(value) { buttons.forEach(b => { b.disabled = value; }); if (!value) { el('test').disabled = !policy; el('download').disabled = !policy; el('roll').disabled = !policy; el('frame').disabled = !rollouts; } }
 async function post(url, payload) {
   const response = await fetch(url, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)});
   const data = await response.json();
@@ -32,7 +32,7 @@ function drawCurve(points) {
 function params(){return {episodes:Number(el('episodes').value),seed:Number(el('seed').value),evaluation_episodes:Number(el('evalCount').value),alpha:Number(el('alpha').value),gamma:Number(el('gamma').value),epsilon_initial:Number(el('eps').value),epsilon_floor:Number(el('floor').value),distance_weight:Number(el('distanceWeight').value),success_bonus:Number(el('successBonus').value)};}
 el('train').addEventListener('click',async()=>{
   busy(true);el('status').textContent='Training MuJoCo policy and evaluating held-out episodes…';
-  try{const data=await post('/api/lab07/train',params());policy=null;rollouts=null;el('trajectory').replaceChildren();el('rollResults').replaceChildren();el('decision').disabled=true;el('transition').textContent='Run a new rollout.';const response=await fetch('/api/lab07/policy');if(!response.ok)throw Error('Could not retrieve trained policy');policy=await response.json();evaluationSeed=data.evaluation_seed;el('rewardContract').textContent='Active reward: '+data.reward_definition+'. Retrain to change it; evaluation uses the trained configuration.';showQ(data);showResults(data);drawCurve(data.learning_curve);el('status').textContent=`Trained for ${data.training_episodes} episodes. Results below use ${data.held_out_episode_count} unseen starting states and goals.`;}
+  try{const data=await post('/api/lab07/train',params());policy=null;rollouts=null;clearFrame();el('trajectory').replaceChildren();el('rollResults').replaceChildren();el('decision').disabled=true;el('transition').textContent='Run a new rollout.';const response=await fetch('/api/lab07/policy');if(!response.ok)throw Error('Could not retrieve trained policy');policy=await response.json();evaluationSeed=data.evaluation_seed;el('rewardContract').textContent='Active reward: '+data.reward_definition+'. Retrain to change it; evaluation uses the trained configuration.';showQ(data);showResults(data);drawCurve(data.learning_curve);el('status').textContent=`Trained for ${data.training_episodes} episodes. Results below use ${data.held_out_episode_count} unseen starting states and goals.`;}
   catch(e){el('status').textContent=`Training failed: ${e.message}`;}finally{busy(false);}
 });
 el('test').addEventListener('click',async()=>{
@@ -73,7 +73,10 @@ function drawRollouts(){
  const row=rollouts.traces[el('mode').value].rows[Number(el('decision').value)];
  add('circle',{cx:x(row.time_s),cy:y(row.position_m),r:5,fill:'#111'});
 }
+let frameUrl=null;
+function clearFrame(){if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=null;el('nativeFrame').hidden=true;el('nativeFrame').removeAttribute('src');el('frameStatus').textContent='Render the selected decision.';}
 function inspectDecision(reset=false){
+ clearFrame();
  if(!rollouts)return;
  const rows=rollouts.traces[el('mode').value].rows;
  el('decision').max=rows.length-1;if(reset)el('decision').value=0;
@@ -92,4 +95,23 @@ el('roll').onclick=async()=>{
  el('decision').disabled=false;inspectDecision(true);
  el('rollStatus').textContent='Measured physics traces; decision period '+rollouts.decision_period_s.toFixed(4)+' s.';
  }catch(e){el('rollStatus').textContent=e.message;}finally{busy(false);}
+};
+
+el('frame').onclick=async()=>{
+ if(!rollouts)return;
+ const rows=rollouts.traces[el('mode').value].rows;
+ const index=Number(el('decision').value);
+ const snapshot=rollouts;
+ const mode=el('mode').value;
+ clearFrame();el('frame').disabled=true;
+ el('frameStatus').textContent='Recomputing recorded actions…';
+ try{
+  const response=await fetch('/api/lab07/frame.jpg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start_m:snapshot.start_m,target_m:snapshot.target_m,actions:rows.slice(1,index+1).map(r=>r.action)})});
+  if(!response.ok){const error=await response.json();throw Error(JSON.stringify(error.detail));}
+  const blob=await response.blob();
+  if(blob.type!=='image/jpeg')throw Error('Expected native JPEG');
+  if(rollouts!==snapshot||el('mode').value!==mode||Number(el('decision').value)!==index)return;
+  frameUrl=URL.createObjectURL(blob);el('nativeFrame').src=frameUrl;el('nativeFrame').hidden=false;
+  el('frameStatus').textContent='Native replay at '+rows[index].time_s.toFixed(3)+' s; orange marker is a visual goal annotation.';
+ }catch(e){el('frameStatus').textContent=e.message;}finally{el('frame').disabled=!rollouts;}
 };
