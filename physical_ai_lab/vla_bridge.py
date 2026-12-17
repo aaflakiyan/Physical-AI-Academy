@@ -225,3 +225,51 @@ def external_rollout(*, endpoint: str, seed: int = 42, steps: int = MAX_DECISION
     return dict(source=endpoint, model_unverified=True,
                 success=bool(state['success']), final_error_m=float(abs(state['error_m'])),
                 decision_steps=int(state['decision_steps']), trace=trace)
+
+
+def chunk_experiment(*, seed: int = 42, horizon: int = 4,
+                     steps: int = 40, start_m: float = -0.2,
+                     target_m: float = 0.2) -> dict:
+    """Paired real-physics experiment: fresh feedback versus repeated commands.
+
+    The chunk provider is a scripted fixture, not a learned model. Each run
+    starts from the same state and has the same decision budget.
+    """
+    if type(horizon) is not int or not 1 <= horizon <= MAX_CHUNK:
+        raise ValueError("horizon must be an integer from 1 to 4")
+    if type(steps) is not int or not 1 <= steps <= MAX_DECISIONS:
+        raise ValueError("invalid decision budget")
+    if type(seed) is not int or not 0 <= seed <= 2**48:
+        raise ValueError("invalid seed")
+    start_m = _real(start_m, "start_m")
+    target_m = _real(target_m, "target_m")
+    runs = {}
+    for mode, length in (("feedback", 1), ("chunked", horizon), ("hold", 1)):
+        env = RailReach()
+        state = env.reset(seed=seed, start_m=start_m, target_m=target_m)
+        initial = dict(state)
+        trace = []
+        calls = 0
+        while len(trace) < steps and not env.done:
+            obs = observation(state, control_period_s=control_period(env))
+            proposal = hold_policy(obs) if mode == "hold" else reference_policy(obs)
+            candidate = action_chunk(
+                obs, proposal["actions"] * min(length, steps - len(trace)),
+                provider=proposal["provider"],
+            )
+            calls += 1
+            result = execute(env, obs, candidate)
+            if not result["executed"]:
+                break
+            for row in result["trace"]:
+                trace.append(dict(row, prediction_time_s=obs["time_s"],
+                                  prediction_index=calls))
+            state = result["state"]
+        runs[mode] = dict(initial=initial, trace=trace, policy_calls=calls,
+                          executed_decisions=len(trace),
+                          final_error_m=abs(float(state["error_m"])),
+                          success=bool(state["success"]),
+                          simulated_duration_s=float(state["time_s"] - initial["time_s"]))
+    return dict(provenance="scripted policies; real MuJoCo physics",
+                trained_vla=False, seed=seed, horizon=horizon,
+                decision_budget=steps, runs=runs)
