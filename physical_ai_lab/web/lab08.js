@@ -24,3 +24,17 @@ el('run').addEventListener('click',async()=>{const b=el('run'),out=el('physicsRe
  const r=await post('/api/lab08/demo',{mode:el('mode').value,seed:42,start_m:-0.20,target_m:0.20});draw(r.trace);
  out.className='result '+(r.success?'pass':'fail');out.textContent=`${r.mode} · ${r.success?'Reached target':'Did not reach target'} · final error ${(r.final_error_m*1000).toFixed(1)} mm after ${r.decision_steps} decisions. Scripted policy, not a VLA.`;
  }catch(e){out.className='result fail';out.textContent=`Unable to execute simulation: ${e.message}`;}finally{b.disabled=false;}});
+
+el('chunkRun').addEventListener('click',async()=>{
+ const button=el('chunkRun'),status=el('chunkStatus');
+ button.disabled=true;status.className='result';status.textContent='Running paired MuJoCo experiments…';
+ el('chunkMetrics').textContent='';el('chunkTrace').textContent='';
+ try{
+  const start=el('chunkStart'),goal=el('chunkGoal');
+  if(!start.value||!goal.value||!start.checkValidity()||!goal.checkValidity())throw Error('Enter start and goal between −0.25 and +0.25 m.');
+  const r=await post('/api/lab08/chunks',{horizon:Number(el('chunkHorizon').value),start_m:Number(start.value),target_m:Number(goal.value),steps:20,seed:42});
+  el('chunkMetrics').textContent=Object.entries(r.runs).map(([mode,v])=>mode+': '+(v.success?'success':'not reached')+' | error '+(v.final_error_m*1000).toFixed(1)+' mm | policy calls '+v.policy_calls+' | decisions '+v.executed_decisions+' | simulated seconds '+v.simulated_duration_s.toFixed(3)).join('\n');
+  el('chunkTrace').textContent=JSON.stringify(r,null,2);
+  status.textContent='Measured results returned by MuJoCo. Compare policy calls and final error; fewer calls alone do not establish better control.';
+ }catch(e){status.className='result fail';status.textContent=e.message;}finally{button.disabled=false;}
+});
