@@ -782,6 +782,24 @@ class VLAContractRequest(BaseModel):
     obs_time_s: float = Field(0, ge=0, le=10000)
     period_s: float = Field(0.07, gt=0, le=0.99)
 
+from .vla_bridge import chunk_experiment as vla_chunk_experiment
+
+class VLAChunkRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=1_000_000, strict=True)
+    horizon: int = Field(4, ge=1, le=4, strict=True)
+    steps: int = Field(20, ge=1, le=40, strict=True)
+    start_m: float = Field(-0.2, ge=-0.25, le=0.25)
+    target_m: float = Field(0.2, ge=-0.25, le=0.25)
+
+@app.post('/api/lab08/chunks')
+def lab08_chunks(req: VLAChunkRequest):
+    try:
+        return vla_chunk_experiment(**req.model_dump())
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
 @app.get('/lab08')
 def lab08_index():
     return FileResponse(WEB / 'lab08.html')
