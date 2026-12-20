@@ -56,3 +56,6 @@ The sample above is an illustrative schema example, **not genuine headset data**
 Add a real OpenXR capture app that exports **time-synchronised poses**, define headset-to-robot extrinsics, distinguish head pose from hand/controller pose, and verify hand/joystick handedness. Then test measured end-to-end delay, jitter, clutch continuity, reach limits, singularities, and operator stop responsiveness. Stereo feedback and haptic force return must be implemented and measured separately.
 
 **Boundary:** this lab has validated pose schemas and a simulator retargeting bridge. It does not contain a live headset session, native VR rendering, or force feedback.
+
+
+**Optional laboratory hardware studio (in development):** [dual UR16e, two Phantom Touch devices, Pimax VR and ROS 2](HARDWARE_STUDIO.md). Read-only pose capture and offline planar replay are the first implementation; dual-arm physics, live XR and physical commissioning remain separate pending gates.

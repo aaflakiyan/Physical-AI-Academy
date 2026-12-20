@@ -154,3 +154,6 @@ The direct Python route also needs a working host OpenGL/OSMesa context for MuJo
 </details>
 
 **Scope:** the default Lab 01 image is rendered by MuJoCo itself (verified Menagerie visual meshes when installed, otherwise MuJoCo collision shapes). The teaching controller, kinematically moved inspection object and optional schematic fallback are not a manufacturer's safety-tested physical robot controller, object detector or CAD model. Later labs clearly distinguish synthetic observations, recorded trajectories, trained models and real-world results. A successful complete Docker/CI test is still required before claiming cross-platform validation.
+
+
+**Optional laboratory hardware studio (in development):** [dual UR16e, two Phantom Touch devices, Pimax VR and ROS 2](docs/HARDWARE_STUDIO.md). Read-only pose capture and offline planar replay are the first implementation; dual-arm physics, live XR and physical commissioning remain separate pending gates.
