@@ -68,3 +68,7 @@ Before enabling real motion, confirm the robot controller/software versions, dri
 - [OpenXR specification](https://registry.khronos.org/OpenXR/)
 
 Simulation release acceptance and physical commissioning must be reported separately. This patch does not satisfy the dual-arm, haptic force or live VR acceptance gates.
+
+## Verification record — 20 December 2026
+
+The exact GitHub blobs for `physical_ai_lab/hardware_capture.py` (`2684b5202bef8b1dc67b41193405f04b29fc0d12`) and `tests/test_hardware_capture.py` (`7e90313067d29a772648a6874f5edd1745e06e18`) were copied to an isolated local Python runtime and checked with `git hash-object`. `python -m pytest -q tests/test_hardware_capture.py`: **5 passed in 0.12 s**. This verifies the pure Python capture and mapping contract only. MuJoCo, ROS 2/rclpy and Docker were not installed; native simulation, ROS transport, hardware, browser and force-feedback tests were not executed. The next step is simulation and mock-transport verification, not physical actuation.
