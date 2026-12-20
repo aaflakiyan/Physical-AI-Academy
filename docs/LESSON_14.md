@@ -47,3 +47,6 @@ Use Lab 13's grounded planner to select the *goal*, but let the human retain the
 - [ROS 2](https://docs.ros.org/en/rolling/) for transport and robot interfaces
 
 Next: integrate a specific device by recording its original sample timestamps and coordinate frames, then test measured latency, drift, operator clutching and safe stop behaviour. Never assume that Cartesian teleop on a planar fixture proves a 6-DOF haptic system.
+
+
+**Optional laboratory hardware studio (in development):** [dual UR16e, two Phantom Touch devices, Pimax VR and ROS 2](HARDWARE_STUDIO.md). Read-only pose capture and offline planar replay are the first implementation; dual-arm physics, live XR and physical commissioning remain separate pending gates.
