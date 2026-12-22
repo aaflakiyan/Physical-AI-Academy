@@ -33,3 +33,32 @@ You must use a checkpoint with a supported robot embodiment, matching camera vie
 Read the official references: [SmolVLA](https://huggingface.co/docs/lerobot/smolvla), [OpenVLA](https://github.com/openvla/openvla) and [openpi](https://github.com/Physical-Intelligence/openpi).
 
 **Checkpoint exercise:** explain why a valid HTTP JSON response is not evidence that a pretrained VLA controls a physical manipulator. Show one rejected wrong-unit command and an actual MuJoCo held-out evaluation report.
+
+
+## Paired transport workshop
+
+Allow 20–40 minutes after Labs 07–08; CPU only, no external service.
+Run one training job and compare four modes on the same held-out seeds:
+
+```bash
+physical-ai-learned --transport paired --train-episodes 200 --episodes 4 --out results/lab09-paired.json
+pytest -q tests/test_learned_adapter.py
+```
+
+Predict whether HTTP changes the action sequence, and whether a zero-action
+policy can reach the target. Inspect `comparisons` for success rate, final
+absolute error in metres, mean and 95th percentile policy-call latency in ms,
+and per-decision observations and actions. The reference is a hand-written
+controller; hold is the negative control. Each run resets a fresh MuJoCo
+carriage. Direct and HTTP use the same checkpoint. Trace equality is the
+transport correctness criterion; latency is wall-clock time around the policy
+call, not simulated time or full robot-loop latency. No performance result is
+assumed before running. If HTTP fails, check local loopback access; do not
+substitute direct execution and label it HTTP.
+
+Quiz: Why does equal action output not imply equal latency? Why must a
+seven-dimensional arm checkpoint be rejected by this one-dimensional gateway?
+
+Implementation source: [learned adapter](../physical_ai_lab/learned_adapter.py),
+[CLI](../physical_ai_lab/learned_cli.py). Paired mode is a draft pending native
+physics and browser acceptance.
