@@ -820,8 +820,36 @@ def learn_index():
 
 @app.get('/lab09')
 def lab09_index():
-    """Read-only guide: train/infer via CLI, not a public model-download API."""
+    """Local CPU workshop; no external model downloads."""
     return FileResponse(WEB / 'lab09.html')
+
+
+from threading import Lock
+from .learned_adapter import paired_benchmark
+
+_lab09_lock = Lock()
+
+
+class Lab09Request(BaseModel):
+    seed: int = Field(42, strict=True, ge=0, le=1000000)
+    episodes: int = Field(2, strict=True, ge=1, le=4)
+    training_episodes: int = Field(100, strict=True, ge=1, le=200)
+
+
+@app.post('/api/lab09/compare')
+def lab09_compare(req: Lab09Request):
+    if not _lab09_lock.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail='Lab 09 experiment already running')
+    try:
+        _, result = paired_benchmark(seed=req.seed, episodes=req.episodes,
+                                     training_episodes=req.training_episodes)
+        return result
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'Local physics or policy transport unavailable: {exc}') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        _lab09_lock.release()
 
 # Lab 10's guide is read-only; the physics evaluation is deliberately CLI-only
 # to avoid unauthenticated requests triggering heavyweight model downloads.
