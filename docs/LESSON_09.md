@@ -62,3 +62,7 @@ seven-dimensional arm checkpoint be rejected by this one-dimensional gateway?
 Implementation source: [learned adapter](../physical_ai_lab/learned_adapter.py),
 [CLI](../physical_ai_lab/learned_cli.py). Paired mode is a draft pending native
 physics and browser acceptance.
+
+## Browser experiment
+
+Start the local Academy server with `uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000` and open http://127.0.0.1:8000/lab09. Choose 1–200 training episodes, 1–4 held-out episodes and a seed. Run the comparison, select an episode, inspect measured rail position versus simulation time and download the full JSON report. The trajectory plot is schematic, not rendered RGB. Compare the hold control with the learned and analytical controllers. The browser never downloads model weights or accepts arbitrary inference URLs. A second simultaneous request is rejected. Run `pytest -q tests/test_lab09_web.py` for endpoint checks. Browser and native physics acceptance remain pending until executed.
