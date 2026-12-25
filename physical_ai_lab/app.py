@@ -690,9 +690,26 @@ def lab05_step(args: Step):
     return grasp_lab().step(args.steps)
 
 
+class GraspComparison(GraspReset):
+    friction: float = Field(0.8, ge=0, le=3)
+    closure_m: float = Field(0.052, ge=0, le=0.057)
+
+
 @app.post('/api/lab05/protocol')
 def lab05_protocol(cfg: GraspReset):
     return run_protocol(object_x=cfg.object_x)
+
+
+@app.post('/api/lab05/compare')
+def lab05_compare(cfg: GraspComparison):
+    try:
+        return {name: run_protocol(object_x=cfg.object_x, **params)
+                for name, params in (
+                    ('nominal', {}),
+                    ('selected', {'friction': cfg.friction, 'closure_m': cfg.closure_m}),
+                    ('open_jaws', {'friction': cfg.friction, 'close': False}))}
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.get('/lab06')
