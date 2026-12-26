@@ -45,8 +45,8 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         source = client.get("/api/ur10e/01/controller.py")
         assert source.status_code == 200
         real = (Path(__file__).resolve().parents[1] /
-                "physical_ai_lab" / "ur10e_engine.py").read_text(encoding="utf-8")
-        assert source.text == real
+                "physical_ai_lab" / "ur10e_engine.py").read_bytes()
+        assert source.content == real
         for method in ("__init__", "_place_target", "_jacobian", "_dls",
                        "_command", "step", "snapshot"):
             assert "def " + method + "(" in source.text

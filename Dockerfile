@@ -21,6 +21,7 @@ COPY pyproject.toml README.md ./
 COPY physical_ai_lab ./physical_ai_lab
 COPY docs ./docs
 COPY tests ./tests
+COPY .github/workflows ./.github/workflows
 
 # Separate build steps make the *actual* failing command visible in Docker
 # output; avoid one long chained RUN whose exit code is hard to diagnose.

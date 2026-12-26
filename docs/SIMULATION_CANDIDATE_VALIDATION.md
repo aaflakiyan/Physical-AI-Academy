@@ -21,7 +21,7 @@ python scripts/check_lab09_browser.py
 python scripts/check_advanced_browser.py
 ```
 
-- Editable installation: succeeded. Full regression: **376 passed, 0 skipped, 0 failed**, 3 dependency deprecation warnings. All CLI commands from the core workflow's `test` job were executed locally and exited 0, including strict assessment/passport. The external VLA command was a preview only, not model inference.
+- Editable installation: succeeded. Full regression: **377 passed, 0 skipped, 0 failed**, 3 dependency deprecation warnings. All CLI commands from the core workflow's `test` job were executed locally and exited 0, including strict assessment/passport. The external VLA command was a preview only, not model inference.
 - Actual Chromium browser acceptance: Labs 01–15 and capstone. Each smoke script asserts UI and API output and checks page errors. No mock responses. Studio headless startup and stepping passed, but its separate WebGL view was not checked in-browser.
 - Strict native rendering included Lab 01 RGB, Lab 02 camera (actual RGB and greyscale/invalid-plane negative controls), Lab 03 view, Lab 06 replay frame, Lab 07 decision frame, and archived camera transfer. Lab 10 separately captured a real 256×256 PNG with EGL. The archived conveyor probe parked the gripper away from the observed infeed (20 detections/25 frames, 8.10 mm mean absolute x error).
 
@@ -45,3 +45,7 @@ python scripts/check_advanced_browser.py
 | Capstone | One persistent state, 40/120/90 decision phases, recovery final error 0.776 mm | No hardware or LLM claim |
 
 The UR10e terminal errors are finite smoke results, not cross-task performance claims. The Lab 02 result is a calibrated scene-specific point, not a pretrained detector. Actual physical commissioning, simultaneous dual-UR16e simulation, live ROS 2/Touch/Pimax adapters, and pretrained VLA/reasoner/world-action checkpoint evaluation remain open; see [hardware studio](HARDWARE_STUDIO.md). No physical actuation or force publication is authorised by these tests.
+
+## Cross-platform CI follow-up
+
+The first combined CI run (51904929043) passed Linux full core and real RGB/browser workshops, plus Python 3.14 physics/Studio startup on Windows, macOS and Linux. The Windows full test matrix exposed newline normalisation and default-code-page assumptions in two tests: verify the exact served bytes and decode text as UTF-8. The Docker smoke attempted Studio without its optional dependency, so the smoke now builds with INSTALL_STUDIO=1 while the ordinary image remains Studio-free by default. The Docker image also includes workflow definitions required by the documented full test command. The corrective CI run is independent; a release-wide pass is not yet claimed.

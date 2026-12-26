@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build Academy container
-        run: docker build -t physical-ai-academy:ci .
+        run: docker build --build-arg INSTALL_STUDIO=1 -t physical-ai-academy:ci .
       - name: Test container physics and official 3D viewer startup
         run: |
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.doctor --json
