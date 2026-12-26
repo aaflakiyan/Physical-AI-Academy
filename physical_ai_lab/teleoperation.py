@@ -18,7 +18,7 @@ def validate_command(c,last_timestamp=-1):
     if c["schema"]!=SCHEMA or type(c["deadman"]) is not bool or type(c["clutch"]) is not bool:
         raise ValueError("Invalid teleop flags")
     t=c["time_s"]; v=c["velocity_xy_m_s"]
-    if type(t) not in (float,int) or not math.isfinite(t) or t<=last_timestamp:
+    if type(t) not in (float,int) or not math.isfinite(t) or t<0 or t<=last_timestamp:
         raise ValueError("Non-monotonic teleop time")
     if not isinstance(v,list) or len(v)!=2 or any(type(x) not in (float,int) or not math.isfinite(x) for x in v):
         raise ValueError("Invalid teleoperation velocity vector")
@@ -41,7 +41,10 @@ def replay(commands,*,max_age_s=.12):
     # All commands are validated BEFORE executing any action.
     last=-1
     for c in commands:
-        validate_command(c,last);last=c["time_s"]
+        validate_command(c,last)
+        if last >= 0 and c["time_s"]-last > max_age_s+1e-9:
+            raise ValueError("Stale/disconnected operator stream: sample gap exceeds freshness threshold")
+        last=c["time_s"]
     env=CameraReaching(render=False)
     trace=[]
     try:
@@ -67,7 +70,8 @@ def replay(commands,*,max_age_s=.12):
         return {"lab":"14","method":"bounded_cartesian_velocity_damped_Jacobian",
                 "robot":"academy_planar_2dof_v1","input_origin":"fixture_or_user_supplied_teleop_trace",
                 "external_haptic_device_verified":False,"real_robot_verified":False,
-                "rate_hz":20,"deadman_and_clutch_enforced":True,
+                "rate_hz":20,"replay_timing":"one 50 ms physics interval per sample, no wall-clock watchdog",
+                "max_input_gap_s":max_age_s,"deadman_and_clutch_enforced":True,
                 "trace":trace,"final_error_m":state["error_m"],
                 "note":"Cartesian teleop in MuJoCo, not a force-reflecting haptic or remote VR session"}
     finally:env.close()

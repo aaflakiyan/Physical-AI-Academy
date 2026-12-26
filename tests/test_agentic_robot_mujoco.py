@@ -15,3 +15,9 @@ def test_ungrounded_instruction_never_actuates():
     p["target_xy_m"]=[.3,.2]
     r=run_episode(proposal_override=p)
     assert not r["execution_authorised"] and not r["trace"]
+
+
+def test_goal_substitution_rejected():
+    p=fixture_proposal({'target_xy_m':[.45,.35]},'inspect_target')
+    r=run_episode(goal='stop',proposal_override=p)
+    assert not r['execution_authorised'] and not r['trace'] and not r['success']

@@ -18,3 +18,13 @@ def test_rejection_does_not_advance_physics():
         with pytest.raises(EmbodimentError):env.step(invalid)
         assert env.observe()['time_s']==state['time_s']
     finally:env.close()
+
+
+def test_paired_hold_and_wrong_unit():
+    from physical_ai_lab.embodiment import compare_embodiment
+    r = compare_embodiment()
+    assert r['comparisons']['reference']['success']
+    assert not r['comparisons']['hold']['success']
+    assert r['wrong_unit']['state_unchanged'] and r['wrong_unit']['rejected']
+    assert r['comparisons']['reference']['trace'][0] == r['comparisons']['hold']['trace'][0]
+    assert not r['pretrained_vla_verified']

@@ -851,11 +851,27 @@ def lab09_compare(req: Lab09Request):
     finally:
         _lab09_lock.release()
 
-# Lab 10's guide is read-only; the physics evaluation is deliberately CLI-only
-# to avoid unauthenticated requests triggering heavyweight model downloads.
+# Lab 10 core comparison runs bounded CPU physics; model downloads stay CLI-only.
 @app.get('/lab10')
 def lab10_index():
     return FileResponse(WEB / 'lab10.html')
+
+
+from .embodiment import compare_embodiment
+
+class Lab10Request(BaseModel):
+    x: float = Field(.45, strict=True, ge=-.69, le=.69)
+    y: float = Field(.35, strict=True, ge=-.69, le=.69)
+    steps: int = Field(120, strict=True, ge=1, le=300)
+
+@app.post('/api/lab10/compare')
+def lab10_compare(req: Lab10Request):
+    try:
+        return compare_embodiment(steps=req.steps, target=(req.x, req.y))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 # The practice page is entirely static and does not instantiate MuJoCo.
@@ -999,29 +1015,52 @@ def roadmap_page():
 # Refocused Physical AI labs (agentic models, teleoperation and XR retargeting).
 from .agentic_robot import run_episode as run_agentic
 from .teleoperation import replay as replay_teleop, fixture_commands
+from .xr_bridge import xr_fixture
 from .xr_bridge import evaluate as evaluate_xr
 
 class AgenticRequest(BaseModel):
     goal: str = Field("reach_target",pattern="^(reach_target|inspect_target|stop)$")
+    wrong_target: StrictBool = False
 
 @app.post("/api/agentic/run")
 def api_agentic_run(payload:AgenticRequest):
     try:
+        if payload.wrong_target:
+            if payload.goal == "stop":
+                raise ValueError("Wrong target trial requires a movement goal")
+            override = {"schema":"academy.agent_proposal.v1", "goal":payload.goal,
+                        "reason":"Deliberate wrong target negative control", "target_xy_m":[.3,.2]}
+            return run_agentic(goal=payload.goal,proposal_override=override,steps=120)
         return run_agentic(goal=payload.goal,source="fixture",steps=120)
     except (ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
+class TeleopRequest(BaseModel):
+    scenario: str = Field("standard", pattern="^(standard|deadman_off|stale)$")
+
 @app.post("/api/teleop/run")
-def api_teleop_run():
+def api_teleop_run(config: TeleopRequest = TeleopRequest()):
     try:
-        return replay_teleop(fixture_commands())
+        commands = fixture_commands()
+        if config.scenario == "deadman_off":
+            commands = [{**c, "deadman":False} for c in commands]
+        elif config.scenario == "stale":
+            commands = [{**c, "time_s":c["time_s"]+(1 if i>=30 else 0)} for i,c in enumerate(commands)]
+        return replay_teleop(commands)
     except (ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
+class XRRequest(BaseModel):
+    scale: float = Field(.7, strict=True, ge=.1, le=1.)
+    invalid_pose: StrictBool = False
+
 @app.post("/api/xr/run")
-def api_xr_run():
+def api_xr_run(config: XRRequest = XRRequest()):
     try:
-        return evaluate_xr()
+        if config.invalid_pose:
+            frames=xr_fixture();frames[10]["orientation_xyzw"]=[0.,0.,0.,2.]
+            return evaluate_xr(frames,scale=config.scale)
+        return evaluate_xr(scale=config.scale)
     except (ValueError,RuntimeError,ImportError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 

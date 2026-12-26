@@ -47,3 +47,5 @@ Use Lab 13's grounded planner to select the *goal*, but let the human retain the
 - [ROS 2](https://docs.ros.org/en/rolling/) for transport and robot interfaces
 
 Next: integrate a specific device by recording its original sample timestamps and coordinate frames, then test measured latency, drift, operator clutching and safe stop behaviour. Never assume that Cartesian teleop on a planar fixture proves a 6-DOF haptic system.
+
+The `/lab14` browser includes a deadman-off comparison and a deliberately disconnected sample gap. Offline replay rejects gaps greater than 0.12 s before any action; every accepted sample advances one 0.05 s MuJoCo interval. This is **not** a live wall-clock watchdog or proof of instantaneous physical braking. The input timestamps are relative recording time; the hold controller commands current joint position and physical inertia can still produce residual motion.

@@ -153,3 +153,42 @@ def reference_rollout(*, steps=250, target=(0.45, 0.35)):
                 'steps': len(trace), 'trace': trace}
     finally:
         env.close()
+
+
+def compare_embodiment(*, steps=120, target=(.45,.35)):
+    """Paired actual MuJoCo runs; rejected command is checked on fresh physics."""
+    if type(steps) is not int or not 1 <= steps <= 300:
+        raise ValueError('steps out of range')
+    report = {}
+    for mode in ('reference', 'hold'):
+        env = CameraReaching()
+        try:
+            state = env.reset(target=target)
+            initial = state
+            trace = [{'observation': state, 'action': None}]
+            for _ in range(steps):
+                action = reference_controller(state) if mode == 'reference' else make_joint_action(state, initial['q_rad'])
+                state = env.step(action)
+                trace.append({'observation': state, 'action': action})
+                if state['error_m'] < .025:
+                    break
+            report[mode] = {'success': state['error_m'] < .025,
+                            'final_error_m': state['error_m'], 'steps': len(trace)-1, 'trace': trace}
+        finally:
+            env.close()
+    env = CameraReaching()
+    try:
+        before = env.reset(target=target)
+        invalid = reference_controller(before)
+        invalid['unit'] = 'degrees'
+        try:
+            env.step(invalid)
+        except EmbodimentError as exc:
+            rejection = {'rejected': True, 'reason': str(exc), 'state_unchanged': env.observe() == before}
+        else:
+            raise RuntimeError('Invalid command unexpectedly accepted')
+    finally:
+        env.close()
+    return {'lab': '10', 'simulator': 'MuJoCo_two_joint_arm', 'target_xy_m': list(map(float,target)),
+            'pretrained_vla_verified': False, 'control_period_s': before['control_period_s'],
+            'tolerance_m': .025, 'comparisons': report, 'wrong_unit': rejection}

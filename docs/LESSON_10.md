@@ -66,3 +66,9 @@ Before an actual model-control trial, produce a compatible LeRobot dataset for *
 5. Inspect a checkpoint feature schema and write a compatibility report: input image names and sizes, state dimensions, joint ordering, output horizon, action type, control frequency, training embodiment and normalisation statistics. List any unknowns explicitly.
 
 **Passing this lab means the validated two-joint simulation pathway works. It does not mean pretrained VLA inference or robot manipulation has been validated.**
+
+## Interactive paired comparison
+
+Start `uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000` and open `/lab10`. Choose a reachable target (radius 0.105–0.69 m) and 1–300 decisions. Both controllers reset to the same joint state. The reference uses damped least squares; hold uses the initial joint position as its target. Compare final error and success (<25 mm), scrub measured joint observations and export the report. The wrong-unit action is rejected on its own fresh simulation and the full observation must remain unchanged. The arm drawing is a schematic of measured joint state, not RGB. Run the separate camera exercise above for actual frames.
+
+Prediction: shorten the decision budget to one, then increase it to 120. Why can a valid command still fail the task? Inspect `comparisons.reference.trace` for `observation` and `action`, each with its simulation timestamp; the first action is null (reset). The period is 0.05 s (20 Hz), two radian joint targets bounded by 3.12 rad and 0.075 rad per decision. Targets are in the robot base XY plane in metres. All runs stop at success or the requested budget. No pretrained model is loaded.

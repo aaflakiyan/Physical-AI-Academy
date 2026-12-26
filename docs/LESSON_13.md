@@ -52,3 +52,5 @@ For a VLM, pass an actual JPEG/PNG image with the optional `--image` flag to a p
 Try an incorrect target, stale robot state or an out-of-range action. Can the verifier stop an apparently convincing model answer? Record accepted proposals, rejected proposals, final tip error, model identity and time taken. **Model output never bypasses the action validator.**
 
 **Boundary:** a four-role workflow is implemented; pretrained multi-agent LLM/VLM inference is opt-in and not yet tested here end to end. No real hardware or autonomous high-stakes operation is authorised.
+
+In the browser `/lab13`, select **Wrong target** or **Stop** and run. Both produce a zero-length motion trace; the wrong target must be denied, whereas the requested stop is approved without movement. The committee also rejects a substituted goal even when its coordinates match. Inspect the report rather than interpreting a refusal as a simulator error.

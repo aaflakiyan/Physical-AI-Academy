@@ -9,7 +9,7 @@ import numpy as np
 from .embodiment import CameraReaching,make_joint_action,reference_controller,JOINT_LIMIT
 from .kinematics import jacobian
 from .agentic_robot import fixture_proposal,critics
-from .teleoperation import fixture_commands,validate_command
+from .teleoperation import fixture_commands,validate_command,command as hold_command
 from .xr_bridge import retarget
 
 def run_capstone(*,xr_frames=None,steps=250):
@@ -19,7 +19,10 @@ def run_capstone(*,xr_frames=None,steps=250):
     if not human_commands:raise ValueError("No teleoperation samples")
     last=-1
     for command in human_commands:
-        validate_command(command,last);last=command["time_s"]
+        validate_command(command,last)
+        if last>=0 and command["time_s"]-last>.12+1e-9:
+            raise ValueError("Stale/disconnected operator recording")
+        last=command["time_s"]
     sim=CameraReaching(render=False)
     try:
         state=sim.reset()
@@ -30,7 +33,11 @@ def run_capstone(*,xr_frames=None,steps=250):
         traces=[]
         for i in range(steps):
             handover=40<=i<160
-            human=human_commands[(i-40)%len(human_commands)] if handover else None
+            human=None
+            if handover:
+                sample=i-40
+                human=(human_commands[sample] if sample<len(human_commands) else
+                       hold_command(human_commands[-1]["time_s"]+(sample-len(human_commands)+1)*.05,0,0,deadman=False))
             mode="human_override" if handover else ("agent_autonomy" if i<40 else "agent_recovery")
             if human is not None:
                 active=human["deadman"] and not human["clutch"]

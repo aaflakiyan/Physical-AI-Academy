@@ -56,3 +56,5 @@ The sample above is an illustrative schema example, **not genuine headset data**
 Add a real OpenXR capture app that exports **time-synchronised poses**, define headset-to-robot extrinsics, distinguish head pose from hand/controller pose, and verify hand/joystick handedness. Then test measured end-to-end delay, jitter, clutch continuity, reach limits, singularities, and operator stop responsiveness. Stereo feedback and haptic force return must be implemented and measured separately.
 
 **Boundary:** this lab has validated pose schemas and a simulator retargeting bridge. It does not contain a live headset session, native VR rendering, or force feedback.
+
+In `/lab15`, vary the translation scale or inject an invalid quaternion. The invalid recording is rejected before replay. Re-enabling the trigger reanchors the pose just as clutch release does. In the integrated capstone, an exhausted recording enters a deadman-off hold during the remainder of the override phase rather than cycling the old samples. This is offline simulation; calibrated live device timestamps, refresh watchdog and independent hardware commissioning remain pending.
