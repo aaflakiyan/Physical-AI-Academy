@@ -42,12 +42,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build Academy container
-        run: docker build -t physical-ai-academy:ci .
+        run: docker build --build-arg INSTALL_STUDIO=1 -t physical-ai-academy:ci .
       - name: Test container physics and official 3D viewer startup
         run: |
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.doctor --json
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.studio_smoke
           docker run --rm physical-ai-academy:ci python -m physical_ai_lab.ur10e_smoke --steps 1200
+      - name: Require native Lab 03 overview rendering and motion guard
+        run: docker run --rm -e ACADEMY_REAL_RENDER_TESTS=1 physical-ai-academy:ci python -m pytest -q -rs tests/test_lab01_actual_mujoco_scene.py -k lab03_native
 
   test:
     strategy:
@@ -100,11 +102,11 @@ jobs:
         run: physical-ai-world-model --seed 42 --train-episodes 65 --episodes 12 --horizon 3 --out results/lab11.json
       - name: Lab 12 rule-based planning with verified MuJoCo subtask execution
         run: physical-ai-reasoning --task inspect_then_sort --seed 42 --episodes 5 --out results/lab12.json
-      - name: Archived industry extension: reactive vs predictive moving-target tracking in MuJoCo
+      - name: 'Archived industry extension: reactive vs predictive moving-target tracking in MuJoCo'
         run: physical-ai-industry --industry manufacturing --steps 120 --out results/lab13.json
-      - name: Archived conveyor extension: contact pickup, transfer, placement and negative controls
+      - name: 'Archived conveyor extension: contact pickup, transfer, placement and negative controls'
         run: physical-ai-conveyor --out results/lab14.json
-      - name: Archived conveyor replay: export MuJoCo frames and verify nominal success
+      - name: 'Archived conveyor replay: export MuJoCo frames and verify nominal success'
         run: physical-ai-replay --scenario nominal --out results/lab14-replay.json
       - name: Active Lab 13 multi-agent planning and grounded MuJoCo actions
         run: physical-ai-agentic --source fixture --goal reach_target --out results/agentic_lab13.json
@@ -125,4 +127,41 @@ jobs:
         with:
           name: benchmarks-${{ matrix.os }}-python-${{ matrix.python-version }}
           path: results/*.json
+          if-no-files-found: warn
+
+  linux-native-browser:
+    name: Real RGB and all 15 browser workshops (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MUJOCO_GL: egl
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ACADEMY_REAL_RENDER_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU rendering and browser prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri
+          python -m pip install -e '.[dev,render,studio]' playwright
+          python -m playwright install --with-deps chromium
+      - name: Require native physics and image tests
+        run: python -m pytest -q -rs
+      - name: Exercise every lab and capstone through actual Chromium
+        run: |
+          python -m uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000 > academy-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/course >/dev/null && break; sleep 1; done
+          python scripts/check_foundation_browser.py
+          python scripts/check_lab09_browser.py
+          python scripts/check_advanced_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-browser-log
+          path: academy-browser.log
           if-no-files-found: warn

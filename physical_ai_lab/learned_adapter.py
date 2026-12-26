@@ -9,11 +9,13 @@ import json
 import math
 from pathlib import Path
 from threading import Thread
+from time import perf_counter_ns
 
 from .reinforcement import QPolicy, RailReach, train, ACTION_INCREMENT_M, MAX_DECISIONS
 from .vla_bridge import (
     SCHEMA, ROBOT, FRAME, ACTION_KIND, UNIT, ContractError, action_chunk,
     observation, validate_chunk, control_period, execute, local_http_policy,
+    hold_policy, reference_policy,
 )
 
 class CompatibilityError(ValueError):
@@ -91,17 +93,31 @@ def policy_server(policy):
     finally:
         server.shutdown(); server.server_close(); thread.join(timeout=3)
 
-def evaluate_episode(policy,seed,endpoint=None):
+def evaluate_episode(policy,seed,endpoint=None, *, baseline=None):
     env=RailReach(); state=env.reset(seed=seed)
+    if baseline not in (None, 'hold', 'reference') or (baseline is not None and endpoint is not None):
+        raise ValueError('Invalid baseline/endpoint combination')
+    trace=[]
+    initial=dict(state)
     for _ in range(MAX_DECISIONS):
         obs=observation(state,control_period_s=control_period(env))
-        cmd=predict(policy,obs) if endpoint is None else local_http_policy(obs,endpoint)
+        started=perf_counter_ns()
+        if baseline == 'hold':
+            cmd=hold_policy(obs)
+        elif baseline == 'reference':
+            cmd=reference_policy(obs)
+        else:
+            cmd=predict(policy,obs) if endpoint is None else local_http_policy(obs,endpoint)
+        elapsed_ms=(perf_counter_ns()-started)/1e6
         result=execute(env,obs,cmd)
         state=result['state']
+        trace.append(dict(observation=obs, action=cmd, inference_ms=elapsed_ms,
+                          position_m=float(state['position_m']), time_s=float(state['time_s'])))
         if state['done']:
             break
     return dict(seed=seed,success=bool(state['success']),final_error_m=abs(float(state['error_m'])),
-                decision_steps=state['decision_steps'])
+                decision_steps=state['decision_steps'], initial_position_m=float(initial['position_m']),
+                target_m=float(initial['target_m']), trace=trace)
 
 def benchmark(seed=42,episodes=8,training_episodes=800,policy=None,transport='http'):
     if type(episodes) is not int or not 1 <= episodes <= 100:
@@ -125,3 +141,41 @@ def benchmark(seed=42,episodes=8,training_episodes=800,policy=None,transport='ht
                        success_rate=sum(x['success'] for x in runs)/episodes,
                        mean_final_error_m=sum(x['final_error_m'] for x in runs)/episodes,
                        results=runs)
+
+
+def paired_benchmark(seed=42, episodes=4, training_episodes=200, policy=None):
+    """One checkpoint, fresh physics per mode, identical held-out seeds."""
+    if type(seed) is not int or not 0 <= seed <= 1000000:
+        raise ValueError('seed must be an integer in 0..1000000')
+    if type(episodes) is not int or not 1 <= episodes <= 20:
+        raise ValueError('episodes must be 1..20')
+    if type(training_episodes) is not int or not 1 <= training_episodes <= 2000:
+        raise ValueError('training_episodes must be 1..2000')
+    if policy is None:
+        policy, training = train(training_episodes, seed=seed)
+    else:
+        training = {'training_source': 'saved_checkpoint'}
+    seeds = [10_000_000 + seed * 100_003 + i for i in range(episodes)]
+    runs = {}
+    for mode in ('direct', 'reference', 'hold'):
+        runs[mode] = [evaluate_episode(policy, s, baseline=None if mode == 'direct' else mode)
+                      for s in seeds]
+    with policy_server(policy) as endpoint:
+        runs['http'] = [evaluate_episode(policy, s, endpoint) for s in seeds]
+    summaries = {}
+    for mode, values in runs.items():
+        times = sorted(t['inference_ms'] for v in values for t in v['trace'])
+        summaries[mode] = dict(
+            success_rate=sum(v['success'] for v in values)/episodes,
+            mean_final_error_m=sum(v['final_error_m'] for v in values)/episodes,
+            mean_inference_ms=sum(times)/len(times) if times else None,
+            p95_inference_ms=times[math.ceil(.95*len(times))-1] if times else None,
+            results=values)
+    def signature(v):
+        return [(t['action']['actions'], t['position_m'], t['time_s']) for t in v['trace']]
+    parity = [signature(a)==signature(b) for a,b in zip(runs['direct'],runs['http'])]
+    return policy, dict(lesson='09', model_type='learned_q_policy_not_pretrained_vla',
+                        pretrained_vla_verified=False, training=training,
+                        episodes=episodes, test_seeds=seeds, comparisons=summaries,
+                        direct_http_trace_equal=parity,
+                        timing_scope='wall-clock policy call including HTTP transport and response validation; excludes physics')

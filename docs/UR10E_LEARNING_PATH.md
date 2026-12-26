@@ -10,7 +10,7 @@ keeping their physics and learning objectives intact.
 
 All installation, Docker commands, first-run checks and Windows troubleshooting belong in the [repository README](../README.md). Start the Academy there, then select Lab 01, 02 or 03 in the browser.
 
-The built-in 3D drawing uses live MuJoCo transforms; optional MuJoCo Studio provides original mesh visuals. When the official meshes are not available the simulator uses a labelled collision-geometry fallback, not scripted robot motion. These are simulation results, not physical UR10e evaluations.
+The built-in overview requests native MuJoCo RGB frames for Labs 01–03, with an explicitly labelled schematic fallback using live transforms; optional MuJoCo Studio provides original mesh visuals. Lab 03 native rendering is experimental pending validation. When the official meshes are not available the simulator uses a labelled collision-geometry fallback, not scripted robot motion. These are simulation results, not physical UR10e evaluations.
 
 ## UR10e model, frames and actions
 
@@ -94,7 +94,7 @@ to execute rather than invent a successful path.
 
 The new browser page is split into:
 
-- **Left:** a built-in orbitable schematic of the same measured MuJoCo state, with optional official MuJoCo Studio showing the authoritative
+- **Left:** a native MuJoCo camera overview (or a labelled orbitable schematic if rendering is unavailable), with optional official MuJoCo Studio showing the authoritative
   UR10e model and physics data that the selected lesson steps. Metrics, pause,
   reset, control and contact status are also shown.
 - **Right:** self-contained objective, concise theory/equation, prediction,

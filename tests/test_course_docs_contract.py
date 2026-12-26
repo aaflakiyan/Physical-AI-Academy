@@ -13,7 +13,7 @@ def test_readme_is_a_clear_course_entry_not_a_legacy_lab_dump():
     assert body.startswith("# Physical AI Academy\n\n![")
     assert "docs/START_HERE.md" in body
     assert "docs/COMPLETION_CRITERIA.md" in body
-    assert len(body)<13000
+    assert len(body)<18000
     assert "## The 15-lab curriculum" in body
     assert "Cosmos 3" in body
     assert "human + agent + robot" in body

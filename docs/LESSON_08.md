@@ -116,3 +116,12 @@ For a genuine VLA, replace the *server-side scripted decision* with its inferenc
 A passing benchmark demonstrates **format validation and controlled 1-DOF execution in MuJoCo**. It does **not** demonstrate visual understanding, zero-shot robot transfer, reliable contact-rich manipulation or safe deployment on hardware. The model gateway is an integration interface, not a substitute for embodiment calibration, perception checks, low-level safety controls or off-distribution testing.
 
 **Deepen the learning:** [Curated official resources](CURATED_RESOURCES.md), [Action vocabulary](CHEAT_SHEET.md), [Real-model adapter pathway](MODEL_INTEGRATIONS.md), [Practice questions](PRACTICE_AND_CHECKPOINTS.md).
+
+
+## 9. Action horizon workshop (draft implementation)
+
+In Experiment C on /lab08, choose start and goal in metres and a chunk length from 1 to 4. Each controller receives a fresh reset and at most 20 decisions. The feedback baseline asks the scripted policy every decision; the chunked controller repeats its latest proposal up to the chosen horizon; hold is the negative control.
+
+Predict the number of policy calls and final error before running. A chunk of length H has nominal duration H × control_period_s, but termination or the decision budget can shorten it. Inspect prediction_time_s versus time_s in the measured trace: the former is the observation timestamp, the latter the post-action physics timestamp. Their difference is simulated command age, not network latency. Compare final error (m), success, calls, decisions and simulated duration (s). Horizon 1 should reproduce feedback; longer chunks may overshoot. No outcome is assumed.
+
+Source: [chunk experiment](../physical_ai_lab/vla_bridge.py), [API](../physical_ai_lab/app.py), [browser](../physical_ai_lab/web/lab08.js). If MuJoCo cannot initialise, the endpoint reports an error; there is no synthetic replacement. Run `python -m pytest -q tests/test_vla_bridge.py` to validate the contract and physics tests. Native execution and browser validation remain pending.

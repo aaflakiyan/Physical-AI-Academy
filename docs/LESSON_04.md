@@ -39,6 +39,8 @@ Choose a training-set size, train, and use the sliders/fields to query one unsee
 
 ## Evaluate on MuJoCo, not just offline data
 
+The new browser comparison requests three independent physics rollouts: analytical teacher, trained student and zero-action negative control. Train first, choose a reachable X/Y target and number of physics steps, then run the trials. Scrub the replay slider to inspect measured joint positions, tip positions, simulation time and errors. The replay is a schematic derived from MuJoCo state, not an RGB rendering. Every rollout resets to `[-0.65, 1.35]` rad; the offline query angles do not alter this reset. The action is a bounded joint velocity in rad/s, converted to a position reference every five physics steps (`5 × timestep` seconds), clipped to ±3.12 rad. Success is final TCP error below 0.025 m. The zero-action baseline commands no velocity; it is not a guarantee of perfectly stationary physics. The new browser integration is under development pending native and browser validation.
+
 ```bash
 physical-ai-imitation --samples 5000 --steps 2000 --out results/lab04.json
 ```

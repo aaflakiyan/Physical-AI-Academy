@@ -59,7 +59,7 @@ def test_browser_has_robot_follow_controls_and_real_simulation_updates():
         script = client.get("/static/ur10e.js")
         assert script.status_code == 200
         assert 'endpoint + "/follow"' in script.text
-        assert "result.tracking_enabled" in script.text
+        assert "render(result)" in script.text and "data.tracking_enabled" in script.text
         assert 'pendingConfiguration = config()' in script.text
 
 

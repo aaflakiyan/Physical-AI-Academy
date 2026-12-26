@@ -1,5 +1,11 @@
 # Lab 02 — Can a robot trust what it observes?
 
+[← Lab 01](LESSON_01.md) · **[All 15 labs](WHAT_NEXT.md)** · [Lab 03 →](LESSON_03.md)
+
+> **Fast path:** Open `/lab02` after Lab 01; capture and detect the target, then change uncertainty.
+>
+> **Evidence to inspect:** Compare true TCP error, observation RMSE and lost samples.
+
 **Learning goal:** control the same six-joint UR10e in MuJoCo while telling apart the *true target*, a *noisy observation* and the *measured robot tool position*. Evaluate the effect of lost observations without assuming that a simulated marker is a camera detector.
 
 **Prerequisites:** complete [Lab 01](LESSON_01.md), understand metres, radians and feedback. Start Docker Desktop, then in your Academy repository run:
@@ -50,7 +56,7 @@ Open [`physical_ai_lab/models/ur10e/academy_vision.xml`](../physical_ai_lab/mode
 
 ```xml
 <camera name="academy_rgb_camera"
-        pos="-0.40 -0.45 2.00"
+        pos="0.00 0.65 2.00"
         xyaxes="1 0 0 0 1 0"
         fovy="65"/>
 ```
@@ -134,9 +140,11 @@ The interface reports the pixel centroid, segmented pixel count, estimated world
 **Run verification inside Docker:**
 
 ```bash
-docker compose exec academy python -m pytest -q tests/test_lab02_rgb_camera.py
+docker compose exec -e ACADEMY_REAL_RENDER_TESTS=1 academy python -m pytest -q -rs tests/test_lab02_rgb_camera.py
 docker compose exec academy python -m physical_ai_lab.second_lab_check
 ```
+
+The first command requires native rendering rather than silently skipping it. It also removes colour from the captured image (no detection expected) and places the assumed plane above the camera (pixel detection remains, but no valid 3D estimate). The existing 0.40 m error bound is a coarse smoke-test limit, not a precision claim. The opt-in Actual RGB validation workflow runs the same tests; local software EGL validation passed on 26 December 2026. The fixed camera was moved to (0, 0.65, 2.0) m to include the initial target in its vertical field of view. A 640×360 actual frame gave 242 segmented pixels and 0.93 mm localisation error for the calibrated home plane. This single scene is not a detector generalisation result. OSMesa/Docker CI remains separate.
 
 This requires only the already installed CPU MuJoCo/OSMesa environment. The second command also checks the original synthetic-perception exercises.
 

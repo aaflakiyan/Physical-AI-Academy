@@ -38,16 +38,17 @@ def fixture_proposal(observation,goal="reach_target"):
     return {"schema":SCHEMA,"goal":goal,"reason":"Deterministic teaching baseline; not pretrained inference",
             "target_xy_m":None if goal=="stop" else list(observation["target_xy_m"])}
 
-def critics(proposal,observation):
+def critics(proposal,observation,*,requested_goal=None):
     """Separate critic and deterministic safety decision with explicit evidence."""
     p=validate_proposal(proposal)
     expected=observation["target_xy_m"]
     mismatch=(p["goal"]!="stop" and math.dist(p["target_xy_m"],expected)>.02)
+    goal_matches=requested_goal is None or p["goal"]==requested_goal
     frame_ok=observation.get("frame")=="joint_shoulder_elbow"
-    critic={"agent":"goal_critic","approved":not mismatch,
-            "reason":"Target matches measured simulator task" if not mismatch else "Target not grounded in measured task"}
-    safety={"agent":"safety_gate","approved":bool(frame_ok and not mismatch and p["goal"] in ALLOWED_GOALS),
-            "reason":"Allowed instruction and grounded target" if frame_ok and not mismatch else "Unverified frame/target"}
+    critic={"agent":"goal_critic","approved":not mismatch and goal_matches,
+            "reason":"Target matches measured simulator task" if not mismatch and goal_matches else "Goal or target not grounded in requested task"}
+    safety={"agent":"safety_gate","approved":bool(frame_ok and not mismatch and goal_matches and p["goal"] in ALLOWED_GOALS),
+            "reason":"Allowed instruction and grounded target" if frame_ok and not mismatch and goal_matches else "Unverified frame/goal/target"}
     return critic,safety
 
 def _extract_chat(content):
@@ -87,6 +88,7 @@ def external_proposal(observation,*,endpoint,model,api_key=None,image_data_url=N
 def run_episode(*,goal="reach_target",source="fixture",endpoint=None,model=None,
                 image_data_url=None,proposal_override=None,steps=120):
     if type(steps) is not int or not 1<=steps<=250:raise ValueError("steps outside 1..250")
+    if goal not in ALLOWED_GOALS:raise ValueError("Unsupported requested task")
     env=CameraReaching(render=False)
     try:
         state=env.reset()
@@ -98,7 +100,7 @@ def run_episode(*,goal="reach_target",source="fixture",endpoint=None,model=None,
                                        image_data_url=image_data_url,goal=goal)
             provider="external_chat_completions"
         else:raise ValueError("Unknown proposal provider")
-        critic,safety=critics(proposal,state)
+        critic,safety=critics(proposal,state,requested_goal=goal)
         decision=critic["approved"] and safety["approved"]
         trace=[]
         if decision and proposal["goal"]!="stop":

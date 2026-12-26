@@ -104,3 +104,26 @@ def test_api_contract_preview_and_input_validation():
     invalid = client.post('/api/lab08/demo', json={'mode':'external', 'seed':42})
     assert invalid.status_code == 422
     assert client.get('/lab08').status_code == 200
+
+
+def test_chunk_api_rejects_invalid_horizons():
+    client = TestClient(app)
+    for horizon in (0, 5, True, 1.5):
+        assert client.post('/api/lab08/chunks', json={'horizon': horizon}).status_code == 422
+
+
+def test_chunk_physics_paired_reset_and_budget():
+    pytest.importorskip('mujoco')
+    from physical_ai_lab.vla_bridge import chunk_experiment
+    result = chunk_experiment(horizon=4, steps=8)
+    runs = result['runs']
+    assert result['trained_vla'] is False
+    assert runs['feedback']['initial'] == runs['chunked']['initial'] == runs['hold']['initial']
+    for run in runs.values():
+        assert 0 < run['executed_decisions'] <= 8
+        assert run['executed_decisions'] == len(run['trace'])
+        assert run['policy_calls'] <= run['executed_decisions']
+        assert all(row['time_s'] > row['prediction_time_s'] for row in run['trace'])
+    assert runs['feedback']['policy_calls'] == runs['feedback']['executed_decisions']
+    assert runs['chunked']['policy_calls'] < runs['chunked']['executed_decisions']
+    assert all(row['action'] == 0 for row in runs['hold']['trace'])

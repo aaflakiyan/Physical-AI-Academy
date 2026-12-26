@@ -38,14 +38,15 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         # Lab 02 now displays the same real MuJoCo RGB renderer,
         # with real truth and synthetic observation markers in its model.
         assert client.get("/api/ur10e/02/frame.jpg").status_code == 200
-        assert client.get("/api/ur10e/03/frame.jpg").status_code == 404
+        assert client.get("/api/ur10e/03/frame.jpg").status_code == 200
+        assert client.get("/api/ur10e/04/frame.jpg").status_code == 404
         assert client.get("/api/ur10e/01/frame.jpg?distance=100").status_code == 422
         assert client.get("/api/ur10e/01/frame.jpg?elevation=90").status_code == 422
         source = client.get("/api/ur10e/01/controller.py")
         assert source.status_code == 200
         real = (Path(__file__).resolve().parents[1] /
-                "physical_ai_lab" / "ur10e_engine.py").read_text(encoding="utf-8")
-        assert source.text == real
+                "physical_ai_lab" / "ur10e_engine.py").read_bytes()
+        assert source.content == real
         for method in ("__init__", "_place_target", "_jacobian", "_dls",
                        "_command", "step", "snapshot"):
             assert "def " + method + "(" in source.text
@@ -62,15 +63,18 @@ def test_actual_camera_and_full_controller_source_are_served_on_8000(monkeypatch
         js = client.get("/static/ur10e.js").text
         assert '"/frame.jpg?"' in js
         assert '"Schematic fallback — not MuJoCo camera"' in js
-        assert '"/api/ur10e/01/controller.py"' in js
+        assert 'href="/api/ur10e/01/controller.py"' in page
         assert "targetKey !== lastCameraTarget" in js
         assert "renderSourceHighlights" in js
+        assert 'const isCameraLab = isTrackingLab || lesson === "03"' in js
+        assert '$("follow-command").hidden = !isTrackingLab' in js
+        assert "(!isTrackingLab && result.success)" in js
         assert 'quality: cameraQuality' not in js
         assert 'loadCompleteSource' not in js
 
 
 @pytest.mark.skipif(
-    importlib.util.find_spec("mujoco") is None or os.environ.get("MUJOCO_GL") != "osmesa",
+    importlib.util.find_spec("mujoco") is None or os.environ.get("MUJOCO_GL") not in {"osmesa", "egl"},
     reason="Actual RGB camera test requires the Docker CPU/OSMesa rendering environment",
 )
 def test_real_mujoco_renders_its_object_and_pixels_change_when_jogged():
@@ -160,3 +164,35 @@ def test_target_updates_use_correct_mujoco_state_in_all_beginner_labs(lesson):
         np.testing.assert_allclose(
             lab.model.site_pos[lab.target_site_id], lab.target, atol=1e-6
         )
+
+
+def test_lab03_native_overview_renders_without_advancing_physics():
+    """Native rendering gate, separate from the mocked HTTP transport test."""
+    if importlib.util.find_spec("mujoco") is None or os.environ.get("MUJOCO_GL") not in {"osmesa", "egl"}:
+        if os.environ.get("ACADEMY_REAL_RENDER_TESTS") == "1":
+            pytest.fail("Required native MuJoCo/OSMesa prerequisites are missing")
+        pytest.skip("Native Lab 03 rendering requires MuJoCo and OSMesa/EGL")
+    from physical_ai_lab.ur10e_engine import UR10eLab
+    from physical_ai_lab.ur10e_camera import render_camera_jpeg, close_renderers
+
+    lab = UR10eLab("03", seed=42)
+    lock = RLock()
+    try:
+        assert lab.obstacle_geom_id >= 0
+        assert not lab.snapshot()["plan"]["planned"]
+        with pytest.raises(ValueError, match="Create a collision-checked plan"):
+            lab.step(10)
+        initial_q = lab.data.qpos.copy()
+        initial_time = lab.data.time
+        first = np.asarray(Image.open(BytesIO(render_camera_jpeg(lab, lock))).convert("RGB"))
+        second = np.asarray(Image.open(BytesIO(render_camera_jpeg(
+            lab, lock, azimuth=45, elevation=-28
+        ))).convert("RGB"))
+        assert first.shape == second.shape == (360, 640, 3)
+        assert first.std() > 5 and second.std() > 5
+        assert np.mean(np.abs(first.astype(float) - second.astype(float))) > 0.05
+        np.testing.assert_array_equal(lab.data.qpos, initial_q)
+        assert lab.data.time == initial_time
+        assert not lab.snapshot()["plan"]["planned"]
+    finally:
+        close_renderers()

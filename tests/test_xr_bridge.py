@@ -16,3 +16,9 @@ def test_pose_invalid_quaternion_or_speed_rejected():
 
 def test_xr_adapter_discloses_no_native_headset():
     assert "synthetic_xr_pose_samples" in retarget(xr_fixture())["input_origin"]
+
+
+def test_trigger_reenable_reanchors():
+    frames=xr_fixture()
+    commands=retarget(frames)['commands']
+    assert commands[96]['velocity_xy_m_s']==[0.,0.]

@@ -82,7 +82,7 @@ def test_course_is_offline_ready_and_classifies_simulation_honestly():
     assert "http://" not in css and "https://" not in css
     assert "https://fonts.googleapis.com" not in html
     assert "MuJoCo physics" in js
-    assert "Synthetic sensing" in js
+    assert "synthetic sensing" in js.lower() and "Capture real MuJoCo RGB images" in js
     assert "Agent fixtures" in js
     assert "Trained student" in js
     assert "not pretrained VLMs" in js

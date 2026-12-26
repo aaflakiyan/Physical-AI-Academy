@@ -56,10 +56,20 @@ def backproject_to_plane(
     R = np.asarray(camera_rotation, dtype=float)
     if camera_position.shape != (3,) or R.shape != (3, 3):
         raise ValueError("Expected world camera position (3,) and rotation (3,3)")
-    if not np.isfinite(plane_z_m) or not np.all(np.isfinite(R)):
+    if (not np.isfinite(plane_z_m) or not np.all(np.isfinite(R))
+            or not np.all(np.isfinite(camera_position))):
         raise ValueError("Camera calibration must be finite")
+    if not np.allclose(R.T @ R, np.eye(3), atol=1e-5, rtol=0) or not np.isclose(
+        np.linalg.det(R), 1.0, atol=1e-5, rtol=0
+    ):
+        raise ValueError("Expected a proper camera rotation matrix")
+    pixel = np.asarray(uv, dtype=float)
+    if pixel.shape != (2,) or not np.all(np.isfinite(pixel)):
+        raise ValueError("Expected a finite pixel coordinate (2,)")
+    u, v = pixel
+    if not (0 <= u <= w - 1 and 0 <= v <= h - 1):
+        raise ValueError("Pixel is outside the calibrated image")
     fx = fy = (h * 0.5) / math.tan(math.radians(fovy_deg) * 0.5)
-    u, v = float(uv[0]), float(uv[1])
     ray_camera = np.array([
         (u - (w - 1) / 2) / fx,
         - (v - (h - 1) / 2) / fy,

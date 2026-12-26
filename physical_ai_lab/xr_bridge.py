@@ -15,7 +15,7 @@ def validate_pose(p,last_t=-1):
     if p["schema"]!=SCHEMA or type(p["trigger"]) is not bool or type(p["clutch"]) is not bool:
         raise ValueError("Invalid XR pose controls")
     t=p["time_s"]
-    if type(t) not in (int,float) or not math.isfinite(t) or t<=last_t:raise ValueError("Non-monotonic XR timestamps")
+    if type(t) not in (int,float) or not math.isfinite(t) or t<0 or t<=last_t:raise ValueError("Non-monotonic XR timestamps")
     xyz=p["position_xyz_m"];q=p["orientation_xyzw"]
     if not isinstance(xyz,list) or len(xyz)!=3 or any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>3 for v in xyz):
         raise ValueError("Invalid XR position")
@@ -41,14 +41,14 @@ def retarget(frames,*,scale=.7):
     commands=[]
     # Neutral and clutch frames always stop motion. On clutch release, re-anchor
     # to prevent the next frame jumping across accumulated controller travel.
-    anchor=frames[0]["position_xyz_m"]
     previous=frames[0]["position_xyz_m"]
     previous_clutch=False
+    previous_trigger=False
     for i,f in enumerate(frames):
         now=f["position_xyz_m"]
         dt=f["time_s"]-(frames[i-1]["time_s"] if i else f["time_s"]-.05)
         if not .005<=dt<=.20:raise ValueError("XR frame interval outside 5..200 ms")
-        if f["clutch"] or not f["trigger"] or previous_clutch or i==0:
+        if f["clutch"] or not f["trigger"] or previous_clutch or not previous_trigger or i==0:
             vx=vy=0.
         else:
             # XR coordinate convention: x right, y up, -z forward.
@@ -59,6 +59,7 @@ def retarget(frames,*,scale=.7):
         commands.append(command(f["time_s"],vx,vy,deadman=f["trigger"],clutch=f["clutch"]))
         previous=now
         previous_clutch=f["clutch"]
+        previous_trigger=f["trigger"]
     return {"input_schema":SCHEMA,"input_origin":"user_supplied_or_synthetic_xr_pose_samples",
             "robot_frame":"Cartesian XY metres per second","xr_mapping":"right_x_to_robot_x;forward_minus_z_to_robot_y",
             "clutch_release_reanchored":True,"quaternion_handling":"validated_only_not_mapped_to_two_joint_arm",

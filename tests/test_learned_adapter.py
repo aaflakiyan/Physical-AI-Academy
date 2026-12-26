@@ -42,3 +42,19 @@ def test_real_mujoco_training_and_gateway():
     _,result=benchmark(seed=42,episodes=4,training_episodes=800)
     assert result['pretrained_vla_verified'] is False
     assert result['success_rate'] >= .75
+
+
+def test_paired_gateway():
+    pytest.importorskip('mujoco')
+    from physical_ai_lab.learned_adapter import paired_benchmark
+    _, result = paired_benchmark(seed=42, episodes=2, training_episodes=20)
+    assert result['direct_http_trace_equal'] == [True, True]
+    assert set(result['comparisons']) == {'direct', 'http', 'hold', 'reference'}
+    for mode in result['comparisons'].values():
+        assert [v['seed'] for v in mode['results']] == result['test_seeds']
+        assert mode['mean_inference_ms'] >= 0
+        assert mode['p95_inference_ms'] >= 0
+    for i in range(2):
+        rows = [v['results'][i] for v in result['comparisons'].values()]
+        assert len({(v['initial_position_m'], v['target_m']) for v in rows}) == 1
+        assert all(t['action']['actions'] == [0.0] for t in result['comparisons']['hold']['results'][i]['trace'])
