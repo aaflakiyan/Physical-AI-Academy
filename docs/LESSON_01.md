@@ -1,5 +1,11 @@
 # Lab 01 — Make your first robot follow a goal
 
+**[All 15 labs](WHAT_NEXT.md)** · [Lab 02 →](LESSON_02.md)
+
+> **Fast path:** Open `/` after the README installation and run the moving-target experiment.
+>
+> **Evidence to inspect:** Compare tracking error with positive and zero gain.
+
 **Goal:** command a six-joint UR10e to follow an inspection point in MuJoCo, then explain how feedback makes the motion possible and measure what happens when feedback is removed.
 
 **Prerequisites:** basic Python, vectors and radians. **One-time installation is in the [README](../README.md).** Open **http://localhost:8000/course** for the Academy syllabus or **http://localhost:8000/** to launch this lab. The working MuJoCo robot, XYZ jogging and guided experiment all run on port 8000.

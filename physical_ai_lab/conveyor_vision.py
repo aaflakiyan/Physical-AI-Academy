@@ -90,7 +90,9 @@ def camera_probe(*,steps=20,speed=.055,width=320,height=320):
     if type(steps) is not int or not 2<=steps<=100:
         raise ValueError("steps must be 2..100")
     sim=ConveyorTransfer(belt_speed=speed)
-    sim.command(x=0,lift=.13,jaw=0)
+    # Park the gripper at the right-side station before the overhead infeed probe.
+    # The previous centred raised palm occluded the incoming block.
+    sim.command(x=.29,lift=.13,jaw=0)
     sim.advance(330)
     camera=RenderedCamera(sim,width=width,height=height)
     observations=[]

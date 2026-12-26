@@ -21,7 +21,7 @@ def example():
                                  'jaw_closure_m': [.02, .02], 'jaw_contacts': [False, False],
                                  'jaw_normal_forces_N': [0, 0]},
                  'action': {'lift_target_m': 0., 'jaw_closure_target_m': .02}, 'success': False},
-            ], 'result': {'success': False}}
+            ], 'result': {'success': False, 'final_object_elevation_m': 0.0}}
 
 
 def test_valid_episode():

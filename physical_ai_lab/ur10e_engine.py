@@ -103,7 +103,7 @@ def collision_fallback_xml(lesson: str) -> str:
         # Real MJCF fixed camera for the optional image-based perception lab.
         # Local -Z looks down, +X is image right, +Y is image up.
         ET.SubElement(world, "camera", name="academy_rgb_camera",
-                      pos="-0.40 -0.45 2.00", xyaxes="1 0 0 0 1 0",
+                      pos="0.00 0.65 2.00", xyaxes="1 0 0 0 1 0",
                       fovy="65")
     ET.SubElement(world, "camera", name="academy_overview",
                   pos="1.5 -1.6 1.55",

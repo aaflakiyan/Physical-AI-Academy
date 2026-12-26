@@ -45,3 +45,28 @@ def test_zero_target_error_produces_exact_zero_student_action():
     student = NearestNeighbourPolicy(x, y, k=5)
     q = np.array([-0.3, 1.2])
     np.testing.assert_allclose(student.predict(q, forward(q)), [0.0, 0.0], atol=1e-12)
+
+
+def test_closed_loop_comparison_uses_common_reset_and_zero_control():
+    pytest.importorskip('mujoco')
+    from physical_ai_lab.imitation_cli import compare_rollouts
+    model, _ = train_and_evaluate(100, seed=42)
+    trials = compare_rollouts(model, 100)
+    assert set(trials) == {'teacher', 'student', 'zero'}
+    for trial in trials.values():
+        assert len(trial['trace']) == 6
+        assert trial['trace'][0]['time_s'] == 0
+        assert trial['trace'][-1]['time_s'] == trial['time_s']
+        assert trial['final_error_m'] == trial['trace'][-1]['error_m']
+        np.testing.assert_allclose(trial['trace'][0]['q_rad'], [-0.65, 1.35])
+        assert np.isfinite(trial['final_error_m'])
+    assert trials['zero']['initial_error_m'] > 0.025
+    assert not trials['zero']['success']
+
+
+def test_rollout_rejects_unknown_controller_and_unreachable_goal():
+    from physical_ai_lab.imitation_cli import rollout
+    with pytest.raises(ValueError, match='Unknown controller'):
+        rollout('unknown', None)
+    with pytest.raises(ValueError, match='reachable'):
+        rollout('zero', None, target=(0.7, 0.7))

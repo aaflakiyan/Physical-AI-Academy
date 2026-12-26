@@ -1,6 +1,6 @@
 # Physical AI Academy — accurate release status (19 November 2026)
 
-**Verdict: NOT FINISHED.** There are 15 active educational labs and optional archives. The last three active labs have been refocused on multi-agent LLM/VLM planning, teleoperation and XR retargeting. This is not yet a verified all-in-one Physical AI runtime.
+**Verdict: local CPU simulation candidate verified; advanced integrations NOT FINISHED.** There are 15 active educational labs and optional archives. The last three active labs have been refocused on multi-agent LLM/VLM planning, teleoperation and XR retargeting. This is not yet a verified all-in-one Physical AI runtime.
 
 ## Educational labs implemented or authored
 
@@ -30,3 +30,8 @@ The old moving-target, conveyor contact and actual RGB-pickup examples remain as
 ## Completion rule
 
 A model page, a nice diagram, a mocked response or a synthetic controller input does not qualify as proof of actual model/headset/robot integration. Only recorded, reproducible execution with clearly specified software, hardware, checkpoints, task outcomes and negative controls can close those gates.
+
+
+## 26 December 2026 — simulation release candidate
+
+All 15 local CPU teaching workshops and the shared-autonomy capstone have been executed. See [combined validation](SIMULATION_CANDIDATE_VALIDATION.md) for commands and results. This is a candidate, not an approved release: cross-platform CI/Docker and the optional full-mesh Studio browser path remain unverified. The optional pretrained model and hardware milestones above are separate; they do not prevent the CPU simulation learning path from being assessed. No real device commissioning or pretrained checkpoint evaluation is claimed.

@@ -9,7 +9,7 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from .engine import ReachingLab
 from .studio_bridge import StudioBridge, StudioUnavailable
@@ -272,8 +272,8 @@ async def ur10e_camera_frame(
     The renderer runs in one dedicated thread (OpenGL context affinity).
     All physics state reads are protected by the same lock as the controller.
     """
-    if lesson not in ("01", "02"):
-        raise HTTPException(status_code=404, detail="Real MuJoCo RGB camera is available for Labs 01–02")
+    if lesson not in ("01", "02", "03"):
+        raise HTTPException(status_code=404, detail="Real MuJoCo RGB camera is available for Labs 01–03")
     engine = ur10e_lab(lesson)
     loop = asyncio.get_running_loop()
     global _camera_executor
@@ -581,8 +581,8 @@ def lab03_step(args: Step):
         return _apply("plan", planning_lab(), "step", args.steps)
 
 
-# Lab 04 is a deterministic offline imitation-learning experiment. Training
-# never runs automatically on page view and is intentionally small in the UI.
+# Lab 04 combines offline imitation learning with an explicit physics comparison.
+# Training and rollouts never run automatically on page view.
 from .imitation import train_and_evaluate
 from .kinematics import dls_velocity
 
@@ -631,10 +631,32 @@ def lab04_predict(cfg: PredictionRequest):
             'action_error_rad_s': float(np.linalg.norm(teacher - student)),
             'metrics': _student_metrics}
 
+class ImitationRolloutRequest(BaseModel):
+    steps: int = Field(2000, ge=100, le=4000)
+    x: float = Field(0.45, ge=-0.7, le=0.7)
+    y: float = Field(0.35, ge=-0.7, le=0.7)
+
+
+@app.post('/api/lab04/rollouts')
+def lab04_rollouts(cfg: ImitationRolloutRequest):
+    from .imitation_cli import compare_rollouts
+    from .kinematics import reachable
+    model = _student
+    if model is None:
+        raise HTTPException(status_code=409, detail='Train the student before running rollouts.')
+    if not reachable((cfg.x, cfg.y)):
+        raise HTTPException(status_code=422, detail='Target must be reachable (0.1–0.7 m from base).')
+    try:
+        return {'engine': 'mujoco', 'visualisation': 'measured-state replay, not RGB rendering',
+                'rollouts': compare_rollouts(model, cfg.steps, target=(cfg.x, cfg.y))}
+    except (ImportError, RuntimeError, OSError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo rollout unavailable: {exc}') from exc
+
 # Lab 05 is an independent MuJoCo fixture with a free dynamic object.
 # Lab 06 records time-aligned actions and observations from the same fixture.
 from .grasping import GraspLab, run_protocol
-from .dataset import collect_episode, replay_episode
+from .dataset import (collect_episode, replay_episode, inspect_episode,
+                      corruption_control, render_replay_frame)
 
 _grasp_lab: Optional[GraspLab] = None
 
@@ -690,9 +712,26 @@ def lab05_step(args: Step):
     return grasp_lab().step(args.steps)
 
 
+class GraspComparison(GraspReset):
+    friction: float = Field(0.8, ge=0, le=3)
+    closure_m: float = Field(0.052, ge=0, le=0.057)
+
+
 @app.post('/api/lab05/protocol')
 def lab05_protocol(cfg: GraspReset):
     return run_protocol(object_x=cfg.object_x)
+
+
+@app.post('/api/lab05/compare')
+def lab05_compare(cfg: GraspComparison):
+    try:
+        return {name: run_protocol(object_x=cfg.object_x, **params)
+                for name, params in (
+                    ('nominal', {}),
+                    ('selected', {'friction': cfg.friction, 'closure_m': cfg.closure_m}),
+                    ('open_jaws', {'friction': cfg.friction, 'close': False}))}
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.get('/lab06')
@@ -702,20 +741,70 @@ def lab06_index():
 
 @app.post('/api/lab06/collect')
 def lab06_collect(cfg: DatasetRequest):
-    return collect_episode(object_x=cfg.object_x, stride=cfg.stride,
-                           close=cfg.close, lift=cfg.lift)
+    try:
+        return collect_episode(object_x=cfg.object_x, stride=cfg.stride,
+                               close=cfg.close, lift=cfg.lift)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.post('/api/lab06/replay')
-def lab06_replay(episode: dict):
+def lab06_replay(episode: dict, trace: bool = False):
     try:
-        return replay_episode(episode)
+        return replay_episode(episode, include_trace=True) if trace else replay_episode(episode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+@app.post('/api/lab06/inspect')
+def lab06_inspect(episode: dict):
+    try:
+        return inspect_episode(episode)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+
+@app.post('/api/lab06/control')
+def lab06_control(episode: dict, kind: str = Query('timestamp')):
+    try:
+        altered = corruption_control(episode, kind)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if kind in ('timestamp', 'units'):
+        try:
+            inspect_episode(altered)
+        except ValueError as exc:
+            return {'rejected': True, 'reason': str(exc)}
+        return {'rejected': False, 'reason': 'Unexpected validator acceptance'}
+    try:
+        return {'rejected': False, 'replay': replay_episode(altered, include_trace=True)}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+@app.post('/api/lab06/frame.jpg')
+async def lab06_frame(episode: dict, index: int = Query(0, ge=0, le=12500)):
+    from functools import partial
+    try:
+        if _camera_executor is None:
+            raise RuntimeError('Camera worker unavailable; restart the server')
+        loop = asyncio.get_running_loop()
+        jpg = await loop.run_in_executor(_camera_executor, partial(render_replay_frame, episode, index))
+        return Response(jpg, media_type='image/jpeg', headers={'Cache-Control': 'no-store'})
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f'Native MuJoCo RGB unavailable: {exc}') from exc
+
 # Lab 07: explicitly requested, synchronous, bounded MuJoCo Q-learning. This
 # single-user teaching server keeps only the most recently trained policy.
-from .reinforcement import QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate
+from .reinforcement import render_decision, RailReach, QPolicy, benchmark as rl_benchmark, evaluate as rl_evaluate, compare_rollouts as rl_rollouts
 
 _rl_policy: Optional[QPolicy] = None
 _rl_metrics: Optional[dict] = None
@@ -725,6 +814,12 @@ class RLTrainRequest(BaseModel):
     episodes: int = Field(300, ge=20, le=1200)
     seed: int = Field(42, ge=0, le=1000000)
     evaluation_episodes: int = Field(12, ge=4, le=40)
+    alpha: float = Field(.30, gt=0, le=1)
+    gamma: float = Field(.96, ge=0, le=1)
+    epsilon_initial: float = Field(.9, ge=0, le=1)
+    epsilon_floor: float = Field(.06, ge=0, le=1)
+    distance_weight: float = Field(1., ge=0, le=5)
+    success_bonus: float = Field(5., ge=0, le=20)
 
 
 class RLEvalRequest(BaseModel):
@@ -741,7 +836,12 @@ def lab07_index():
 def lab07_train(request: RLTrainRequest):
     global _rl_policy, _rl_metrics
     try:
-        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes)
+        policy, result = rl_benchmark(request.episodes, request.seed, request.evaluation_episodes,
+                                      alpha=request.alpha, gamma=request.gamma,
+                                      epsilon_initial=request.epsilon_initial, epsilon_floor=request.epsilon_floor,
+                                      distance_weight=request.distance_weight, success_bonus=request.success_bonus)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, OSError, RuntimeError) as exc:
         raise HTTPException(status_code=503, detail=f'MuJoCo training unavailable: {exc}') from exc
     _rl_policy, _rl_metrics = policy, result
@@ -752,7 +852,13 @@ def lab07_train(request: RLTrainRequest):
 def lab07_evaluate(request: RLEvalRequest):
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy before evaluation')
-    return rl_evaluate(_rl_policy, seed=request.seed, episodes=request.episodes)
+    policy, metrics = _rl_policy, _rl_metrics or {}
+    try:
+        return rl_evaluate(policy, seed=request.seed, episodes=request.episodes,
+                           env_factory=lambda: RailReach(distance_weight=metrics.get('distance_weight', 1.),
+                                                         success_bonus=metrics.get('success_bonus', 5.)))
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
 
 
 @app.get('/api/lab07/policy')
@@ -760,6 +866,47 @@ def lab07_policy():
     if _rl_policy is None:
         raise HTTPException(status_code=409, detail='Train a policy first')
     return _rl_policy.to_dict()
+
+class RLRolloutRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=1000000)
+    start_m: float = Field(-.18, ge=-.25, le=.25)
+    target_m: float = Field(.18, ge=-.25, le=.25)
+
+
+@app.post('/api/lab07/rollouts')
+def lab07_rollouts(request: RLRolloutRequest):
+    if _rl_policy is None:
+        raise HTTPException(status_code=409, detail='Train a policy first')
+    try:
+        metrics = _rl_metrics or {}
+        return rl_rollouts(_rl_policy, seed=request.seed, start_m=request.start_m, target_m=request.target_m,
+                           distance_weight=metrics.get('distance_weight', 1.), success_bonus=metrics.get('success_bonus', 5.))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+
+
+class RLFrameRequest(BaseModel):
+    start_m: float = Field(ge=-.25, le=.25)
+    target_m: float = Field(ge=-.25, le=.25)
+    actions: list[StrictInt] = Field(max_length=36)
+
+
+@app.post('/api/lab07/frame.jpg')
+async def lab07_frame(request: RLFrameRequest):
+    from functools import partial
+    try:
+        if _camera_executor is None:
+            raise RuntimeError('Camera worker unavailable')
+        jpg = await asyncio.get_running_loop().run_in_executor(
+            _camera_executor, partial(render_decision, **request.model_dump()))
+        return Response(jpg, media_type='image/jpeg', headers={'Cache-Control': 'no-store'})
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f'Native MuJoCo rendering unavailable: {exc}') from exc
+
 
 # Lab 08: provider-neutral action contracts. The web page never contacts
 # arbitrary policy/model servers; real model gateways are opt-in CLI only.
@@ -781,6 +928,24 @@ class VLAContractRequest(BaseModel):
     candidate: dict
     obs_time_s: float = Field(0, ge=0, le=10000)
     period_s: float = Field(0.07, gt=0, le=0.99)
+
+from .vla_bridge import chunk_experiment as vla_chunk_experiment
+
+class VLAChunkRequest(BaseModel):
+    seed: int = Field(42, ge=0, le=1_000_000, strict=True)
+    horizon: int = Field(4, ge=1, le=4, strict=True)
+    steps: int = Field(20, ge=1, le=40, strict=True)
+    start_m: float = Field(-0.2, ge=-0.25, le=0.25)
+    target_m: float = Field(0.2, ge=-0.25, le=0.25)
+
+@app.post('/api/lab08/chunks')
+def lab08_chunks(req: VLAChunkRequest):
+    try:
+        return vla_chunk_experiment(**req.model_dump())
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=f'MuJoCo unavailable: {exc}') from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 @app.get('/lab08')
 def lab08_index():

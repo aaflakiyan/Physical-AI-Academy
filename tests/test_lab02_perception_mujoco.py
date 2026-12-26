@@ -64,7 +64,8 @@ def test_lab02_reuses_actual_camera_endpoint_and_full_source(monkeypatch):
         assert frame.status_code == 200
         assert frame.content.startswith(bytes((255, 216, 255)))
         assert frame.headers["x-academy-renderer"] == "MuJoCo offscreen RGB"
-        assert client.get("/api/ur10e/03/frame.jpg").status_code == 404
+        assert client.get("/api/ur10e/03/frame.jpg").status_code == 200
+        assert client.get("/api/ur10e/04/frame.jpg").status_code == 404
         assert client.get("/api/ur10e/02/frame.jpg?elevation=100").status_code == 422
 
 
@@ -72,7 +73,7 @@ def test_lab02_browser_experiment_uses_real_state_and_explicit_uncertainty():
     js = (WEB / "ur10e.js").read_text(encoding="utf-8")
     html = (WEB / "ur10e.html").read_text(encoding="utf-8")
     assert 'const isPerceptionLab = lesson === "02";' in js
-    assert 'const isCameraLab = isFeedbackLab || isPerceptionLab;' in js
+    assert 'const isCameraLab = isTrackingLab || lesson === "03";' in js
     assert 'if (!isCameraLab || cameraUnavailable) return;' in js
     assert '"/frame.jpg?"' in js
     assert 'if (!isCameraLab) return;' in js
@@ -196,7 +197,7 @@ def test_dropout_after_real_observation_keeps_previous_motor_reference():
 
 
 @pytest.mark.skipif(importlib.util.find_spec("mujoco") is None
-                    or os.environ.get("MUJOCO_GL") != "osmesa",
+                    or os.environ.get("MUJOCO_GL") not in {"osmesa", "egl"},
                     reason="Needs real MuJoCo software OpenGL camera")
 def test_lab02_actual_mujoco_rgb_frame_shows_moving_truth():
     from physical_ai_lab.ur10e_engine import UR10eLab

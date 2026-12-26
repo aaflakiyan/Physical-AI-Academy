@@ -14,6 +14,17 @@
 <label>Target Y (m)<input type="number" id="y" value=".35" step=".05"></label></div>
 <div class="buttons"><button id="predict" class="secondary">Compare teacher and student</button></div>
 <dl class="metrics"><dt>Teacher joint velocities</dt><dd id="teacher">—</dd><dt>Student joint velocities</dt><dd id="student">—</dd><dt>Action difference</dt><dd id="difference">—</dd></dl>
-<p class="note">All teacher labels are produced by deterministic controller code. Training and held-out examples use disjoint indices. A separate command-line benchmark tests both policies with real MuJoCo physics.</p></aside></section>
+<p class="note">All teacher labels are produced by deterministic controller code. Training and held-out examples use disjoint indices. Use the closed-loop comparison below to test both policies in MuJoCo.</p></aside></section>
+<section class="panel"><h2>Closed-loop experiment · actual MuJoCo physics</h2>
+<p>Train first. Predict which controller will reach the target. Each trial starts at the same reset pose with the X/Y target above, but uses a separate simulation. The zero-action controller is a deliberate negative control.</p>
+<label for="rollout-steps">Physics steps (100–4000)</label><input id="rollout-steps" type="number" min="100" max="4000" step="100" value="2000"/>
+<div class="buttons"><button id="rollout">Run three MuJoCo trials</button></div>
+<p id="rollout-status" role="status">No trials run yet.</p>
+<div style="overflow-x:auto"><table style="width:100%;text-align:left"><thead><tr><th>Controller</th><th>Final error (m)</th><th>Success (&lt; 0.025 m)</th></tr></thead><tbody id="rollout-results"></tbody></table></div>
+<label for="replay-frame">Replay measured simulation states</label><input type="range" id="replay-frame" min="0" max="0" value="0" disabled/>
+<p id="replay-time" aria-live="polite">No measured frames yet.</p>
+<svg id="rollout-view" viewBox="0 0 600 220" width="100%" role="img" aria-label="Teacher, student and zero-action arm poses from measured MuJoCo state"></svg>
+<p class="note">Replay is a schematic of recorded joint and tip positions, not camera pixels. The shoulder/elbow fields above affect offline prediction only. Rollouts always start at the common reset pose.</p>
+<p><a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/physical_ai_lab/imitation_cli.py">Read the physics rollout implementation</a> · <a href="/lab05">Next: Lab 05 grasping →</a></p></section>
 <section class="panel lesson"><h2>What you are really learning</h2><p>A student can imitate observed actions without having the teacher's controller code at inference time. Held-out action accuracy is not the same as safe, reliable closed-loop behaviour. <a href="https://github.com/aaflakiyan/Physical-AI-Academy/blob/main/docs/LESSON_04.md">Full lesson, experiments and failure modes</a>.</p></section>
 </main><script defer src="/static/lab04.js"></script></body></html>
