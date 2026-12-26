@@ -49,3 +49,7 @@ The UR10e terminal errors are finite smoke results, not cross-task performance c
 ## Cross-platform CI follow-up
 
 The first combined CI run (51904929043) passed Linux full core and real RGB/browser workshops, plus Python 3.14 physics/Studio startup on Windows, macOS and Linux. The Windows full test matrix exposed newline normalisation and default-code-page assumptions in two tests: verify the exact served bytes and decode text as UTF-8. The Docker smoke attempted Studio without its optional dependency, so the smoke now builds with INSTALL_STUDIO=1 while the ordinary image remains Studio-free by default. The Docker image also includes workflow definitions required by the documented full test command. The corrective CI run is independent; a release-wide pass is not yet claimed.
+
+## Cross-platform CI confirmation — 26 December 2026
+
+[GitHub Actions run 51905179573](https://github.com/aaflakiyan/Physical-AI-Academy/actions/runs/51905179573) completed successfully on candidate commit `a0e641b1e5277a64bd111293e5d0d092be9af508`. All 14 jobs succeeded: nine core OS/Python combinations (Linux, macOS, Windows; Python 3.11, 3.13, 3.14), three Python 3.14 installation/physics jobs, Docker, and the Linux real-RGB/all-15-browser-workshops job. This evidence applies to that exact commit, not subsequent changes. Optional pretrained checkpoint evaluations, simultaneous dual-UR16e physics, live ROS 2/OpenXR and physical commissioning are not established by these results.
