@@ -60,9 +60,22 @@ Quiz: Why does equal action output not imply equal latency? Why must a
 seven-dimensional arm checkpoint be rejected by this one-dimensional gateway?
 
 Implementation source: [learned adapter](../physical_ai_lab/learned_adapter.py),
-[CLI](../physical_ai_lab/learned_cli.py). Paired mode is a draft pending native
-physics and browser acceptance.
+[CLI](../physical_ai_lab/learned_cli.py). Paired mode has passed the local native physics and browser checks below.
 
 ## Browser experiment
 
-Start the local Academy server with `uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000` and open http://127.0.0.1:8000/lab09. Choose 1–200 training episodes, 1–4 held-out episodes and a seed. Run the comparison, select an episode, inspect measured rail position versus simulation time and download the full JSON report. The trajectory plot is schematic, not rendered RGB. Compare the hold control with the learned and analytical controllers. The browser never downloads model weights or accepts arbitrary inference URLs. A second simultaneous request is rejected. Run `pytest -q tests/test_lab09_web.py` for endpoint checks. Browser and native physics acceptance remain pending until executed.
+Start the local Academy server with `uvicorn physical_ai_lab.app:app --host 127.0.0.1 --port 8000` and open http://127.0.0.1:8000/lab09. Choose 1–200 training episodes, 1–4 held-out episodes and a seed. Run the comparison, select an episode, inspect measured rail position versus simulation time and download the full JSON report. The trajectory plot is schematic, not rendered RGB. Compare the hold control with the learned and analytical controllers. The browser never downloads model weights or accepts arbitrary inference URLs. A second simultaneous request is rejected. Run `pytest -q tests/test_lab09_web.py` for endpoint checks. Local browser and native physics acceptance passed on 26 December 2026; combined-candidate CI remains pending.
+
+
+## Local simulation acceptance — 26 December 2026
+
+Tested the source at `35d37d2` with Python 3.12.16, MuJoCo core 4.0.1, FastAPI 0.141.1 on Linux CPU. `python -m pytest -q tests/test_learned_adapter.py tests/test_lab09_page.py tests/test_lab09_web.py tests/test_vla_bridge.py tests/test_vla_mujoco.py`: **38 passed, no skips**. The paired CLI with 200 training episodes, seed 42, four independent test seeds 14200126–14200129 produced:
+
+| Mode | Success | Mean final error (mm) | Mean policy call (ms) | P95 (ms) |
+|---|---:|---:|---:|---:|
+| Direct | 4/4 | 8.397 | 0.028 | 0.043 |
+| HTTP | 4/4 | 8.397 | 3.376 | 9.658 |
+| Reference | 4/4 | 8.397 | 0.0024 | 0.0035 |
+| Hold | 0/4 | 279.741 | 0.0009 | 0.0017 |
+
+Direct/HTTP action-state traces matched in all four episodes; wall-clock latency is machine-specific. Real Chromium 158 browser execution (Playwright, localhost Uvicorn) successfully ran the comparison, displayed four metric rows and four plot traces, selected another episode, and downloaded JSON with 4/4 parity, with no page errors. The separate optional smoke script is `python scripts/check_lab09_browser.py --base-url http://127.0.0.1:8000` (requires Playwright and installed Chromium; use `--chromium` for a custom binary). This validates the CPU educational gateway only: no pretrained VLA, physical hardware or combined-candidate CI was tested.
